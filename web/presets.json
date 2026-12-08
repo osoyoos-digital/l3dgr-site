@@ -1,0 +1,328 @@
+{
+ "config": {
+  "groups": [
+   {
+    "id": "home",
+    "name": "Home",
+    "slot": 1
+   },
+   {
+    "id": "food",
+    "name": "Food",
+    "slot": 2
+   },
+   {
+    "id": "car",
+    "name": "Car",
+    "slot": 3
+   },
+   {
+    "id": "subs",
+    "name": "Subscriptions",
+    "slot": 4
+   },
+   {
+    "id": "shopping",
+    "name": "Shopping",
+    "slot": 5
+   },
+   {
+    "id": "travel",
+    "name": "Travel",
+    "slot": 6
+   },
+   {
+    "id": "life",
+    "name": "Life",
+    "slot": 8
+   },
+   {
+    "id": "savings",
+    "name": "Savings",
+    "slot": 7,
+    "savings": true
+   }
+  ],
+  "categories": [
+   {
+    "id": "home-rent",
+    "name": "Rent",
+    "groupId": "home",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "home-property-insurance",
+    "name": "Property insurance",
+    "groupId": "home",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "home-utilities",
+    "name": "Utilities",
+    "groupId": "home",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "home-maintenance",
+    "name": "Maintenance",
+    "groupId": "home",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "food-groceries",
+    "name": "Groceries",
+    "groupId": "food",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "food-convenience",
+    "name": "Convenience",
+    "groupId": "food",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "food-takeout-delivery",
+    "name": "Takeout & delivery",
+    "groupId": "food",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "food-eating-out",
+    "name": "Eating out",
+    "groupId": "food",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "car-car-insurance",
+    "name": "Car insurance",
+    "groupId": "car",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "car-gas",
+    "name": "Gas",
+    "groupId": "car",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "car-parking",
+    "name": "Parking",
+    "groupId": "car",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "car-maintenance",
+    "name": "Maintenance",
+    "groupId": "car",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "subs-entertainment",
+    "name": "Entertainment",
+    "groupId": "subs",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "subs-work",
+    "name": "Work",
+    "groupId": "subs",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "subs-outdoors",
+    "name": "Outdoors",
+    "groupId": "subs",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "subs-health-wellness",
+    "name": "Health & wellness",
+    "groupId": "subs",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "shopping-gifts",
+    "name": "Gifts",
+    "groupId": "shopping",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "shopping-electronics",
+    "name": "Electronics",
+    "groupId": "shopping",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "shopping-clothes",
+    "name": "Clothes",
+    "groupId": "shopping",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "shopping-drugstore",
+    "name": "Drugstore",
+    "groupId": "shopping",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "shopping-beauty",
+    "name": "Beauty",
+    "groupId": "shopping",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "shopping-hobbies",
+    "name": "Hobbies",
+    "groupId": "shopping",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "shopping-books",
+    "name": "Books",
+    "groupId": "shopping",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "shopping-cooking",
+    "name": "Cooking",
+    "groupId": "shopping",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "shopping-camping",
+    "name": "Camping",
+    "groupId": "shopping",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "travel-camping",
+    "name": "Camping",
+    "groupId": "travel",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "travel-transportation",
+    "name": "Transportation",
+    "groupId": "travel",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "travel-accommodation",
+    "name": "Accommodation",
+    "groupId": "travel",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "travel-passes",
+    "name": "Passes",
+    "groupId": "travel",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "life-sports-fitness",
+    "name": "Sports & fitness",
+    "groupId": "life",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "life-culture",
+    "name": "Culture",
+    "groupId": "life",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "life-movies",
+    "name": "Movies",
+    "groupId": "life",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "life-education",
+    "name": "Education",
+    "groupId": "life",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "life-healthcare",
+    "name": "Healthcare",
+    "groupId": "life",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "life-wellness",
+    "name": "Wellness",
+    "groupId": "life",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "savings-ad-hoc-deposits",
+    "name": "Deposits",
+    "groupId": "savings",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "savings-investments",
+    "name": "Investments",
+    "groupId": "savings",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "savings-emergency-fund",
+    "name": "Emergency fund",
+    "groupId": "savings",
+    "defaultAmount": null,
+    "archived": false
+   }
+  ],
+  "sections": [
+   {
+    "id": "bills",
+    "name": "Bills"
+   },
+   {
+    "id": "subscriptions",
+    "name": "Subscriptions"
+   }
+  ],
+  "rules": [],
+  "savingsInit": true,
+  "catsV": 3
+ }
+}
