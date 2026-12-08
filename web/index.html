@@ -2636,7 +2636,7 @@ document.addEventListener('visibilitychange', () => syncBgVideo());
 new MutationObserver(() => syncBgVideo()).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
 // The header is clear, so the video shows through it. Cards scrolling up under it still have to disappear, so the strip
 // behind the header is a live copy of the video there (same crop, same dimming), drawn over the dark background.
-const HDIM = .675;   // header dim strength (0 to 1), separate from the overall video dim
+const HDIM = WEB ? 0 : .675;   // header dim strength (0 to 1), separate from the overall video dim
 document.documentElement.style.setProperty('--hdim', HDIM);
 const topBackdrop = (() => {
   const c = document.getElementById('topbg'), v = document.getElementById('bgv'), im = document.getElementById('bgi'), top = document.getElementById('top'), dim = document.getElementById('topdim');
