@@ -1981,7 +1981,8 @@ const Store = {
   price(t, per = 'm'){ return Store.on() ? Store.offers[t + ':' + per] || null : { m:PLAN_PRICE, y:PLAN_PRICE_Y, l:PLAN_PRICE_L }[per][t]; },
   priceTag(t, per = 'm'){ const p = Store.price(t, per); return p ? [p, PER_LABEL[per]] : [Store.ready ? 'Soon' : '—', '']; },
   // owns the plan for good (Pro lifetime covers Plus too)
-  forever: t => Store.on() ? Store.life.some(x => x.productIdentifier === STORE_LIFE.pro || x.productIdentifier === STORE_LIFE[t]) : lsGet('life') === 'pro' || lsGet('life') === t,
+  forever: t => WEB ? Billing.tier() === 'pro' && Date.now() - (lsGet('weblife') || 0) < 35 * 864e5   // the web app goes by what the phone notes in Drive
+    : Store.on() ? Store.life.some(x => x.productIdentifier === STORE_LIFE.pro || x.productIdentifier === STORE_LIFE[t]) : lsGet('life') === 'pro' || lsGet('life') === t,
   bought: x => ['1', 'PURCHASED'].includes(String(x?.purchaseState)),   // 2 = still pending
   async load(){
     const r = await Store.api().getProducts({ productIdentifiers: Object.values(STORE_SKU), productType:'subs' }), out = {}, plain = {};
@@ -2127,14 +2128,16 @@ const Sync = (() => {
   const MARK = 'wiped.json', markOf = fs => fs.find(f => f.name === MARK)?.modifiedTime || '';
   const read = async id => { const d = await (await call(`${FILES}/${id}?alt=media`)).json(); if (d.v > FILE_V || d.schema > SCHEMA) throw Object.assign(new Error('newer'), { newer:true });
     if (WEB && d.pro) lsSet('webpro', Math.max(lsGet('webpro') || 0, Math.min(d.pro, Date.now())));
+    if (WEB && d.pro && d.life) lsSet('weblife', Math.max(lsGet('weblife') || 0, Math.min(d.pro, Date.now())));   // Pro bought for life on that phone
     if (d.name && d.nameAt > nameAt()) { lsSet('profile', { mode:'offline', ...(profile() || {}), name:String(d.name).slice(0, 40) }); lsSet('nameAt', d.nameAt); renamed = true; }
     return d.recs || {}; };
   const nameAt = () => firstName() ? lsGet('nameAt') || 1 : 0;   // when the name was set; it travels beside the records, the newest wins
-  const upFp = () => hash(firstName() + nameAt() + JSON.stringify(Object.entries(m.recs).sort((a, b) => a[0] < b[0] ? -1 : 1)));
+  const life = () => native && Store.forever('pro');
+  const upFp = () => hash(firstName() + nameAt() + (life() ? 'L' : '') + JSON.stringify(Object.entries(m.recs).sort((a, b) => a[0] < b[0] ? -1 : 1)));
   async function upload(files){
     const cur = flat(), recs = {}, mark = upFp(), name = `device-${m.dev}.json`;
     for (const k in m.recs) recs[k] = [m.recs[k][0], m.recs[k][1] ? cur.get(k) ?? null : null];
-    const body = JSON.stringify({ app:'l3dgr', v:FILE_V, schema:SCHEMA, at:Date.now(), ...(firstName() ? { name:firstName(), nameAt:nameAt() } : {}), ...(native ? { pro:Date.now() } : {}), recs }), json = { 'Content-Type':'application/json' };
+    const body = JSON.stringify({ app:'l3dgr', v:FILE_V, schema:SCHEMA, at:Date.now(), ...(firstName() ? { name:firstName(), nameAt:nameAt() } : {}), ...(native ? { pro:Date.now(), ...(life() ? { life:1 } : {}) } : {}), recs }), json = { 'Content-Type':'application/json' };
     const id = files.find(f => f.name === name)?.id;
     const url = p => `${UP}${p}&fields=id,md5Checksum`; let r;
     if (id) r = await call(url(`/${id}?uploadType=media`), { method:'PATCH', headers:json, body });
