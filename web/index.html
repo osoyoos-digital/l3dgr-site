@@ -106,9 +106,9 @@ body{background:transparent}
 :root{--bgv:0;--topbg:var(--bg);--topfade:var(--bg);--topvid:none;--cardbg:var(--surface);--cardline:var(--line);--glass:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bgv:.8;--topbg:transparent;--topfade:transparent;--topvid:block;--cardbg:color-mix(in srgb, #171E1B 58%, transparent);--cardline:rgba(255,255,255,.10);--glass:blur(13px) saturate(1.25)}}
 :root[data-theme="dark"]{--bgv:.8;--topbg:transparent;--topfade:transparent;--topvid:block;--cardbg:color-mix(in srgb, #171E1B 58%, transparent);--cardline:rgba(255,255,255,.10);--glass:blur(13px) saturate(1.25)}
-/* ===== SMOOTH COLOUR CHANGES =====
-   The colour tokens are registered as colours, so when they change (Expenses/Savings, light/dark, colour theme) every
-   colour in the UI eases from old to new together instead of snapping. (The background video has its own fade.) */
+/* ===== SMOOTH COLOR CHANGES =====
+   The color tokens are registered as colors, so when they change (Expenses/Savings, light/dark, color theme) every
+   color in the UI eases from old to new together instead of snapping. (The background video has its own fade.) */
 @property --bg{syntax:'<color>';inherits:true;initial-value:transparent}
 @property --surface{syntax:'<color>';inherits:true;initial-value:transparent}
 @property --surface-2{syntax:'<color>';inherits:true;initial-value:transparent}
@@ -133,12 +133,12 @@ body{background:transparent}
 @property --st{syntax:'<color>';inherits:true;initial-value:transparent}
 :root, body{transition:--bg .12s cubic-bezier(.4,0,.2,1),--surface .12s cubic-bezier(.4,0,.2,1),--surface-2 .12s cubic-bezier(.4,0,.2,1),--ink .12s cubic-bezier(.4,0,.2,1),--ink-2 .12s cubic-bezier(.4,0,.2,1),--muted .12s cubic-bezier(.4,0,.2,1),--line .12s cubic-bezier(.4,0,.2,1),--grid .12s cubic-bezier(.4,0,.2,1),--base .12s cubic-bezier(.4,0,.2,1),--accent .12s cubic-bezier(.4,0,.2,1),--accent-ink .12s cubic-bezier(.4,0,.2,1),--accent-soft .12s cubic-bezier(.4,0,.2,1),--exp .12s cubic-bezier(.4,0,.2,1),--on-exp .12s cubic-bezier(.4,0,.2,1),--sav .12s cubic-bezier(.4,0,.2,1),--on-sav .12s cubic-bezier(.4,0,.2,1),--st-good .12s cubic-bezier(.4,0,.2,1),--st-idle .12s cubic-bezier(.4,0,.2,1),--danger .12s cubic-bezier(.4,0,.2,1),--cardbg .12s cubic-bezier(.4,0,.2,1),--cardline .12s cubic-bezier(.4,0,.2,1)}
 @media (prefers-reduced-motion:reduce){:root, body{transition:none}}
-/* ===== END SMOOTH COLOUR CHANGES ===== */
+/* ===== END SMOOTH COLOR CHANGES ===== */
 /* ===== TINTED NEUTRALS (trial) =====
-   The greys (backgrounds, surfaces, lines, text) keep their exact lightness and their faint tint, but the tint takes
-   the hue of the current accent (colour theme, and Savings' colour in Savings) instead of always green.
+   The grays (backgrounds, surfaces, lines, text) keep their exact lightness and their faint tint, but the tint takes
+   the hue of the current accent (color theme, and Savings' color in Savings) instead of always green.
    To roll back: delete this whole block, down to END TINTED NEUTRALS. */
-/* --tint: how much of that tint there is. A custom theme turns it down with its colour's strength: a grey has no hue of its own,
+/* --tint: how much of that tint there is. A custom theme turns it down with its color's strength: a gray has no hue of its own,
    and without this the tint went reddish. */
 :root{--tint:1}
 @supports (color: oklch(from red l c h)) {
@@ -153,9 +153,9 @@ body{background:transparent}
    scrolled the divider line covers the edge, so it goes hard again and cards vanish cleanly under the header */
 html:not(.scrolled) #topbg{-webkit-mask-image:linear-gradient(#000 calc(100% - 10px), transparent);mask-image:linear-gradient(#000 calc(100% - 10px), transparent)}
 #topdim{filter:var(--vfilter);transition:filter .8s ease;display:var(--topvid);position:fixed;top:0;left:0;right:0;height:var(--y1,240px);z-index:-1;pointer-events:none;background:linear-gradient(rgba(14,19,17,var(--hdim)) 0, rgba(14,19,17,var(--hdim)) var(--y0,180px), rgba(14,19,17,0) var(--y1,240px))}
-/* the video is green; colour themes turn its glow to their Expenses colour */
+/* the video is green; color themes turn its glow to their Expenses color */
 :root{--vfilter:none;--vfilter-sav:var(--vfilter)}
-/* Savings: the background takes on the savings colour (the extra turn of hue is worked out in syncBgVideo) */
+/* Savings: the background takes on the savings color (the extra turn of hue is worked out in syncBgVideo) */
 body.mode-sav{--vfilter:var(--vfilter-sav)}
 :root[data-accent="ocean"]{--vfilter:hue-rotate(45deg) saturate(1.2)}
 :root[data-accent="ember"]{--vfilter:hue-rotate(-139deg) saturate(1.15)}
@@ -326,7 +326,7 @@ html.gated .app,html.gated .nav{visibility:hidden}
 .fab > svg{grid-area:1/1}
 /* switching animated backgrounds: the old video fades out, the new one fades in once it's playing */
 #bgv.swapping{opacity:0!important;transition:opacity .35s ease}
-/* one icon shrinks away (quickly), then the other grows in, both from the centre: never both at once, same motion both ways */
+/* one icon shrinks away (quickly), then the other grows in, both from the center: never both at once, same motion both ways */
 .fab > svg{transform-origin:50% 50%}
 .fab > svg,html.binmode .fab > svg.fplus{transition:scale .14s ease-in,opacity .12s ease-in}
 .fab > svg.fplus{transition:scale .24s cubic-bezier(.2,.8,.3,1) .12s,opacity .2s ease-out .12s}
@@ -451,7 +451,7 @@ button.rsec-h{cursor:pointer;text-align:left;-webkit-tap-highlight-color:transpa
 #ssf .err:not(:empty){margin:6px 0}
 #ssf .actions .linkbtn{padding:0}   /* Add section sits beside Save, so an empty list is just a heading and one row */
 .secrow{display:flex;align-items:center;gap:8px}
-/* "Edit cards" at the bottom of a page: a small centred link */
+/* "Edit cards" at the bottom of a page: a small centered link */
 /* extra cards (Plus) */
 .addrow .soon.can{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 45%, transparent)}
 .uprow{display:flex;align-items:center;gap:12px;width:100%;padding:9px 0;text-align:left;border-top:1px solid var(--line)}
@@ -733,7 +733,7 @@ select.cnative{display:none!important}
 .goalbar.st-warn .gtext b{color:var(--stt-warn)} .goalbar.st-orange .gtext b{color:var(--stt-orange)} .goalbar.st-bad .gtext b,.goalbar.st-over .gtext b{color:var(--stt-bad)}
 .goalbar.st-good .gtext b{color:var(--st-good)}
 /* ===== GOAL REACHED / OVER GOAL =====
-   Once the bar is full it lights up in the state's colour (savings' purple, or red over the goal) and the pace notch
+   Once the bar is full it lights up in the state's color (savings' purple, or red over the goal) and the pace notch
    goes: there's nothing left to pace against. The label gets a small icon and a soft glow. The first time it happens
    in a month, the moment is marked: sparkles and a soft purple bloom for a savings goal reached, a red pulse (and a
    firm haptic) for going over the expenses goal. */
@@ -748,7 +748,7 @@ select.cnative{display:none!important}
 .goalbar.st-over .gtext b{text-shadow:0 0 14px color-mix(in srgb, var(--st-bad) 45%, transparent)}
 .gic{display:inline-block;width:13px;height:13px;margin-right:4px;vertical-align:-1px}
 .gic.r{margin:0 0 0 4px}
-/* Over goal: the label on a rough red brushstroke (torn edges, dry-brush streaks) with the text in the deepest colour; a deliberate contrast to the
+/* Over goal: the label on a rough red brushstroke (torn edges, dry-brush streaks) with the text in the deepest color; a deliberate contrast to the
    calm glow of "Goal reached" */
 :root{--deep:var(--ink)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--deep:var(--bg)}}
@@ -819,7 +819,7 @@ html,body{overscroll-behavior-y:none}
 .card h2 .aside{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .card h2 .hbtn{flex:none}
 .card h2 .cbtn{flex:none}
-.card > h2:has(.cbtn):active .cbtn{background:var(--surface-2)}   /* pressed: the box shows, the arrow keeps its colour */
+.card > h2:has(.cbtn):active .cbtn{background:var(--surface-2)}   /* pressed: the box shows, the arrow keeps its color */
 @media (hover:hover){.card > h2:has(.cbtn):hover .cbtn{background:var(--surface-2);color:var(--ink)}}
 @media (prefers-reduced-motion:reduce){.cbtn svg{transition:none}}
 /* hold a card's header to pick it up, then drag to reorder */
@@ -875,7 +875,7 @@ html,body{overscroll-behavior-y:none}
 .cbtn.moving > svg:not(.mv){display:block;opacity:0;scale:.5}
 .cbtn > svg.mv{animation:mvIn .18s ease-in-out both}
 .cbtn > svg.mv.out{animation:none;opacity:0;scale:.5;transition:opacity .18s ease-in-out,scale .18s ease-in-out}
-@keyframes mvIn{from{opacity:0;scale:.5}}   /* only a held card's box fades; collapsing/expanding leaves it as is */   /* the dots take the title's colour */
+@keyframes mvIn{from{opacity:0;scale:.5}}   /* only a held card's box fades; collapsing/expanding leaves it as is */   /* the dots take the title's color */
 .moving > svg:not(.mv){display:none}
 .grip svg.mv{animation:none!important}
 .cbtn svg.mv,.grip svg.mv{transform:none!important}
@@ -998,7 +998,7 @@ body.sorting{-webkit-user-select:none;user-select:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tipbg:color-mix(in srgb, var(--ink) 24%, transparent);--tipline:rgba(255,255,255,.16)}}
 :root[data-theme="dark"]{--tipbg:color-mix(in srgb, var(--ink) 24%, transparent);--tipline:rgba(255,255,255,.16)}
 .tip{z-index:30}
-/* a card showing a chart tip sits above its neighbours, so a tip that reaches over the next card frosts its text too */
+/* a card showing a chart tip sits above its neighbors, so a tip that reaches over the next card frosts its text too */
 .card:has(.tip:not([hidden])){position:relative;z-index:5}   /* above the other cards, still under the header and tab bar */
 .toast,.tip,.pacetip{background:var(--tipbg);color:var(--ink);border:1px solid var(--tipline);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .toast .tundo{color:var(--ink)}
@@ -1014,7 +1014,7 @@ body.sorting{-webkit-user-select:none;user-select:none}
 .avatar{position:relative;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-family:var(--display);font-weight:600;font-size:15px;line-height:1;transition:background .2s,color .2s}
 .avatar svg{width:18px;height:18px}
 .avatar svg.usr{width:19px;height:19px}
-#openAccount{border-radius:10px;border:1px solid color-mix(in srgb, color-mix(in srgb, var(--accent) 22%, var(--line)) 50%, transparent)}   /* same rounded square as Help and Settings, in the accent colours so it stands apart */
+#openAccount{border-radius:10px;border:1px solid color-mix(in srgb, color-mix(in srgb, var(--accent) 22%, var(--line)) 50%, transparent)}   /* same rounded square as Help and Settings, in the accent colors so it stands apart */
 /* sync is on: a dot, in a green of its own, the same whatever the theme or tab */
 .avatar .syncb{position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:#2F9A35;border:2px solid var(--bg)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .avatar .syncb{background:#74D15F}} :root[data-theme="dark"] .avatar .syncb{background:#74D15F}
@@ -1027,7 +1027,7 @@ body.sorting{-webkit-user-select:none;user-select:none}
 #a-mode .probadge{margin:0}
 .greet.tap:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 /* a name too long for one line goes on its own line under the greeting (cut short with … if even that's too long),
-   the two lines centred beside the profile button */
+   the two lines centered beside the profile button */
 .greet.two{display:flex;flex-direction:column;justify-content:center;line-height:1.2}
 .greet.two .gw{font-size:12.5px}
 .greet.two .gn{display:flex;align-items:center;min-width:0}
@@ -1110,7 +1110,7 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 .bgt.locked i.vid{filter:var(--vfilter) saturate(.7) brightness(.75)}
 /* plan switch in Profile */
 /* Plans popup: three banners. Free is plain, Plus warm with a ring, Pro the richest with rings, sparkles and a sheen */
-/* After buying a plan: a welcome popup that is the plan's own card (same colours, pattern and name plate as in Plans) */
+/* After buying a plan: a welcome popup that is the plan's own card (same colors, pattern and name plate as in Plans) */
 .panel.center:has(.pwin){padding:0;background:none;border:0;overflow:visible}
 .pcard.pwin{width:100%;min-height:0;margin:0;padding:18px 18px 16px;border-radius:22px;gap:0;font:inherit;cursor:pointer;box-shadow:var(--popshadow);animation:pwinIn .6s cubic-bezier(.2,.9,.25,1.15) both}
 .pwin b{font-size:26px}
@@ -1134,7 +1134,7 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 .pcard b{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.05}
 .pcard b{margin-left:-7px;padding:3px 7px 4px;border-radius:10px}   /* the name sits on a small frosted plate (Plus and Pro); Free keeps the same spacing so all three line up */
 .pcard.plus b,.pcard.pro b{font-weight:800;text-shadow:none;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
-/* the name is filled with a gradient in the plan's colour, a shade lighter than the banner */
+/* the name is filled with a gradient in the plan's color, a shade lighter than the banner */
 .pcard.plus b span,.pcard.pro b span{color:transparent;-webkit-background-clip:text;background-clip:text}
 .pcard.plus b span{background-image:linear-gradient(200deg, #FFFBE0, #FFE894 45%, #FFD35C)}
 .pcard.plus b{background:rgba(120,84,8,.5)}
@@ -1177,7 +1177,7 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 .ppromo .px:active{background:var(--surface-2)}
 .ppromo .pcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto 1fr auto auto auto;min-height:242px}
 /* each column shares the rows: name, price, (space), headline, description, footer. So the three headlines line up on one
-   line, the descriptions hang below them just above the footer, and Details / Your plan sit centred on one line */
+   line, the descriptions hang below them just above the footer, and Details / Your plan sit centered on one line */
 .ppromo .pcols > .pbig{display:grid;grid-row:span 6;grid-template-rows:subgrid;align-items:start;justify-items:stretch}
 .pbig > b{grid-row:1;justify-self:start}
 .pbig > .pprice{grid-row:2}
@@ -1194,7 +1194,7 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 .pbig small{min-height:0;font-size:11px;line-height:1.35;margin-top:5px;opacity:.85}
 .pbig .pnow{top:auto;bottom:13px;left:12px;right:auto}
 .pbig .pgo2{position:absolute;left:12px;bottom:13px;font-size:12px;font-weight:800;opacity:.9;display:flex;align-items:center;gap:1px}
-/* Free: an ambient grey, calm and still premium-looking; the plate's name in brushed silver */
+/* Free: an ambient gray, calm and still premium-looking; the plate's name in brushed silver */
 .pcard.pbig.free{color:var(--ink);cursor:default;background:
   radial-gradient(90% 60% at 10% 0%, color-mix(in srgb, #fff 16%, transparent), transparent 65%),
   radial-gradient(90% 60% at 100% 100%, color-mix(in srgb, var(--muted) 34%, transparent), transparent 70%),
@@ -1206,7 +1206,7 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 .pbig.free b span{color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(200deg, color-mix(in srgb, var(--ink) 55%, #fff), var(--ink) 55%, color-mix(in srgb, var(--ink) 80%, var(--muted)))}
 .pbig.free small,.pbig.free .pprice span{color:var(--ink-2)}
 .pbig.free .pnow{background:var(--surface);color:var(--ink-2)}
-@keyframes pbigIn{from{scale:.96}}   /* grows in from its centre, no slide */
+@keyframes pbigIn{from{scale:.96}}   /* grows in from its center, no slide */
 @media (prefers-reduced-motion:reduce){.ppromo{animation:none}}
 
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pcard.plus b{background:rgba(70,52,8,.55);box-shadow:inset 0 0 0 1px rgba(255,230,150,.18)}:root:not([data-theme="light"]) .pcard.plus{color:#FFF3CC;background:radial-gradient(80% 55% at 0% 0%, rgba(255,235,160,.28), transparent 62%), linear-gradient(200deg, #B08C22, #806214 55%, #574210)}:root:not([data-theme="light"]) .pcard.plus::before{background:rgba(255,230,150,.2)}:root:not([data-theme="light"]) .pcard.plus::after{background:linear-gradient(200deg, rgba(255,220,120,.42), rgba(255,220,120,0) 85%)}}
@@ -1236,7 +1236,7 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .plansheet{--c1:#7E3E12;--c2:#A86532}:root:not([data-theme="light"]) .plansheet.plus{--c1:#5A4812;--c2:#86722F}}
 :root[data-theme="dark"] .plansheet{--c1:#7E3E12;--c2:#A86532}
 :root[data-theme="dark"] .plansheet.plus{--c1:#5A4812;--c2:#86722F}
-/* the buy button: deep plan colour with soft light blobs and a slow sheen passing over it */
+/* the buy button: deep plan color with soft light blobs and a slow sheen passing over it */
 .plancta{position:relative;overflow:hidden;isolation:isolate;width:100%;margin-top:20px;border-radius:15px;padding:15px 16px;font-size:16px;font-weight:800;letter-spacing:.01em;color:var(--ink-cta);border:1px solid color-mix(in srgb, var(--c1) 80%, #000);
   background:radial-gradient(70% 140% at 12% 0%, rgba(255,255,255,.22), transparent 55%), radial-gradient(60% 160% at 100% 100%, var(--glow), transparent 60%), radial-gradient(40% 90% at 70% 10%, rgba(255,255,255,.12), transparent 70%), linear-gradient(120deg, var(--c1), var(--c2));
   box-shadow:0 12px 26px -12px var(--c1), inset 0 1px 0 rgba(255,255,255,.22);text-shadow:0 1px 1px rgba(0,0,0,.2)}
@@ -1248,7 +1248,7 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 .plancta:disabled{background:var(--ps);color:var(--pc);border-color:transparent;box-shadow:none;text-shadow:none}
 .plancta:disabled::after{display:none}
 @media (prefers-reduced-motion:reduce){.plancta::after{animation:none}}
-/* the hero: a soft ring and glow in the plan colour */
+/* the hero: a soft ring and glow in the plan color */
 .planhero::before,.planhero::after{content:"";position:absolute;pointer-events:none;border-radius:50%}
 /* Plus: one bold ring off the top-right corner, a glow rising from below */
 .plus .planhero::before,.plansheet:not(.plus) .planhero::before{inset:0;width:auto;height:auto;border:0;border-radius:0;rotate:none;box-shadow:none}
@@ -1260,7 +1260,7 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 .planhero > *{position:relative}
 .plansheet .fine{text-align:center}
 .plansheet .linkbtn{display:block;margin:6px auto 0;font-size:13px}
-/* Need / Want: the picked side lights up in the accent colour, bold, with a solid icon and a thin accent ring */
+/* Need / Want: the picked side lights up in the accent color, bold, with a solid icon and a thin accent ring */
 /* the picked one: a fainter outline, and two inner glows (the tight one, plus a broad soft one mixed in) */
 .seg.nwseg button[aria-pressed="true"]{color:var(--accent);font-weight:800;box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent),inset 0 0 10px 2px color-mix(in srgb, var(--accent) 55%, transparent),inset 0 0 22px 4px color-mix(in srgb, var(--accent) 15%, transparent),0 1px 3px rgba(0,0,0,.14)}   /* the green ring with a soft glow just inside it */
 .seg.nwseg .ic-on{display:none}
@@ -1356,7 +1356,7 @@ label.f textarea::placeholder{color:var(--muted);font-weight:400}
 @media (hover:hover){.legallinks .linkbtn:hover{color:var(--ink-2)}}
 .helpsheet .legallinks{margin:10px 0 -8px}
 .legallinks .appver{padding:6px 2px;font-weight:600;color:var(--muted);opacity:.8}
-.ppromo .legallinks{margin:0;padding:7px 8px;min-height:var(--ptopH, 46px);box-sizing:border-box}   /* the same height as the Monthly / Yearly strip at the top, links centred in it */
+.ppromo .legallinks{margin:0;padding:7px 8px;min-height:var(--ptopH, 46px);box-sizing:border-box}   /* the same height as the Monthly / Yearly strip at the top, links centered in it */
 .plansheet .plegal{text-align:center;margin:2px 0 0}
 .plansheet .legallinks{margin:-2px 0 -6px}
 .plansheet .legallinks .linkbtn,.prosheet .legallinks .linkbtn{display:inline-block;margin:0;font-size:12px}
@@ -1379,7 +1379,7 @@ label.f textarea::placeholder{color:var(--muted);font-weight:400}
 .ticket small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .welcome h2{justify-content:center}
 .welcome .fine{text-align:center}
-/* colour themes (Pro): the Expenses accent */
+/* color themes (Pro): the Expenses accent */
 :root[data-accent="ocean"]{--exp:#1D5E8C;--accent:#1D5E8C;--accent-soft:#DCE8F2;--sav:#A8456A;--on-sav:#FFFFFF}
 :root[data-accent="ocean"] body.mode-sav{--accent-soft:#F4E1E8}
 :root[data-accent="ember"]{--exp:#A4502A;--accent:#A4502A;--accent-soft:#F3E3DA;--sav:#1D7373;--on-sav:#FFFFFF}
@@ -1400,7 +1400,7 @@ label.f textarea::placeholder{color:var(--muted);font-weight:400}
 :root[data-accent="ember"][data-theme="dark"] body.mode-sav{--accent-soft:#16302F}
 :root[data-accent="slate"][data-theme="dark"]{--exp:#A9B7C4;--on-exp:#0E1318;--accent:#A9B7C4;--accent-ink:#0E1318;--accent-soft:#242B32;--sav:#E3B45F;--on-sav:#231804}
 :root[data-accent="slate"][data-theme="dark"] body.mode-sav{--accent-soft:#352A16}
-/* Pro colour themes */
+/* Pro color themes */
 :root[data-accent="plum"]{--exp:#6B3F8F;--accent:#6B3F8F;--accent-soft:#EDE3F4;--sav:#9A6A12;--on-sav:#FFFFFF}
 :root[data-accent="plum"] body.mode-sav{--accent-soft:#F3EAD6}
 @media (prefers-color-scheme: dark){:root[data-accent="plum"]:not([data-theme="light"]){--exp:#B895DE;--on-exp:#170B24;--accent:#B895DE;--accent-ink:#170B24;--accent-soft:#2A1E36;--sav:#E3B45F;--on-sav:#231804} :root[data-accent="plum"]:not([data-theme="light"]) body.mode-sav{--accent-soft:#352A16}}
@@ -1444,11 +1444,11 @@ html.booting .top,html.booting #main,html.booting .nav,html.booting #topdim,html
 html.booting #bgv{opacity:0;transition:opacity 1.2s cubic-bezier(.45,0,.25,1)}
 html.booting.vid #bgv{opacity:.92}
 /* Until the video's fade-in starts, the start-up screen is covered by an opaque dark layer (above the video), and the
-   fade-in is that cover clearing. The video's own opacity isn't always honoured for its very first frame on Android
+   fade-in is that cover clearing. The video's own opacity isn't always honored for its very first frame on Android
    (a first start showed one full-bright frame before the fade); a layer on top always is. */
 html.booting #boot{background-color:#0E1311;transition:background-color 1.2s cubic-bezier(.45,0,.25,1)}
 html.booting.vid #boot{background-color:rgba(14,19,17,0)}
-/* the start-up shows the video as it is: brand green, barely dimmed (whatever the colour theme or mode) */
+/* the start-up shows the video as it is: brand green, barely dimmed (whatever the color theme or mode) */
 html.booting:not(.booted) #bgv,html.booting:not(.booted) #bgi,html.booting:not(.booted) #topbg,html.booting:not(.booted) #topdim{filter:none}
 html.booting:not(.booted)[data-bgv="circuit"]:not([data-accent]) #bgv,html.booting:not(.booted)[data-bgv="circuit"]:not([data-accent]) #topbg{filter:hue-rotate(-12deg)}   /* Circuit's greener Forest glow, from the start */
 /* the icon pushes in: a soft fade with a longer, gently decelerating zoom from 86% */
@@ -1477,7 +1477,7 @@ html.booting.booted #main .card::before{animation:glassIn .85s cubic-bezier(.22,
 html.booting.booted .nav{opacity:1;animation:uiUp .8s cubic-bezier(.22,1,.36,1) .42s both}
 @keyframes uiDown{from{opacity:.002;translate:0 -8px}}
 @keyframes uiUp{from{opacity:.002;translate:0 16px}}
-/* soft edges: the video fades into the dark colour at the top and bottom, so there's no hard line against the
+/* soft edges: the video fades into the dark color at the top and bottom, so there's no hard line against the
    phone's status bar and navigation bar; they go with the icon when the app comes in */
 html.booting #boot::before,html.booting #boot::after{content:"";position:absolute;left:0;right:0;pointer-events:none;transition:opacity .9s cubic-bezier(.4,0,.2,1) .1s}
 html.booting #boot::before{top:0;height:130px;background:linear-gradient(to bottom, rgba(14,19,17,1) 0%, rgba(14,19,17,.74) 19%, rgba(14,19,17,.54) 34%, rgba(14,19,17,.38) 47%, rgba(14,19,17,.28) 56.5%, rgba(14,19,17,.19) 65%, rgba(14,19,17,.13) 73%, rgba(14,19,17,.075) 80%, rgba(14,19,17,.04) 86%, rgba(14,19,17,.02) 91%, rgba(14,19,17,.008) 95%, rgba(14,19,17,0) 100%)}
@@ -1493,12 +1493,12 @@ html.booting.booted #boot::before,html.booting.booted #boot::after{opacity:0}
 <div id="boot" aria-hidden="true"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVAAAAFQCAYAAADp6CbZAABdg0lEQVR42u29ebxdVXn//3nWWnuf4U6ZEwJhhkDCIJOIqPcGiKhhCOq57dfW2moVxCBa21/7/Vp7cmvtt/32a4uCKLVarbbfeg9KCERBhnsvowgyJ0whEBJCcpPc+Ux7r7We3x/7nMsNBMhwh7PPXZ/XK+UlzUDW3uu9P896nvU8BCentxMzZXI50Tt3PQFAWxtsB3XYt/rpmc5O6Z0QNhd29AlIe5L1laCQjxC+d6QplxkQM4TEqWyZARCYwcACIdUCNhqgd/rvAUgqWKO3E7AdRADAJIiswROAHZCJBNkgfJk92iwCbWHE0+n5s2z4rDeUa283b/VbZzkrurshAGDezqWcy2QsiNi9BE5vJXJL4LQnLNtF79wlNK9tKeeo3UbIegMkH/hmSvkLGvKD/UuEpDlQdLINzJFCySPYmPkk5CHWaKGSiRYSBBICpET0OzHDmj35y8bAarMfryNDKAmSco9/K6QAiAACWFuwtWDL0KXyoJDKsjWvkZQ7rDabhS9fhuanrOFdDS0zN+hgez733q8U97ZHMtwpervX07ydGziX6XRQdXIAdQKy2azYsHop9Xavp7Zu2I6ONzvLzD0/mFvUI0sEiaOlJ0+11p7M2h5HUjRLT7WQlBCeBJsIVq/DELDa2lEyR94x+l/Ee753TETg/XoXGcQg3gNkxFWwceUPi+ypUEJE/4ygS4JAUsCGBmwMTKgH2dghUuIFIcRTJjRPWLabUqpxQ+4Dn9m5t3XrboOY17aUl6xez3tbNycHUKc6Dsd7lnWYN7rLzCM3tIT58mIS6r0MnELAUmvMYul7LcJTIEGw2sKGGmwtrLEWYKYKr5iY9oAhEdXI35vHQjcCLYMpgqyQQpAQEJ6CUAJsGTbUMEE4KKR8joH1BDzJVj/gNSSey515+eAb91FrV1a6sN8B1KnOnm+Ws9TdDbG3s8tLf/vDRUKXz4S2pxtjzyHCqULIOaohGQFSG9hQR6BkZqrQByAiZqoZQI4DYJmIo48BcYTWCKwRVCVICOh8CdaaXcx4QkrxIJR41KrEIze/+9Nb9nColbPUyprz3o5BnBxAnWr0mWY6M6J37hLqWdahx/4/Vt5x7WyW9C4W+JAQohXWLJXpZFpICasNTBCCQ8MATBRZg4hZ1A0oDwysNnLYAABJniTpexBKwhoDUygVIOR6a20PWdxGhh9fs/yq3WN/m9aurJq3cwPn2nPWwdQB1Ckm0Mxwp8RDuxcbg+Vs7DILvE96arbwVOQsgxDWWkMcOUtiTF9Y7hdUYatrJoSQwvdQXVMT6t0CuI+k6JISd+Ds2c/l6PXMv4OpA6hTjUMzeKD/bDLmMgZWgO3xfmNasjHQpQBWW0uAjdwlBMi9AwcHVFSACmZACCWESvogKRGMFAxIPE/AOpbyJv+9Mx9yMHUAdZpCVTPAbwdNIehElfRhyiFMEAIM7Rzm5DtUEJT0PciEF328LD/zdjB9q0oIJwdQp4PblJRBTizBeq4mgjKdndIe2n+22Rs0ywEDZJggoqpI95yn7MkBTAwLsJQJn94IUynlTeLVmQ9VC/yznBUbsJRycNl8B1Cng3abG1YvpbFO5aNdN5zAvr2ItfmkUOoUmfD2Bk3hVq8Wo33YN8LUlENYrZ8kJX9Cgbj1F8suf3ZsZOHqTB1AnfbzmWQ6O8WSTIY7iCwAXHLfvzVJXb6MpfgYrL3Qa0wlTDmALgVMDpqxhimDpUr6JBM+wpFiGULcTsb+3KjETWvf96fDkStlsSGXo1x7uzsrdQB1eosdRRl0ij3d5rdPYN/7fbb8GZnwDiMQwkIJsFYzSBA5aNZJnG8JbCGE8tJJMBimHG4lQT+gIPzvXyz74h6uNId2C3IgdQB1Gj3frIIz05mRetF557HGKlh7odeQTOhiGSaM7kcSkXDPrY7fBmYLANJTUqUSCPOlyJUqXKe23H13rj1nXgepOyd1AJ3G4GztXi2r2fQP/fJbzcm0/DhJ8SWS4mShFMJCCWytIbjs+bREKWBJCOmlk7Bag419io29plQwN972kauHgCh739O22jiQOoBOC70xMXTZ/dfPg6UrGVGYztpCF8sMgnVu02nUlTKESiWIlIjCe9APIPj6m869srfqSF3CyQF02jjOix+8Zr5nklcw+PMqlZivC6VKmE7kzjad9v4KwQLM0lNSpZPQxfIOAn03lKXv3XLOl3Y4R+oAWvfgvOSu6xerJP05W75YpRPzw3wZrLUGIF2Y7rSvnhSAIaWU15CALpR3kKBbdIn/79rzr3zOgdQBtC7WNtPZKaoF0hffec18L5m8wrL9spdOtoT5Iqw27nzT6eCCe8AKJaXXkEJYKA0KEv8Slkrfu+WCyJFmOjulK39yAI2VKi/tKDhVIvF5gK9Q6eT8cKQANtY5Tqfxd6RSKK8xDV0o7QDoe7pc/u4bQGrcYjmA1qyynBUA0EEdNtOZ9fXCeZcT5F/LpDcvLLhQ3WkSQ/t0AqYU9jLM36ltvTfk2juCse+nWywH0Fp6cSmTy42G6yu7rvsfIqH+l1DqJFMOYEMHTqfJB6nwlJIJH1brp21Z//2aZav+36gbdZ3zHUBrQa1dWTWaILrnurOVUl8nIZZXhpm5M06nKQUpA1YlE5IEga29Q2v9tbUfWPXQG99dJwfQSQ/XV2M1ExFfdvs/zaN0418z4QrhKy8cKVqA4MqRnGqDo7AAw2tMCRvokBjf48LI39104V/0MjOtxmpyYb0D6KStWWtXdrQsaWX3dZ8mIb6u0omFwXABzGyISLplcqpBQ2qISPpNaehCeRtb+7U1bat+OMaNvmnQoJMD6LhpbCbzkruvO1smvW9IX51vimWYMDREwt0ccooBR62VnidlKgET6LtMKfzq2vOisN5l6x1AJ+KVG234kenM+sH8ef9LSPFV4Sml80WXIHKKJUYBGNWQUjbU2hr7DX9H79/n2jsC16hk3+XO6PbBdYKIc9RuLr372gv1wgWPeg3JrA21CvNFAyLl4OkUP+tEBCIV5ovGhlp5DcmsXrjg0UvvvvbCHLUbEHGms9MdRTkHeuCqZikvWfOPTWpu8zdA4ioAMKWyBki6gWxO9eFGwQAbmUyo6H/ba/XOoa+uXfmXwy5T7wC63xpbcHzJ3dedrRLe9TLln14eGLEAV3tyOjnVW1RvAUJiRqMwxeBRXQ6vXHveqodcAb4D6H67TgBYec91WRLyr0kKpQtlTYKUWyGnugepZa3SCcXGarbm79Z8YFXHG/eGkwPom9aiWp604tfXHOenE9eqVOLCYCgPZrbOdTpNNzdKRMJvboAulm8PCuWr1n3wSy+4cicH0L2G7B3iby2YsbL7unbhqeuFr2aHQwUNcmedTtOVomAwG685rWygd9tQX7mmbVUniJC1fyNcSO8AOhqWtGazaub58/5JJrwvVUbNGiLhspBOjqNsjVBKVsYwX9N/V+9f9HR0aBfST3OAtnZ1qZ5lyyohu//vKpU8tzyUN2AW5EqTnJzGhvQMIptobpC6WLo/KAR/EoX00R6arusipunbQJnOTtmzbJleedd17X468RvheecGAyOaAOng6eT0BqcVbQoZDIxo4Xnn+unEb1bedV17z7JlOtPZKcE8LffMtAPoaGF8e7u5tOc7q2WD/zNmnhXmiwYuy+7k9A7EiIrvmXmWbPB/dmnPd1bn2qdv4f20+mpUz2xW3Pq/Z/ozWr6n0qn28uCIC9mdnA40pG9plLpQ7AwGBq9Yd9H/7J9u56LTBhqjt4ru+NZpqiH5A5n0TisPjIRE5Lnt4OR0wCANEzMaPVMKH9P50mfWLr/6sekE0WkB0DMeucH73ZmXhxff/e1zVcK7RSg1MxwpusJ4J6fxgKhl7TWmlNW6X5fDi28574v3V/dc3Z9o1PsHItPZKX935uXhJV3f/qyXSnSzsTPDfNE4eDo5jdMmq56LGjvTSyW6L+n69md/d+blYeVMtK5NWv0e+mazItvdTdefdJJdec91Wen737RhKKyx1jU8dnIaZ4gSCbbWgllK37948ac+hF985E+6ssyiByD09NTlzaW6/Dpks1nR0RHdkri05zv/mpjR+NlS35AhZjefyMlpQuN5ZiayyVnNsjww8v2bW7/wuTfuSQfQWoYns+ggsituvX6mPwPfk8lEeziUD+GSRU5OkwnS0Gtu8Eyp3BkM4Ip1F13ZX92b9fTXrKsz0Exnp6zC02vB7V5Duj0czGsHTyenSY/pvXAwr72GdLvXgttX3Hr9zA4iW2+1onXjQDPcKXPUbqrwVMnEWcHQSEhCOHg6OU2VEbU29JsbPV0qPxwO4sJ1F13ZX92rzoHWkPPMUbu58Ff/fIjXXIVnXjt4OjlNsUMTwguG8lolE2d5zbj9wl/98yHRbLH6cKKxd6DVZgYX3XHNWX46cTOEPEQXi66TkpNTLTlRtkalUhLWvBYUypfeuvxLD9dDI5JYA3QsPL108nYimqlLJQdPJ6dahWgyKZm5PyyULqwHiMY2hK92U6rCE4CDp5NTLbs1ElKXSgbATC+dvP2iO645a7Sbk3OgkwvPXHu7GQtPUwosCTd2w8mp5p2oZSuTvgAw6kSre9oBdJLg+aFffmtuskmtF1LNdc7TySme4bw1emdpWC+97SNX74wjRGMF0LFF8l4LbhdKneUSRk5OMYZoKiWt1qMlTnErto9PyJvN7gFPlUw4eDqN004GwPwOP9wyjbt7IyF1sWhUMnHW2GJ7ZLOx4VI8HGg2K7KrgUfWzW95vUg+79rROe2v5QFzhZgcvf1EAiQJeKcWCcxgG/14naYU/TLXXuHgHotl7Tc3qGqx/Zkrdgx2rAYQg7vzFIOXnrIAdRDZld3X3ei3NH6s1Dfobhg57RcwSQgIJUGeBJEACGBm2HIIUwpgw7evpBFKQSZ9CF+BpKhsfAvWFjbUYGsrroocUA8IojZMzmrxgsGRn69pW/XxLLPoABhENe39a/1JU2tXl+xZtkxf2n3tv3qN6c8Gg855Or0dMCNrSZJAUkbQlAKmFKDUO4Ditl0I+0dQ7htCqXcApe19CAfzMMXy24bpMuVDNaeRmNWMxJwWJObOQGrBLCQWzERy7gyodDIaox4aWG0AaxFNvXBA3S8n2tKgwpHC929uu+pzlRpRgxo+QKnpJ1vtan3pXd9anZwzI1vqGwwB1xjE6U0bDwBDeAoy4YOthS6UEQ7mUXxtN4ae2YzBp19CYetO6OFi5BwtRyG8jABL+xLCG7vHrxVKQjUkkVwwC03HH4bmE49Aw+Hz4c9qgmpIQngKNjQwpSDabMKBdB+eZpic1eKVdg103Hz+1atrvbN9zT7R6g2FS+76l8+qdPpfTTnUYK77DtdO+wdNEgIi4UEoidL2fux++FkMrn8ZxW27EPQNIxwuwAYapCSEpyCkiBwhVX1NNczfh81ClS1T/bXMYBuF8DY0ICmgGlPwZzYiOXcmGo5egDlnL0HTCYvAxsKWAudK9+HRgsjIhKd0ofC5ted/+fu1fFupJp9itVvLRb/6l3O85uT9NoxCItcM2YmtBQkBmUqAiKDzRYy89Bp23b8eu36zHqXeARBF4TspEf2TqALKCcqmE73+ZxgLqy3YGLAxUA0pzDlnKQ758LvReMxCyIQHUwxgtQYJd+/jLdw+QwgITyIcKp1764e//GCtdnCqOSBVi2kvvePak0Xa62ZrZ9hQg8jdMpru4AQRVDoJUw4w8NhG9D++EUPPbUHhlV6YUhAleTw1ugdHs+2Tvqtez86ziY4TVMpH0/GLMOusxZj3/lOQmNsCXSiBdfRBcHHVmxhqhadAQgzYQth28/KrnqrFQnuqsVWj7OrV9MgF81t8cI/w/JPDQsHVek7zUJ1k5DjZGPQ/thFbct0Y3LAZbGwUlicUiETFYdZevoGEAFsLUw7A2iJ1yGwcdtn7MH/Zu6AaUzDFMqw2zpG+CQfWeOm0tGHwVABqPfPOHYMdq1fXVGa+pgBaPetY2fXtG72Wpo+V+4c0CeEy7tNz94AtQzUkoUeK2PXQs9h575MYePJFsLFQ6QQAqllo7h2k0dmnLYewQYjGYw/FvLZ3Yd4HToE/qxl6pDj6c5xGIw+dmNmswsHhn69Z9sWP19p5aM08qerCXHzXt1anZjVnS/3DIblRHNMTnMyQiajmsu93z+Olf78Nwy9uG3WiRNUkUkxVOTM15QA2CJFaOAdHf/rDmPu+kyM3Grrz0TeE82FyZpNX7BvquOX8q1fXEkRrAqDVA+JL7vzWx73GVE6XAg1m5zyn20YxFsJXEL6HkU2v4bXbf4sddz4K1gYynRh1pXUjIpCg0TKnQz58Ng7/eCv82U2RGyV3NjpmrbRK+iocKWbWXnD1jbWSVJryxxPdOCBecef1R/lpeoQNz2CtXcZ92rlOwGtKobRjAK/87G703vsUdL4IlU6CBNUXON/EBgID0CNFpA6ZjaM+9UHM/cCpMIVSdDzhtgLAzKQUSNJAUOAz111w5UtZME114xGa4kWhTC4nACCYt+N+lUqeHeZd0mjauc6EBxICu+5/Ci/99E4Ut+6EakyNJl+mjcmSIjof1QaHrXwfjvyDCwBBsEHoQnpUkkoNaamLpYf83vnnAkAuk7FTmVSaUlC1tkH98qJV5tgr3v/PiRmNHw+GCi5pNJ1cp2WopjTKOwbw/Ld/jlc6u2HLIVRD8vUuSNNsTUhKSF+h/7GNGH5+K2aefhy8xhQqpXzTPIonYcqhTsxoPLxMfc03XfzpX7W2QW3+cc+UfWWn7ImMPff0m9O5sFB2557ThROV0iSVTmLXQxuw8XtrUd7RD9WYjlVWfaLdaDhUQNPxh2HpX38S/owGmFLgnGhEUu2lEyoYKkz5eeiUADTLWdGBDl5597eOpqT/MFu0cBiSO/ecHiG7TCVgSgE2/9dd2PbL34CIIBIe2Fi3QG+AqB4povHYQx1E93TqTJ7HJDDIpeCsNeddvSmLLHXQ5Le/m5InsQFLCWBAiBuk7820YcAOnvX+0ke3ibzmNApbevHU3/w7tt50L6TvgTzl4PkWHxvVmMLIxlex/u9+gnAgD5n0p9W58FvF8jYMWPreTAhxA8AVpky+Jv0MtLWrS/3yqIvMJe+fnfVnNn46HMy7c896l2VAELyGFLbf/Sie/b+dKG3vg2pK1XV2fZzcFmTSR2l7Hwaefglz3n0iZEMyugI6jT0HEQlbCrU/o/HYYzfcxzcd8+mu1q4utfnHP57Ur8ukPoHqXdZL7vjWaSrtP2S0ETBWOPdZx/vfWgg/ug+x+ad3YMsv7oVI+BBKOie1v+H8cBFNixfhpOynIBMV1z6dtw4zQworlbS6EJy9dvnVj032fXkxiX9ZAoBL1vxbk/Dlj0DCY2PduWedh6AylUDQP4L1X/8JXrmxB6ohBZLCwfNAwvmmNIae3YyNN9wy+lGa7qF8xBDhCV/+6JI1/9Y0ljV1BdAMciLX3m7QlP8Hr7nhFF0sa9dhqc43fEMC5d4BrO/4Efp+9zy85oYInC7LfoBrauA1N6C353G8kuuGakhN+w8REQldLGuvueEUNOX/IdfebjLITRpXJuUPynRWSpa6vn2Bl05e6cZyTAN4NqZQeHU3nv7b/0B+y054zWmXKBq3D1MKm//zLux6aEME0Wm+riRIBYN57aWTV17S9e0LctRuMp2dk5LfmXiAVuz0GY/c4BHwHY6ysc551usGr2Tah559BU9nf4TCq7ugGpIOnuNKDACCsOmHv0I4MBL1QJ3mrp6tFRxNWvnOGY/c4E1WKD/hIKuG7gsHS1/1mhqO16WScaF7HcOzMY3enifxdMePEfQNQaUSDp7jLRtl5gtbduLln94Z1dBO81MRIhK6VDJeU8PxCwdLX52sUH5CCZ1lFh1E9rI7rz0dKfUb67LudUrOKCHqNaWx5Rf3YtMPfwmZ8CrJInfeOXGhq4AulHDiX/we5r7/FOh8cXoX2Vey8kJJi6J+z00XXPVolUGxdKAbcjnKMguWuEYo5bExrstSXfKToRpTePm/7sSmH6yDTCYA4eA5GStPQuCVXDdMoeRuKBERGwOhlMcS12SZxYZcbkJ5M2EHrRnulLmT2k1z65w/SjSnrw5G8q7LUp1+9FVDEpv/8y68/NM74TWkKlMrHTwnw/kLT6HcO4DUobPRcuIRMOVg2hfYmyAwfnPDkVueu/+lmy769GMZ7pQbOnIT8kKKCdpVtATrecW918+USvxDWCwzuaHY9bd/rYXXmMIrP+vCy/95B7ymFBiuGchkf8DIU9hy4z0o7xyEUC6hRCQoLJZZKvEPK+69fuYSrOeJSihNCEAzuZzooA4rguDrXjq1wIahxRTdu3eaoI1rDLymNLat+w1e/skdYzopubWZZIJCJjwUXunFq7c+CJHyKxNJp7WEDUPrpVMLRBB8vYM6bLXv8LjDerx/w2qH+ZVd158uEvQbow3BsoAbTlBH8LTwmtLof/wFPP23P4kGoQnhnOeUWa7KM2lM413/53PwZjSCtZnunewZgqxUkm2Z37Nm2ZWPTkQH+3Gn8oZcjqJhifqb5HmKjZkQUDtNHTxlOomRl1/Dc9f8vNIE2MFzilEBoRRKuwaw++HnKh2bpv3zIDYG5HmKWX8TBJ6IhNK4AnS0Wchd12ZUQ7LVjeeos31qLWQ6gdKOPqz/xk8R9I9A+J7brLViuKTEzvueinqGSndiRiRkmC8Y1ZBsveSuazO59vG/oTR+q8xMSzLrubWrS5HAN9gywM551hU8E350t/0bP0V5x4DrTVlTz4chkj6Gnn0Fgxs2Oxf6+neF2DJI4ButXV1qSWZ8E0rjBtBq4qiFn77ca0wdp0tld+Oobl5ChvAUdL6I9f/7P1HY3AuZTjh41pzjInBo0Nv1mJvk+fqaCF0qG68xdVwLP335eCeUaJw2GDGAy+78j1nwh18ACTeauM4AKlMJPPNPP0NvzxNRVyVj3LrUHC0ANlFd7rv+8XPwZzVXkknT/v1lUgpgO4Cg6bibLvijPoroetAWfVxInEFOEBGzGLjKa0zPZK2Ng2edvHuVzkqv/KwLvfc8Uemq5OBZo+EqhBII+ocxvPFVCF+B2UUJICLW2niN6ZksBq4iIh6ve/IH/5sw05LV6/mirhvmQMlVYb7EmOJxyU7jB0+vKY2d9z2Fl//f3a51WkxsKBuL4ee3ROVl7hi0KhnmSwwlV13UdcOcJavH5yz0oAGaQU50dHRYweUv+I3p2VaH1rnPOoCnjbrJ5zdvx8bv3QKh3DcxHiaUIZTE0LNbYApll40f40KtDq3fmJ4tuPyFjo4OOx4u9OB2RTYrNrR9gVcsW3Cc54kfmkD7sOy6LcV+F0ZJI1MoVzLu/ZAJ39V6xiSMhxQwhRLmnLMU/owGNztp1JuDrLEslDj9mD+66OdrjvzUbgACPT0H/GIfFIEzq5cSiFiy/kuVTrWw1s591omEknjhuzdj5MVtLuMet2cnBcKhAkY2bYtGRrsP36gLZa2tSqdaJOu/BBFnVh/cOOQDBygz5ZCxK+/48Wwh6NJwuOjOPuvBwFSTRjf2YOe9T7lRHDH1WsyMwadfckuxl6g7HC6yEHTpyjt+PDuHjD2Ys9ADBmgGOYHXM+9zrHFnn/UCz533PYXN/3UXVKNLGsXyOTJDeB6Gnn0FeqgAks7XjHWh1oTWa0zPYTFwFQ4yI08H+IQIIKy889pZ7NNzRGKWq/uM/a6DUArB4Age/8sbEA7kQW7WTpxNKNgyTvn6p9F0/GGwxQBwHSVHvzCkFJhtHwW8eM0FV/UBfEB1oQdE3sh9glnhKpd5r5N3CgD5Ei/9+HaUewchEp6DZ6yNloAtBShs6YWQMurT6vS6C61k5FnhKhAO2IXu/y9iphza7fLb/6kBhCvCQpkJ7spm3EN3rzGFV295EDu6H3ehe904UIugbyjKwDt+vmF5SISFMoNwxfLb/6khh/YDOgvdb/BV3WeDl/y4l07Nt6Fzn7GGZ6XD0vALW7H5p3dCpZLu9krdhBSEcLgYPU+3Q9/sQqOmy/MbvOTHD9SF7vcv6ETGtmazyrL9K6sNyD2aeL9HUsCWQ2z811uhS5XCa+dW6oUR0EOFylGM26Z7MelktYFl+1et2azqRGa/ncN+ATTT2SmJiGe0zm1V6eRiXQosXMelWLtPlUrilf/uwuBTL0Glk9Oz3rMu2RJBMxwugA27Ovq9f2GELgVWpZOLZ7TObSUi3t9+oeLAHo39MyElgVyWIb7wZKhUEoPPbMartz44vc49iUBCYHTOoa0Mwqv8+3qhDQmCLpTceI+3XSRmISUx7J8dyC/fd4BmsyLX3m5W3Hv90cJTy8J8ySWPYr65rDZ4+Se/htUG02JoagWQHGqEwwXoYgAQQfgeyFOwQRg5Nm1if4ecK2egHJoIoE5vEXyQCPMlFp5atuLe64/OtbcbZLP7/PDVPofvq5dSrgNQ2n7Ka06nyoPDblxHjEN3rzGFl/7jDvQ/vhFeU0Pdh+4kBGyooUsBUofOxtxzTkLziYfDn90M4SuAgWBgBANPbsLOnidQ3N4HlU5EwI1roEXR9FRmjk7aXMD4Fh7UGD+dTvFQ4VMAslXW7eMS79PnjABCa+66hhlzeSMpNZ/DkF32PZ7wVOkkBp54EU+t/hFEvTcJIQIRoEeKSMydgYUr3oP5552GxJwWsOWot2nlr09SgKREqbcf2375G7y27iGYIIRMxHDuExHYGKjGVNRceWYzKpdd3CZ4M9+YPI9Y6x0DO+nYnsyq/L4W1u+TVW3t7pYgcMscXOo1pObbMHQNk2P5okSQMKUAL/3k19V9VtfHFGws9EgJ888/Haf+n8tx+O+1QTWkEA4VoPMl2HIIG0Q/dKGMcCgPrzmNo//kwzj5b/8EybkzYEphdDYasxiepEQ4lEdx224ITzoD+tYfG7JhaLyG1PyWObgUBG7t7t6n6Hqf3oq2trZKfGc/sR++1anm9lSUdd+S68HQs69AphJ1O3iMhIAphxCewnGrVmLxlzPwZzQiHCyATXTGSYKiL0jlBwkCSQHWBuHACJpPPBxL/ucn4DWlYMP4uTcigi1r5DfviO7DO4LuQyweMe515h0sQLNZ0UFkV/z6u8dJT7WFBZc8imfozlCpBAae2oStN99X193lSQroQgmphbNx6t9/Bgs/cjZ0vgQOdZQceicQEoFU5N4aj16I41ZdNurqYgcFZphCyZmed1wqEmGhxNJTbSt+/d3jOojsviST3vEntLa1CQBQnr5UNSTTsNY4DxrPLywz45WfdcGGJn4h6f7Ac7iAhsPn4aSv/REajlqAcCj/utvcr99LIhwuYM65J+GQC8+EKZTiuW7utG3fdoi1RjUk08rTl45l30EBtKetzWQ6O32w/WNTCvc57HeqIfdZueu+/dePoP/xjVAN9VkwTyJqJDzjlGNw0uo/RmJuC/RI6eDauRHBBiFmv2cphO+5a671LWFKIcD2jzOdnX5PW9s71n+9LQwznZ0SRFyau+t0mUws1WV38yh+9GSIhIf85h14+b/ugkj4dXnuSUJA54tYcP7pWPo3fwSvpQGmFBx0PScRwNogOW8GVLW5tDN0depBSehyYGUysbQ0d9fp2IebSW/7dvXOnRuNT2b9Men7IPf5jR8/LUP4Cltu7EHQNwzh1V8ygaRAOFzAIReehcV/lgEA2ECPU7hNUelXUwr+jEawtiBH0PplKLONWKc/NpaBBwTQnrZlUfgOvkSXAzj3GT94qnQCw89txa4HN0She50ljqJSnQJmn7UYx1x+MUyxDFg7fjerCGDDkKkEEnNmRHWjjp/17kIB8CVRGL/MHBBAo/AdXJq763SVTB5rgtDCnX/GLKyNrmu+9JNfR+FsnV3XJCmgRwpoPuFwLP7yxwHm6Hhi3JMmDCElEnNbKscfMVlHjt4BmU5W7vq7PbEPEiYIrUomj43CeLxtGC/2KXxPeMKF73Fzn9GNo61r7kf/756vdFqqn9CdhIAplJE+fB6W/OXvQzVGtZoT+ZEgFbebywyQiI4eXA3o/oXxCU/sSxgv9il8L7nwPV77hiF8D4VXd+LVtfdDppN1tYGiIvkAiXkzsPSrn4Q/pwWmGExwiRGDQx0rF8eWIVM+UofMcme3+xvGl/YtjBdvH76/5sL3WPKTIX0PW39+L8KBfH0ljohgtYZKJ7HkL/8HUofMgimUJ7h7EsEai6BvuHKDmWOxTtUpq/6sZnd2e8Bh/GtvG8aLtw/fyYXvMQ3ddz30DLbf9ShknSWOCFGG/djLL0bT8Yug88UJbz1HgmDLIYK+oVh17Gdr4TWlIZN+VPfrCuoPIIyntw3jxVuH71mfgIt1OQTIuc84hbc2CLEl111pY1ZHfzcpEI4UcXimFfPaTo1uGE30zHPmSo1pCeX+YZCU8Zl4UmkeQ26o3IF8qYUuhyDg4kxn9i3DeLGXF0aAwMW5C48mTx1ly2F0Eu0UC8chUwkMPLkJQ89vhUrVT9F8VOtZxLy2U3HEH1wwKc5z9M9WEkH/MPRI5c+MwXEIjYG/mwd/YFbElkMmTx1VnLvwaBAYzOIdAdra3S0AQCL4kJdO+mDr2lnH5ZFTVPS9bd1DdTVIjISAKZbReNQhOO6KS6IO65PEMGaGUBKFzTuis9a43IWv9D6QjUkI33OdmA7MkRgvnfQlgg+NZePbArStrdsiulh/gTUG7FJ3sXGfqiG67973u+eg0on6uO9e6aoukz6Ov+oyyIbkJLeWIzAz+h/fGLMwmABmeE3pqC+q4+f+7ykCWWMAay8AQBU27iH1hs8tdRDZlb+4draVONeUQhBDOITW+pNmCE+htKMfr/ysq9L0ol5ctUBYLOK4L1yK5hMPRziYn7x5RRxdgy1u242BJzdBJOPVTIQrAI1CeDfaeL/fPY6ai7AU5678xbWzOuiq3WCmsZ3q93gTM7nKYPk54iQv4bdYbazrPB8H98mQSR87uh5DaUd/ZcZP/AlaveM+971LsPDCsxAOFSZ12BszQyY87Lr/aZR3D0F4Kj4utNILVDWlKvOQ3D45gK83WW2sl/BbMEectAcj9wbQ3rnrqRIOrhCeIoIrX6p9egJCSYSDefTe80SlZIXr4eWFKQVIL5qHYz53UTQ5dJI/5dXE1c77noLwVLzWlaOz48TsZneN8+AOcKzwFLG1K8Yycq8A7W5bbTKdGQlrzzehO/+MR5gWZd63/fI3yG/urZ+EQSV5c/yqlUjMmTHpIzXYWsiEj+HntiD/yg7IRLzWldlC+ArJQ2ZHRfRuKx/YOhLIhAaw9vxMZ0Z2t602ewcoMxERF2adt4CkXGzKlfNPp5qGjEz4GHl5O169+YHIfdZB0FCt91z4kfdgxinHQI8UJj/7Xamh3HnfU/Gbh0QAawuvpRGpBbMq7t0B9ICWkiFMOQRJubgw67wFRMTRlOI3ALQa2wtlz1apZAOzcate8/yMkhw77n4UweBI5cpmzF9YQTCFMppPOByLMq3QhSJITG4Tj6gNYBKDGzZj5/1PVRqxxOfDRJXrrqlD54z2MHUG9MAXk9kYlUo2CGXPHsvKPQBavaokrDmTpACxO3audQklEfSPYPdvnoGsh07zld6bIuXjuCsuicA1BR3giQCrDTb/552T0KRkYhaStUXjMQshEl5djm+ZZBfKJAWENWeOZeUeAG1r665MoeOzrXbnnzXvPk109rnj7kdRfHVXXZx9VsdyLFr5PjSfeDj0FAxxG73N9cSL6H9yU0zraRmkBJoXL6r0R3X75aBWk0BWGwB8NrJZMbYeVFViQeogsh/65beaATrFBK7+s8Zj98qco15s+cW9EEk/9u3qqqF70wmHY+HF742uTU6F86s0Ie6994kKOGPSfWmMi7fawJ/ZhMajDoENQ3cSd/AOVJggBECnfOjsWY0ddPVQtR5UAEC28o1KJr3jZNKfYUPDbtVrmZ9Ru7ptv/wNgt31MeeIDUMkfRx7+UWQ1Tv8k/wGsmXIdALDG7eh77fPQVW7GMVpsxPBBhoNi+bBn90MDo3rwjQOi2pDwzLpz0gmvePGMlMAQHfljqcV9lyZ8BWB3f332o3OIJREefcg+h5+9nXYxPn9lAK6UMKhK96DliVHVu6cT8GmJwDG4uX/vBM6X5r4Tk8T9JdgY9Fw5ALIhOc60Y/jqsqEr6yw545lpgCAeW07GQCE5dPqceRtXfHTWsh0EjvvexrF7f2V2zExfmZEMOUQqYWzsfCic6CnCJ5sLLyGFHrveRK7f/tMNIAvpskXIkJq4Rx3+2gCIhRh+bQ9mAkAncjY1mxWMfhUqw3YdZ+v1dgdMuGh+OoubF1zX304jMrc9SP/cDn82U1gPQU1lxy1rAuH8th6072x/igxW4iEQnrRXFhXQD+ugV/ERj61NZtVncjYCKCVAvpZ750/C4KOtoEGuVWv0c0R1X1uXXMfStvjf+e92qh47vtPxrzWU6csccRsoRoS2Lr2AYy8tD0qCYvjuhKBQ4PE3BlIHzYXPMFD9qZXCA+ygQYEHT3rvfNnVQvqRbUo1Cb5WJnwm6xxDURq9hPoKRS392PXgxsg037s6/uYo+uSh116bmXsyBSE7pahkgkMrt+MV9fcH+/QXUTHITPfdSz8mY2ISm+cxutcxBpjZcJvskk+FogK6kW1KJQZxwoVk3bb0/L8JapP3P3QMyjvHoRQKtZnXNFM96jDfNPxi2BKU5c4YgCb/+sumFIci+bHvCPGQqYTmNd2KuwUfZDqPQYUSgpmHAtEBfVj7sLbs4kIbnpKTT43CD/q97lt3YOVfp/xTxw1HD4fR37ifNhgamoV2Vh4jSls//XD6H/shfi7z1KI5uMXofGYQ2FLgQvfJ+BbG82Xiq50AsBoVT0xn2iNdTeQapKfUdOQV9c+gMKWnbHrDLSXaAhsLI74gwuQmNMCG0x+4oiZIVMJDD+/FS/9x6/roBELgY3BzNOPc+VLE/XOEMgaC2I+EYhub4oOdHBr53WNIBxjQw1yVbc19tSis89Sbz923vcUZCreozpIEEyxjObFizDn7BNfH9Q2RXr5p3dU/hvi3Yglamvoo/nEw6PuS84HTcAniijqzIVjWjuva+xARzSB028RaYBmsrEY26rJqTY2hkh4GHr2FZR3DcarK/reTyPAAA5b+T6QklPilKo1n7sfegZ9MQ/dq0ciHBok585A+tC54Chb7DbP+L+8VEl2zvRbRBqE6CpnOsnHyqTfYI11GfiaPHkBdt6/vg5a1QmYfAnzzzsNc967tFI0P9l9PqP5UUH/MF7+6R3Rnx/3da2cKbecfDT8GQ2V+k+niVhoa6yVSb8hXcnER2+vsYcIKQTIHZzU1AfPWqh0Av2PPo++3z5TubYZX6fExsBracCij30APAUjOiJ+Ro1YNv37r5DfvKNy9hnnhFx1ImsSCy44HVZbd/d9QtebWUghYOwhowBlYClJ6XqA1qCzsKHBll/cCxuaWGdVSQjoYhmz3n0C0ovmwpSCyU8cGQuvKY3ersew4+7H4DWlK/WncX5HBEyhjDnvXfp6OZgD6ATyE0xSgoGlowAVwFFsXQa+xs5bIJI+hp/fiqFnNkOmE7FuGsLWQiZ9HLL8zEqT5KnIuvsYeWk7Nv3wV1Gj4XqZHeUrzG97lyvhnozlJhBbCwEcNQpQCz7SNRGpNeAwhFLof+x5mFIYf/dZKGH+eaejZekRMMXJL5qvuvkXrl+DYDBfuYgQ+8NPmHKI9GFz0XjcYbG/CBCnvWnBRwKAyHR+M0WEeWwsiJ0DrY0nVB1VPBJd20yoGLvPaD5PYnYLFn30/bCBnvQQk42FakzhtV89hMGnX45/1n30wxT1/pz7gVPgNabc6I7JCeGJjQUR5mU6v5kShXQqCdBhlXuzDqA1EZVF1zZfvfU3yG/eAeH7sXVLJKNO8wuWn4HUwtkw5XCSxxNXQ/fXsOXn91ZGdNRBtEUEUwrQcNQCLFh+JnSpDCLnPidj5SNW0mGFdCopyEoJgqt7qB16QvgeCq/uxLZf/iYqnI/rDZnqJj9yAQ696BzoqQjdRXTr6cUbbkU4lI+K9uvgrJCIwNrgsJXnwp/ZWOk877bPJAZWhqyUAo16qUz4M6x2XZhqg5/RuI7dv30WQd9wrEcVV7vUHPmHF8Cb2QjWkzteohq6v3rzA+h/vFowXyfusxwgffh8zDlnaTR8Tzr3OVlfLquNlQl/Bhr1UiEFWXLgrCnsWGMw+NSmWBd5kyDoYhkzTjkGs89eEo3ImMQER7U2cvDpl/DKjd1Q6fo5IyRBsOUQ8z5wCrzmdDT33WmyOUpSkBVgewwJAVdEXyvhe9R1afiFVyulNnHdHAQwY17rqRBqkofeVW8bDYzg+Wtvgi1rkKyTPmPVzPuiuViw/Azoouu6NPnPgDkyN/YYQeDjSApXRF8L/LQMmfSx6/6nUd49FN/wfUx5zawzF1d6fU6i+6ycI2/699ui20Z1MHhvjPMBhxqLPtaKxJyWqRmBMu35CSYpQODjBMBFtyS1QE9E7nN7H1677eForERMNz0RYMMQC1e8B/6MRthw8nKU1dtGr93+MHq76uO20djQ3ZTKaDrh8GgEyiQfizi96W0rCgbmuN6BtRC9Rzd1dj2wHsXXdkEkYlroTQRT1mg4Yj7mtZ4aFc1PUoIjKllKYOjZLXjp338V/3vuezkWYWOxaOX7ouMdV/c5hfuVwcAcAcZp7Bop1wR4bKDR97vnIaSMb92nINggxJz3LIXX0jCpc3lIRKU9L/7buqjTU4zX8c1/N4FwpBh1sjpnKYxzn1MHT4qK6cE4TYBIuyWZ8s8ZpKdQ3N6HkRe3VdxFTMfqVubyzD77xEltgFLNum/+77sxuKF+bhu9/nENkVo4G0d96kJYrV3NZ208Fy2YrfuM1UA4IJI+dj3wNILBkcg5xdQlmUIZs844Hk3HLoQpT07HpajeM40ddz2KrT+/B6ohVTfnnlVnbcoBDr3kvUjMmTElI1Cc9rZvrRAECt3XbGrdp/A9FF/dhddu+218Z5Ij6vepmtI4PNM2aX+HapenwpZevPiDX4E8VWcmh2CKARqPXoj5rae6ovmaeTAAgUIBwmGsrZuFNFXQsQyZ8NDb8zhK2/sh/Hgmj0hG/T7nn38amo47DKYYTMrFNhICbC1e/NdbEQ7mKyNPuO4261GfuhCqKQV23eZr4HEQsbYA4TAB4DAbGjcLaQrBYwpl9P3uBQhPxfrsU6WTmNd6KmwYTspMHjaVc8//vAt9jzwH1Zisq8w0yShxdMiH343Z7z4BesQljmokaqRKad5hAi6En9rw3VMobNuFwis7IGI6rjiqTwzQdNyhaDhyAWx54ue8s7HwmtPY9eAGbF1zX13Ve1Zid5hyiNShc3B4pq3S69Nt1FqKCgAKBeCc51SG78L3MPDEiwhHijF2FwS2FnPffyqkP/Gd3tlGI3yLW3dh4w23gKSou2t01RtHR37ifCRmNSMap+u2ao3tYNdAcGpDNAk9UsDOe56c/Pvi4+o+oznv81pPiZIcE/khYIZQEqYY4Jl/7oxGPfteXZ17VkP3ue8/BfNaT0U4UnChe43KPZUpc58WMu1j12+ewfDGVyGTiRhn3xkLV5wzKbWXDED4Pjb+6y0YeuaV+qr3rITuNjTwZzTgiE+cD3ZdJh1Anfa+UTg02HnPE/ENzYhgQ43kITMx87Rjo2ubExjUsLHwGlPY8ot7sOOux6JWbsbW22sBWw5w1Cc/iIZF86ZkeqmTA2iNW7YoeVTa0Y/hF7dBxvReM1USHS1LjoQ/sym6tjlBe52NhWpKoe/h5/DyT++oP+eJsVn3s7HgQ2dF5+Ku5tMB1OmN/Iy6zg89vwXhQHxvHlXbxs1fdhpgGRNHz6jNX2l7P1743toopBV10t9zjPU0pQDpRfNw5B9eEGXdnfF0AHXa624BW4u+h5+Lccd5AVMoYc57lmDGKUdP7LyjylHB89f+AqXtfVG5Vz2O4baMo//4Q/CaGyozjhxBHUCd3hy++wqFV3dh4MkXIZJ+LLvOM1sI38PCFe+Z0Aw426hAf9f9T6P/8Y31V+9ZCd11vojDf28Z5rxnCXTehe4xAii5ZqCTHb4nPOy890kE/SPx7DpP0UyehiMXoPHoQ2DK4YQWeTOicQkcaJggjEp66sSckRDQI0XMOv04HP57ba5JcryeHguAPTfMY3LdRjhUwK4HN0D48by6SSIqtZn5rmMnvPNRtcPT3HNPwlF//CF4TWnokQJgOXJpcQ5ziWC1htfUgKM//RGAAdfcPC5OCADYEwC2Ck8C5JzohK955eZR/qXtKL66K7aNQ6p30KOen+HkXDEkwhGfOB+nffPzOPKTH4TwFMKhPFibiiONH0ip0kT76D/9CBqPOsRd14zPg2PhSQDYKsDYSkqA4T59k/HZEkpieOOrMOVgQmsmJ9oRzn73CWg67lCYUjg58GKGzhehGlI44hPn45RvfAYLP/IeeC0NCEcKYGNidW5IUiAcLmDhh96NBRecHt02cueeMdnFzKQEwNiq2IXwk7ltYLXB0LObY3u7hNlCJDwccuFZk/7JJSHAxiAczCO9aB6OW3UZyjv70dv9BF5d+wDKuweh0kmQlDVdI0pCQBfKaDr2UBz5yeVRBYPLuMcuhGewJ4iEm0w1OeQZnfk+9OwrsZz5ToJgSyGaFy9C0wmHw5bKkx9yEoGkgA1C6JECvOYGHP57y3DK3/8pDrnw3RC+h3CkMAqqGgz/YEMNrymN46/+KGRDEqxdyVI8I3lhFZiVW4pJ4KdlqISH3Q89g/LuIXiN6RjepCFYYzDzjOMhEx7CIJw650QUdSzSkSNNzZ+J47/4URS27sT22x/Ga7c9DF0oQaWTUdBVI8k6AmC0xuLLP4amYw9FOORC9xibIiVAeIykALEL5Cd048ioXKW35wkIJWOZbY3GZyTQsuTIaGBcLbimqiMNNXS+iOT8mTjmcxfhpL/5JJpPOBy6UILOl6OfN8UJmuq556KPfgDzPnCqg2dc9zKDowoQPKYI2OXOXybBfaYTGHjiRRQ274jl3CMS0WyepsWL0Hj0AtggrK2ws+pIQ42wHKJ56VE4+W//BANPvIjtd/0Ofb99DgBDJhNT4khJCujhIua1nooj/3A5dMEVy8c7fCcQsEsBlHLLMeFWHyQFBp95BaYcxrZ/JVuLQy48CzKZqN0elUQgSVFnKEGYffaJmP3uE7DrN8/glc4ujGx8FSCCTCVAhEkBKQkBnS+h4ZhDcNyVl0ZzjSawdYDTpL1sKcWgF9hYsJsqN3ESUeJg+IWt8bxlUml00XjsoZhzztLKvffa/ntUw3WdLwIgzDlnCWaecjR2P/Icdt7zBPof2whrLGRqgh1pZaa7P6sZJ/5ZO2Q6Uan3dO4ztn6IQGwsGPSCAokX2VqAI0/qNP7uUyiF8s5BjLy4DSKh4pd9rzT5nf3uE6Eak7E6u6uCqnq/fF7rqZj3gVPQ/9gL2Pxfd2Pw2c0gISbOkVYijcVXfxQNRy5AOOzOPeuAoMTWAiReVMaykO7+2ATyk6GSHvof31jJvqdil32vtq1rPmFRdG0zjrd+hAD4dUc68/Tj0XziEdh5/9PY2fMEBjdshgn1uGbtq9d2j/6TD2HWGYsRDsW3daHTm/YEG8tCYUStNyIYEErOZK3ZVfSO/8Y1xQC93Y9DSIHYdQ6plAol5jSj4fD5sFNZujTejlQILFh+BuYvexcGn34Zm//7bgw8uQlCSYikf1COtArP+eedhkUf+0DlppGDZz2QUyglTDnox4i/XrEwBgz3ZCdirS1Dpn0MPvkShp/bGrWui1nzECKCLgWYccoxSMxuRpgv1sX53ShIR4ogEGaccjSaTzgcvT1PYMfdj2L4+a0w2hyQI41K1kpoOfEIHHfFJdFHx22HOtvckCyMUelCsRQ0eFuFkkuM1i43OM6rLKRE/+MbYYIQXsKLXflS1I8zgQUXnA5rbd29HqMgrUwTPeTCszCv7VQMPfMKtvz8HvQ/+jxISYjEvjlSEgKmFCA5fyYW/1kGIunBlELXJKSONrVQkozRW9OFYknk2r9SZEYvSQEmV0w/vu5NwJRDDD+/NRpbDI4dXEyxjJlnHI/mEw6HKdZvt6AqSMORAlgbzDjlaCz92idx/NUfR+MxC2HLIXShcnX1rY4wKu3pZCqBE//y95E6ZFZdr9m0pCdFRfTM6M21f6WoAECAXnYPedzPSkBelH0vbOkFeSq2vR5nv2dJBQL1H6Ds4UhJYMEHz8Tc95+MoWc2Y9stD2L3w8+ClISsHsdUnylFz5yNxeKrLkPT4kXQ7qZRnb4jBAF6GQAUAFjgJRKV65yOo+PET4byFYaf34KgfySWUyStNvBmNKLp2ENhAj2t8ouvn5FGFwZmnnYsZpxyDHq7H8eWn/cgv7kXMuFFTWEsgwQhHCrgmD/9COa872SEg3kHz3p8LxhMQsACL40ClID1bIwrph/fpQYz0PfIc7G8dUQiKp5vWXIEUgtmTTuAvgmk+RKICAsuOAOzzlqM3u4nsO3WB1HYuhMi6UOPFHHoxefgsMveD+1qPes5hCc2BgSsHwUopHjNGmtdMf14rTKiue/b+zD49MuxbF0XTQ5lzHnvUghfwZQDgKYvFMaekQrfw2GXvQ9zzj0Jr958P/qf2IiWE4/AUZ+6EKYUuPe/vglK1lgLKV4bBWihRBvTNsgLKZrYGFcLetDhu4VKJDHw5CaUdw1Cxa14vnL9MH3obMw++8QoEULOUY2C1DLCwTy8phSO/syHYQplyKQPUw4Ba11vz/rd2CykFKYUDBcCuREABBgUDNoCwP2VIV0uEz8+a43B9S/FExJEMOUQs85YjMTsZlitXXHbnuYcJAVYG+iRYhTiF8rRrHoHzzp+7hS1sQP3B4O2AAaJLLLU075qBIwXhafcbKTxWGcpoUeKGHl5O8iLYe9PZghPYeZpx1acs4PCWzn1amgflTe5JalrUwRm4SmA8WJP+6qRLLIkurvbRCW0f0a4xsrjBB+J0o5+lHf0V+a+x2hJKcq++7MakT5iAew0TR45Ob1pazBYSAEmegYAurvbxtzJI/EQM4Pdd/Tg+Gkj9zb83BaEI0WQiNctWaKou3vDEQuQmN0Eq417I5ycADBAzAyQeKj678S8nTu5Eo1stNq4E/CDlYhmfe966JlKeBfPxskzTzsWUbjiAhInp6q9sNpYImwEgHk7d7LIZTIWAESJNppyMCykFHDt7Q44fJcJD/nNOzD87CvR6I6YNQ9hY+DPaMSs04+HKYcufHdyivZ2lIEvB8OiRBsBIJfJWAEiZmbqe2BHHyxvEr6KRh47HcgaQ3gK/U9sjMJ3Fa/Sn2ojjJYlRyK5cDZsoF1A4uQUxZEsfAVY3tT3wI4+ZiYQsQCAduRET0eHJtATQkkQ4GbFH5jDh9UGQ8+8MtrAN45vyqyzFkPI+DU/cXKasK0N2IiN9ERPR4duR04AgACA3u65BABW0GOuqciBg0dIiXAgj8LmHRAxLF+yxsBraUDzCYfHvnGyk9P4R2gEK+ixscwUANDW1hadg1pxvykHmkGuwfIBEJRUVL4U9A+DVMzKlwSBA43UwtlIzp1Ryb47gDo5VXa3NOVACyvu34OZANBRidVKpfAFUwoGhCfJJZL2c4GZIZRE/pXtlR6QMTv/BMEag4ajDoFM+bHrHOXkNJGbW3iSTCkYKJXCF8Yys3KNgjjLWXHbQ30jAD8pfQ9M7hz0QCA6tOGV+IYoRGg+4XD3IJ2cxu5rgpW+B4CfvO2hvpEsZ0X1yvuoTerubhPo6LAAPSSUdDeS9s/fQ3geyr390VCyuHVfIsBqDX92M1qWHOHKl5ycxm4PBkcTJeghdHTY6u3NPQBaLai3Qj7CxoJdY7v9cJ4WMulh98PPobSzv1KAHqMXpDI5dO65JyG1cDZs6MqXnJzGOFBiY2GFfGQsK/cAaLWg3mrxkC6W8kRSunPQfY59YUODvkeei2XbNzYWqjGFeW3vgg0N3N1NJ6dRd8REUupiKW91dIWzykqg2lA5ggAzM7Xn2rcHc973nEylTtclYwlu5PE7LDCElAj6h1HY0gvhx2z2ERE41EjMnYHk/Jmw5RDEiN0Nqmn20gEgN6xuctynVQlPmmLxuXRfz3ZmJhrT8lON/clt3atlT3tOX9r9gbukJ083RTcjaV/eZVIS5V2DCKpzcOIEUI7Kr4L+YRS37cbMdx1bGajmHnytfvCqz801cJ6E5Waw9CRMWdyVa8+Ztq7VCoDeK0Dn7VwaNRYRYp0N9Z+z+8btAz8ZpARK2/tgS0FleBzHblPaIMTz192EQy9+LxJzWtx3s1afU6hhSgH8GY1oPHohZMqHDUIH0Qnb3yRsqJmEWDeWkXsF6Ghsv8s+Hc4KBoWSM1hrN+LjHd9rwsimbRE4qTr+N2bHEL6H4rbdeOHaX0SXAJxqNuJhjrZk4zELccJX2pGYNwPsEn8TsS9YKCXCcjAg+vD0HozcG0Cr9aAddFXfpXd9636ZTq4I89qdg74dPIWAzpcwuP7l6PpmXM8OK41QyPdc7rCW37fK/yEhMPD0S3jttt/imM+uQOiu3o7/liBYlfQkD4f3r/no1X0RG2kPgL4pZVypcWIIcaeQrh70bRfYMmTCx/ALryL/0naIhB/v/pnM0Q0kZvejRn8wM9hGP1QqgeJru2G1cfCciI8Vg4WUgBB3AuCx9Z9vCdCeyh1PA/+2sFAKYtdSfbJPSKTA7t8+44rPnSb93WPmqOWgixgmKryUYaEUGPi3jWXj2wIURBYMSu3ctolD/ZJIeASwu9a59/VFmC9i8OmX4le+5OTk9LbxpUh4xKF+KbVz2yYwCG8I3/cOUACt3V0y194RMHCLSngAu3vxewt3hS9Req0Ppe198Rse5+Tk9HYG36qEBwZuybV3BK3dXXuNxPcK0OpVJSb+uSmHluN4vWbC+RnVTxa29ELny7HrvuTk5PQ2+5tIROzjn49l4j4BNNfebsCg5M5DHtWl0kbpewKuS/2bQ3giFF/bHSVe3Pmnk1O9yErfE7pU2pjcecijYFCuvd3sM0BfD+PbA4DWqqSPeLUXmhR8go1F8dVdUfLIRe9OTvUSXlqV9AHQ2lx7+1uG728L0NfDeOXC+L3hU0b1n/nNO0Ce67vi5FR/4bt62/D9bQH6ehg/x4XxbzL4DOkr5DfvQPG13W5+upNTXYbvc942fH9bgL4pjE+4MH70CwUGKYWBJ1+MxndIZ86dnOomfE/sW/j+jgDdI4wPArgwvhK+CwFTLGHg8RchlAvfnZzqKnwPAuxL+P6OAI3CeKbkzjmPmlJ5vUr4Ytq7UGYIX6GwdRdGXt4OkfAA1zvTyale3KcwpfL6KHzntw3f3xGgURjfHYXxJH4kkx4wzc9Bo+mbCiObtsEUSq7+08mpfmRl0gNI/CgK37vf8Rr7O+7+nu5uCwA6VDfrfKkAISSme9EOAYUtOyvt69xb5+RUD94IQkidLxV0qG4ey76DAig6OmyWWaz74OdfMKHu9tJJ4ml9Nz6q/yzvGojaTbvo3cmpDujJ1ksnyYS6e90HP/9ClrkypfhgAQqgu7u78vPEf1X+tOmLT0GwgUawexgQAo6gTk51QVCMZdzrzBsHgPa0tRkwaHAXbg7zxR3Cm6aV4xy1rwsGRlDq7Y8aKDt+OjnFfV+z8DwZ5os7BnfhZjCop63NjBtAQcQZdIqe9lUjAN3gpROYjmE8VzPwr+xA0D8MIV0HJien+gjfEwDohp72VSMZdAqMmbx58AAFkFu9ngFAK/HjsFAqUlQ9Pu3oQUJg6NlXovnproGIk1Ps+UkkRVgoFbUSPx7LunEFKDo6bKazU657/5WbbKi7vIbpl0wiEjDlEEPPvgKhXDGCk1NduM+GJNlQd617/5WbMp2dcl+SR/sP0LEggfhnawyDp5EFYwZ5EqXtfZUGIiq+A+ScnJxG/ac1hgninw/kl+8XQHPt7YaZaaBnZ48ulJ5TyelzM6l6/jmy6TWEQ3kI5QronZxivqmtSvpCF0rPDfTs7OF9uHl00A60HTnR09GhBYl/EEqCp1EcS0TIb9oGNgxXQe/kFPfwHSyUhCDxDz0dHboduf3m4X7/ghwyFgzKh6Ubw0Jxh/A8MS1KmohgtUHxtb6ogN6dfzo5xTqkFJ4nwkJxRz4s3QgG5ZDZ72h6/+PQSknTHRf+RR6M73npxLRIJhERbDlEuW8oal/n+OnkFGP3ydZLJwiM791x4V/k96d06eAAOsaFksa1wUhht1B17kIrBfThUAHlXUOg6OjCyckpru5TeSIYKewmjWsP1H0eMECrLnTN8qt2Q5vr6r2kiRkQSqH02m6EQ/mKA3UIdXKKrftsSBK0uW7N8qt2H6j7PHCAjrpQJrIzrg1HCruErGcXyiAlMPLydtgghOsr7eQUY/cpPRGOFHaRnXEtmA/YfR4UQCMXmhNrln9qt7V8s9eUIgCmPlc96sA0/NyWaAKnk5NTXGW8phRZyzevWf6p3RnkDth9HhxAUbnyxEyG1D/qQnGQlKo/F8qA8ASC/mEMb3wVwlNuhIeTU0zdJykldKE4aEj9I5hpf65tjjtA0dFhM8iJdW2ff8EE+l+8hqSot7NQZgvh+xh6dgvKvQMQvpvA6eQUTy/E1mtIChPof1nX9vkXMsiJ/bm2Of4ARXQWms1mhaXEd+o1I09EGHjqRVht4AronZzi6T6rmXdLie9ks1lxMGef4wZQEPGG1Uvp1mWX76pm5FFHZ6EkBEw5QP7lHVEDEec+nZziKFPNvN+67PJdG1YvpYM5+xw/gFZcKL+eke8nVSezfplBQkAPF1HeNejqP52cYuo+SSkZjhT6yc64lg8y8z7uAAURt+cqGXnDX1Mpn7hOpneSFAhHCtD5UmUGkkOok1Os+AlYlfLJGv7amuWf2t2eO7jM+/gDFEAuk7FZzopBOumGcKT4gkomJMe8UxNzBNCgbximWK7cgXdycoqR+bQqmZDhSPGFQTrphixnRS6TGTcujV9FOBFvyC2lnmXLNFt8lQQBFPeIN7rCmX/pNdhAA66A3skpZiEkmASBLb7as2yZ3pAbn7PP8Qcoon6hmc5Oufb8q3I6X+rxGtKS2Zo4r74NDQbXb3bu08kpdu7TGq8hLXW+1LP2/Ktymc5Oub/9PicVoACwJJNhMIhIfYXDUJOUlWOI+MXvwlco7ejH8AtbIRI+2Fr3Vjo5xWQHk5TgMNRE6itg0JJMZtw5NO4A7SCymVynWHPelb8LS+Ub/MiFxo48zAyZ8DDw1CYEfcOVGUhOTk4xcZ/Wb0jLsFS+Yc15V/4uk+sUHUTjzqEJOdSrJpSs738tLBS3C88TiF1WnsCWMfjUJvc2OtXqK+qqQvYuW2mWvN36/tfGO3E0VmpiHizxBu4U697f3n/x3df+VbI5/aPy0IiNXRcjaxEM5EFSVvJH7hzUqUbYKSVgGaohCZIiqhhxr2fVfbKfSovSUOGv1p13VX+aOyUmwH1OHEAB5ChKKC1ZlvnJE93XfcZrSL8/zBcMkYhJLBxl4NOHzsGuB56O/o07A3WqFedZmQg7t/VUNx1hT3garyEtw+HCvacvW/WTZOd8maP2CUtkq4n8yyzJZLiDyF5257Vfslr/hqQUMJbj0BOOiGDKIRZlWmG1Qam3H6LypXdymrr3MjqfV+kk5rWeillnLnY1yq/Tk0lKWK1DMvhSB5HNMk9o2Dvhq57hTpmjdnPxXd9anWhpzAZDI/FxoQyQEhAJD2ysC+CdauW1BIloKoIpll3sPsZ9+s2Nsjw40nHL+VevrrIn1gAFM2VyObHp6H5x2HD5aZlIHK9LZUtxORBljq71E7lQyammXChAznm+bj6tSiaEKZef39qUOOnoTTNtLpOx41k0P+khfOVpMzo78bszLw8P7fr2F4hwBwlhMcHWejzf1tETB/euOtXMa+lexj3WQwhLBMHAF3535uXh0Z2dcqLhOalIqNrpS+761ncSs5qvLPcNaxKk3KN3cnI6KPdpWSdmNaly39D1a8+/+guTEbpPOkCroXzZH0qLmaX7hOedEqtQ3snJqWZDdxuGT9r+5PsSQXNhMkL3qiYPXpW/0NqVfzpsA/PHYBuSFOwGDDk5OR0oPSOG2NAG5o/XrvzT4bGsqS+AImo20trVpdYuv/oxXQy/4TelJbheJ3k6OTlNLEBh/Ka01MXwG2uXX/1Ya1eXGu9mIbUTwo9RhjtlDhm7svu6O1Rj6vxgOB+jAnsnJ6epN5/W+E0NUo8U71rTtmp5BjkxWeeeU+ZAq1qC9QwQYO3lJgj7heeTC+WdnJz2NXQXnk8mCPth7eUAVZgy+ZqyWojRrPyd3/q435zOhYWyBrPLyjs5Ob0DtUh76YQKhgqZtRdcfeNkZt1rwoEC0V351q6sWnvB1TcGw8Vr/Oa0YsvavR1OTk5vaT4ta785rYLh4jVrL7j6xtaurJoqeE6pA61YccrkcgIAgnk77lep5Nnxajji5OQ0ebiodJgvlh7ye+efC0StMycz6/5GTW3ITMRLmLkDxCvuvP4TwtOPCOXNYK3ZXbVwcnIaQ08WyhNW634dyk/cnGm3WTBNJTynNISvqoPIZtAp1i2/cpMpBp+TviII4UqbnJycxpBKGOkrMsXgc+uWX7kpg4npMB87gALV89Cu6Dw0X+xItDQoZg7dW+Pk5MTMYaKlQQX5Ykd07tk1peeeewTRtbRQrV1dqmfZMr2y69s3ei1NHyv3D2kSwmXmnZymKzyt1YmZzSocHP75mmVf/HiVEbXy31db54zMlF29mh65YH6LD+4Rnn9yWHBJJSen6ek8rfHSaWnD4KkA1HrmnTsGO1av5qk+96y5EP51nBNvWLqU1r3/yn5bsn9gjekTnkfM7GZpODlNr7DdCs8ja0yfLdk/WPf+K/s3LF1KtQTP2nOgFVULYy/61b+c4zUn77ehAax1TRCdnKYJPSEEhCcRDpXOvfXDX35wKovl4+NAK6omlW798JcfNKXS5TLhVTPz7rqnk1Od4xNCGJnwyJRKl9/64S8/WEtJo1gAFAB6li3TZzxyg7f2/C9/3xRKHcmZTQpwN5WcnOqcnzo5s0mZQqlj7flf/v4Zj9zg1VLSKBYh/Nj/vtauLtmzbJm+tPvaf/Ua058NBvOuk72TUz2i07L2WxpUOFL4/s1tV32uknGv6ciz9s8UmSkLUAeRXdl93Y1+S+PHSn2DIQnhuVfOyale4GnD5KwWLxgc+fmatlUfzzKLDoBrLWkUP4ACQDYrsquBR9bNb/FacLtKJs4KhpwTdXKqG+fZ3KB0qfxwOIgLz1yxY7BjNYCOjpqvvolHfWVPD/egjV64/P8rHvOxFTeSMud5DalFplw2bqaSk1OM4RnNch+F57qLruzvQRvFAZ7xcaBVI8osOojsiluvn+m14Hah1Fm6WHSF9k5OMYWnSqWk1XoUntU9Hpe/Q6zcWweRzXR2ynUXXdlfGg5XWB3uVMmkZLau+YiTU9zgmUxKq8OdpeFwxbqLruzPdHbKOMEzdgAFosF0mc5OedtHrt6pS+EKZu6XiYRk624rOTnFAp6WrUwkJDP361K44raPXL0z09kpJ3sg3LQE6FiI3rr8Sw+HhdKFAPpl0hfOiTo51b7zlElfAOgPC6ULb13+pYfjCk8gZmegb1S1M8tFd1xzlpdO3k5EM3Wp5M5EnZxqOGxn5lF41lp3pWnhQKvqWbZMt3Z1qVEnyvY1lUq5M1Enp1qEZyolwfa1eoFn7AFahWg1nM8PFc+woX7Yb2qUbkCdk1ONwNOy9psapQ31w/mh4hnVsD3u8Ix9CD9W1W4t1RKnqNh+xN1YcnKaUnja0G9u9MbWedZqZ6Vp6UCrylGUWFp30ZX94SAu1KXyw8lZLR6cE3VymhpZ1slZLXvCs7N+4FlXDrSqscX2/gx8TyYT7eFQPgSRc6JOTpNmPTn0mhs8Uyp3BgO4Io5F8vuiurtL3kFks9ms6Ljoyn4Av3dpz3cGE7NbPlvqGzLELFxTZienCQUnM5FNzm7xygMj37+59QufA4BsNlt38ATichd+P9XT08PIZkW2u5tuOPLda4/7xAWQvn8emIktW3IQdXKaCHZaIYWQvi90sbj65tZVf55lFj0A9cTkbvu0D+Hf+PfLdHaKXHu7uaTr259VycT1NtTKamOIyNWKOjmNHzyNUFIKT2ldKl+5dtkXv18pkLeo40kS08KJnfHIDd7vzrw8vPjub5+rEt4tQqmZ4UjRtcNzchoPeFrWXmNKWa37dTm8+Jbzvnh/dc/V+999WrSC+92Zl4etXVl1y3lfvN8UgvPZ2McSMxsVM4fu9XdyOijnGSZmNio29jFTCM6/5bwv3t/alVXTAZ7TBqAA0LOsQ7d2ZdXa5Vc/Vu7rO18XSp2JGU0eA4aZ3bA6J6f9AyczYBIzmjxdKHWW+/rOX7v86sdau7KqZ1nHtCkdnHbJlLGNCy7t+c5qlfCyJtSwoXbnok5O+wZPIzwlpaegy2HHza1fWP3GveUAWt9vAGVyOZFrbzcr77qunRLyu8JTs/RIUcOdizo5vbUsa9WYUjbUfVw2n19z/qrOTGenzGUyttbnFzmAjrOqzQxW/Pqa4/y0/+8qlTy3PJQ3YBau1MnJac+QHUQ20dwgdbF0f1AI/mTdB7/0Qj00BDkYTet5QlE3p6xa98EvvdB3x462MF+8xksnpFCSXEcnJ6cqPK0RSpKXTsgwX7ym744dbRE8s9MantPegVaV5azoEH9rwYyV3de1C09dL3w1OxwqaBBJkFsnp+lITjCYjdecVjbQu22or1zTtqoTRMjavxEd1DHtp0C4iZYAOqjDgplau7JqTduqznK+dI4ph7f7MxoVCMTsxoU4TbuQ3YJA/oxGZcrh7eV86Zw1bas6W7uyCszk4Okc6F41tgxj5T3XZUnIvyYplC6UXeG90/SAp2Wt0gnFxmq25u/WfGBVxxv3hpMD6NuG9FVnesnd152tEt71MuWfXh4YsQDDzaJ3qlvXCUJiRqMwxeBRXQ6vXHveqofG7ge3Sg6g++1GL1nzj01qbvM3QOIqADClsgbc2ahTvZATDLCRyYSqWNBr9c6hr65d+ZfDznU6gB6U9ii8v/vaC4WvvimT/tJwuABmdsX3TnF3nYaIpNeUhikF622gv3LzeVfd/sZ338kB9GDeMsogJ6Ku91k/mD/vfwkpvio8pXS+qAFI12fUKW7kBGBUQ0rZUGtr7Df8Hb1/n2vvCDLcKXOYnoXxDqCT5EYvufu6s2XS+4b01fmmWIYJQ0MkhFtTp9pHp7XS86RMJWACfZcphV9de96qh5zrdACdlDVr7crK0Ux993WfJiG+rtKJhYEL651iEK77TWnoQnkbW/u1NW2rfgiMnvcb1HHvTgfQGlKWs2I1VjMR8WW3/9M8Sjf+NROuEL7ywpGiBQhErs7WqRbACQswvMaUsIEOifE9Loz83U0X/kUvM9NqrHZ1nQ6gU6OxWcpL7rnubKXU10mI5WwZulQ2BLg5TE5TZjkZsCqZkCQIbO0dWuuvrf1AFK67DLsDaK28qKPdnQBgZdd1/0Mk1P8SSp1kygFsqF2iyWlSwQnACE8pmfBhtX7alvXfr1m26v8BlXPOjEsSOYDWYFgPRAXHmc6srxfOu5wg/1omvXlhoQzWDqROEw9OUkp56QRMKexlmL9T23pvyLV3BK4g3gE0Fhqbybz4zmvmq0Ti8wBfodLJ+eFIAWysA6nT+INTCuU1pqELpR0AfU+Xy9+95YIv7XjjO+nkABqLta1OBK2C1Esmr7Bsv+ylky1hvgirjTsjdToocDJghZLSa0ghLJQGBYl/CUul770BnHU9GdMBtL5fcmrtXj1a9nTJXdcvVkn6c7Z8sUon5od5F9o7HUSo3pCALpR3kKBbdIn/79rzr3wOqCSI2lYbd87pAFqXIL34wWvmeyZ5BYM/r1KJ+bpQggm1AYhc+ZPT3l8hWIBZekqqdBK6WN5BoO+GsvS9W86JHKcDpwNoXSubzYoNq5dSjqLQ/rL7r58HS1cy+DMy4R3G2kIXywyCrXR9cs/IBeoWDKFSCSIlYMrhVgL9AIKvv+ncK3sBIMOdcsnq9dzR4RJEDqDT0JF+6Jffak6m5cdJii+RFCcLpRAWSmBr3TnpdMUmYEkI6aWTsFqDjX2Kjb2mVDA33vaRq4ec43QAdRrTqAQAMp0ZqReddx5rrIK1F3oNyYQulivhPeBc6TRwmwCkp6RKJRDmS2UIcTspXKe23H13rj1nqo7TNfxwAHUa3TqgDDpHQQoAH+369gnse7/PNgrvCYSwUAKs1QwS7qy0XqgJS2ALIZSXToLBUZgu6AcUhP/9i2VffLb6cyNwtluQy6o7gDrt9ZlkOjvFkkyGO4gsAFxy3781SV2+jKX4GKy90GtMJUw5gC4FTCDDBEFuvlXMvpewxLAMlirpk0z4CEeKkds09udGJW5a+74/HQaALLPYkMuRK0dyAHXaD70x4RS50htOYN9exNp8Uih1ikx4MOUQphwwHExjAU2ApUz4VH12VusnScmfUCBu/cWyy/dwmy4x5ADqdPAxHmWQE0uwnqvX8DKdndIe2n+2MeYyBlYIQSeqpL83mJJ7zlMZnYPfCE1dCmAtP0PAOinlTeLVmQ9VL1xkOSs2YCm5800HUKcJcqXdbRBju+hkuFMGD/SfTXuDaRACDM3EROyy+ZOATGaCJSYGQUnfwxuhyVLe5L935kNjI4vWrqxq64Z1btMB1GmSnl2mMyN65y6ht4Mp2B7vN6YlGxNtYm0tAZYJFaC6d+Ag4/IKMMEMCKGEUEkfJCWCkYIBieffDprzdm7gXHvOnW06gDrVIkzx0O7FxmA5G7vMAu+TnpotPAUbatgghLXWEBM7h7r/DpOJSQghhe+huqYm1LsFcB9J0SUl7sDZs59z0HQAdYo5TAFg5R3XzmZJ72KBDwkhWmHNUplOpoWUsNrABCE4NAzAAEDkUnn6QpWZmcgSj4JOkidJ+h6EkrDGwBRKBQi53lrbQxa3keHH1yy/avfY38ZB0wHUKabPN8tZ6u6GaGuDfWMfyEt/+8NFQpfPhLanG2PPIcKpQsg5qiEJthZWm8ipGmvBzITIdQFExEx1A9YIlAwwExNz9OkgIYUQnoJQEiQEdL4Ea80uZjwhpXgQSjxqVeKRm9/96S1jf7ssZ8WYNWcHTQdQp/oABWVyOdE7dz3tbYBY5pEbWsJ8eTEJ9V4GTiFgqTVmsfS9FuEpkCBYbWFDHQHWWBtBBwwQmJjARASO3qtaAWzUvQgM4so3gIEIk0AEShICESwF2HIUjgfhoJDyOQbWE/AkW/2A15B4Lnfm5YNv3EetXVk5b+dSdp3eHUCdpomqdaa93evprTLAmXt+MLeoR5YIEkdLT55qrT2ZtT2OpGiWnmohKSE8CTYWbBlsDGx06xRWWztKbkSQjY4GeM/3bix095WJFRju8TJzFVwVoiMCuFBCRP+UIClBgkBSwIYGbAxMqAfZ2CFS4gUhxFMmNE9YtptSqnFD7gOf2bm3detug5jXtpRdnaYDqJPTGIfaLnrnLqF5bUs5R3u/+ZJ54Jsp5S9oyA/2LxGS5kDRyTYwRwolj2Bj5pOQh1ijhUomWkgQSAiQEtHvxAxr9uTN69Dd19eRR2E4VkKKiJkEsLZgG0Fdl8qDQirL1rxGUu6w2mwWvnwZmp+yhnc1tMzcoIPt+dx7v1Lc2x7JcKfo7V5P83Zu4Fym0zlMJwdQp/0P+wFgb2epe8C1s1N6J4TNhR19AtKeZH0lKOQjhO8dacplBsQMIXEqW2YABGYwsEBItYCNfuc3kgGSCtbo7QRsr5hMJkFkDZ4A7IBMJMgG4cvs0WYRaAsjnk7Pn2XDZ72htxtrUT27BAAXjjvti/5/3BormY5BdwYAAAAASUVORK5CYII="></div>
 <script>(function(){ if (!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) return;
   var r = document.documentElement, img = document.querySelector('#boot img'), v = document.getElementById('bgv'); r.classList.add('booting');
-  // the colour theme, early, so the start-up video already has its colour
+  // the color theme, early, so the start-up video already has its color
   try { var ac = JSON.parse(localStorage.getItem('l3dgr:accent')); if (ac && ac !== 'forest' && (localStorage.getItem('l3dgr:plan') || localStorage.getItem('l3dgr:pro'))) r.dataset.accent = ac;
     if (ac === 'mine') { var st = document.createElement('style'); st.id = 'mine'; st.textContent = JSON.parse(localStorage.getItem('l3dgr:minecss')) || ''; document.head.append(st); } } catch(e){}
-  // An empty (transparent) poster: without one, Android shows its own grey play-button picture while the video loads.
+  // An empty (transparent) poster: without one, Android shows its own gray play-button picture while the video loads.
   v.poster = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; v.preload = 'auto';
-  // The icon animates in straight away, on the plain dark colour. Meanwhile the video is loaded whole into memory and a
+  // The icon animates in straight away, on the plain dark color. Meanwhile the video is loaded whole into memory and a
   // few frames are decoded (so even the very first start plays smoothly); once it's ready it fades in behind the icon,
   // and the start-up carries on as usual (the app script waits for that, at most a few seconds).
   var shown = false, vidOk = false, vidShown = false;
@@ -1741,7 +1741,7 @@ function endBoot(){
   const HOLD = 2125;   // ms the icon stays up, counted from when it starts to appear
   const start = () => {
     if (!window.__bootShown) { setTimeout(start, 50); return; }
-    // the icon holds on the plain dark colour until the video is ready (the first start loads it cold), then the video
+    // the icon holds on the plain dark color until the video is ready (the first start loads it cold), then the video
     // fades in and plays for a moment before the app comes in. If it never loads, the app comes in without it.
     const now = performance.now(), vidAt = window.__bootVid;
     if (!vidAt && now - window.__bootShown < 8000) { setTimeout(start, 80); return; }
@@ -1750,7 +1750,7 @@ function endBoot(){
       // the cards come in one after another, top to bottom (only the first few are staggered), then Edit cards
       document.querySelectorAll('#main .card, #main .cardsfoot').forEach((c, k) => c.style.setProperty('--i', Math.min(k, 5)));
       r.classList.add('booted'); syncBgVideo();   // the background heads for the user's own (tint, or still picture) right away
-      // Once the app is fully in, the strip behind the navigation bar eases to the app's colours. This native window
+      // Once the app is fully in, the strip behind the navigation bar eases to the app's colors. This native window
       // work waits until the hand-off is over: done mid-animation, it made the playing video stutter.
       setTimeout(() => { b?.remove(); r.classList.remove('booting', 'shown', 'vid', 'booted', 'bootwait'); syncBgVideo();
         S.paintBars?.(900); try { window.L3dgrWindow?.ready(); } catch(e){}
@@ -1877,7 +1877,7 @@ function openDataSheet(){
     });
     p.querySelector('#dExport').addEventListener('click', async () => { if (await exportBackup()) { closeSheet(); toast('Backup exported'); } });
     // While a picked backup is being read, the Import button's arrow turns into a spinner (from the moment the app is
-    // back from the file picker until the file has been read); cancelling the picker puts the arrow straight back.
+    // back from the file picker until the file has been read); canceling the picker puts the arrow straight back.
     const imp = p.querySelector('#dImport'); let awaiting = false, giveUp = 0;
     const busy = on => { imp.classList.toggle('busy', on); imp.disabled = on; imp.firstElementChild.outerHTML = on ? ICON_SPIN : ICON_UP; if (!on) { awaiting = false; clearTimeout(giveUp); } };
     imp.addEventListener('click', () => { awaiting = true; file.click(); });
@@ -1948,7 +1948,7 @@ const Billing = {
   tier(){ if (WEB) return Date.now() - (lsGet('webpro') || 0) < 35 * 864e5 ? 'pro' : 'free'; const v = lsGet('review'); if (v === 'pro') return 'pro'; const t = lsGet('plan') || (v ? 'plus' : null); return t === 'plus' || t === 'pro' ? t : (lsGet('pro') ? 'pro' : 'free'); },
   isPro: () => Billing.tier() === 'pro',
   has: t => PLAN_RANK[Billing.tier()] >= PLAN_RANK[t],
-  // true once the plan is yours; false when cancelled or not finished (the reason is toasted)
+  // true once the plan is yours; false when canceled or not finished (the reason is toasted)
   async purchase(t){ if (Store.on()) return Store.buy(t, S.billYearly === true); lsSet('plan', t); lsSet('pro', null); return true; },
   async restore(){ await Store.sync(); return Billing.tier() !== 'free'; },
   async reset(){ lsSet('plan', null); lsSet('pro', null); }
@@ -1993,7 +1993,7 @@ const Store = {
     await Store.run; Store.busy = true;
     try {
       const o = { productIdentifier: STORE_SKU[t], planIdentifier: STORE_PLAN[y ? 'y' : 'm'], productType:'subs', quantity:1, autoAcknowledgePurchases:true };
-      const old = Store.owned.find(x => x.productIdentifier !== o.productIdentifier && x.purchaseToken);   // Plus to Pro: what's left of Plus counts towards Pro
+      const old = Store.owned.find(x => x.productIdentifier !== o.productIdentifier && x.purchaseToken);   // Plus to Pro: what's left of Plus counts toward Pro
       if (old) Object.assign(o, { oldPurchaseToken: old.purchaseToken, oldProductIdentifier: old.productIdentifier, replacementMode:'WITH_TIME_PRORATION' });
       const x = await Store.api().purchaseProduct(o);
       if (x?.purchaseState != null && !Store.bought(x)) { toast('Payment pending. Your plan starts once Google confirms it.'); return false; }
@@ -2334,15 +2334,15 @@ function openAccount(draft, opts = {}){
 
 // Plus and Pro, each with its own popup. back: where closing it returns to (Profile or Settings); none = just close.
 const PLAN_COPY = {
-  plus: { eyebrow:'L3dgr Plus', title:'Make it yours.', sub:'Colour and motion for the money you look at every day.', cta:'Get Plus',
-    feats: [[ICON_PALETTE, '3 more colour themes', 'Ocean, Ember and Slate to choose from'],
+  plus: { eyebrow:'L3dgr Plus', title:'Make it yours.', sub:'Color and motion for the money you look at every day.', cta:'Get Plus',
+    feats: [[ICON_PALETTE, '3 more color themes', 'Ocean, Ember and Slate to choose from'],
             [ICON_WAVES, '4 animated backgrounds', 'Slow, living motion behind your numbers'],
             [ICON_CARDS, 'Extra cards', 'Upcoming bills, savings goals, trends and more'],
             [ICON_OFFLINE, 'Yours, offline', 'No account and no sign-in needed']] },
   pro: { eyebrow:'L3dgr Pro', title:'The whole studio.', sub:'Every theme, every background, on every screen you own.', cta:'Get Pro',
     feats: [[ICON_STAR, 'Everything in Plus', 'Themes, backgrounds and extra cards'],
-            [ICON_PALETTE, '8 colour themes', 'Four Pro-only exclusive themes on top'],
-            [ICON_BRUSH, 'Make your own theme', 'Pick your own colours for Expenses and Savings'],
+            [ICON_PALETTE, '8 color themes', 'Four Pro-only exclusive themes on top'],
+            [ICON_BRUSH, 'Make your own theme', 'Pick your own colors for Expenses and Savings'],
             [ICON_WAVES, '16 animated backgrounds', 'The full collection'],
             [ICON_CARDS, 'Exclusive widgets', 'Pro-only cards for Overview and Analytics'],
             [ICON_DESK, 'Web and desktop app', 'L3dgr on a bigger screen'],
@@ -2368,7 +2368,7 @@ function openPlans(){
         <span class="pprice"><strong>$0</strong><span>forever</span></span>
         <span class="ptag">Yours, forever</span><small>Your data stays yours, on your phone. No ads, ever.</small>
         ${tier === 'free' ? '<span class="pnow">Your plan</span>' : ''}</div>
-      ${big('plus', 'Themes and motion', 'More colour themes, animated backgrounds')}
+      ${big('plus', 'Themes and motion', 'More color themes, animated backgrounds')}
       ${big('pro', 'Everything', 'Every theme and background, and what\'s next')}
     </div>
     ${legalLinks()}
@@ -2412,7 +2412,7 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
     p.querySelector('#plClose').addEventListener('click', close);
     wireLegal(p, () => openPlan(t, back, then));
     const after = msg => { toast(msg); applyTheme(); render(); close(); };
-    // bought: straight back to the app (not to Plans), with a welcome banner in the plan's colours at the top
+    // bought: straight back to the app (not to Plans), with a welcome banner in the plan's colors at the top
     const buy = p.querySelector('#plBuy');
     if (Store.on() && !Store.ready) Store.sync().then(() => { if (Store.ready && p.isConnected) openPlan(t, back, then); });
     buy.addEventListener('click', async () => {
@@ -2426,13 +2426,13 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
   }, { center:true, onClose: close });
 }
 
-/* ---------- settings: appearance, colour theme, currency, data ---------- */
-// Appearance and colour theme are per device; currency travels with the data.
-// each theme pairs its Expenses colour with a complementary Savings colour (green with purple by default)
-// key, name, Expenses colour, Savings colour, plan it needs: Forest for everyone, three with Plus, four more with Pro
+/* ---------- settings: appearance, color theme, currency, data ---------- */
+// Appearance and color theme are per device; currency travels with the data.
+// each theme pairs its Expenses color with a complementary Savings color (green with purple by default)
+// key, name, Expenses color, Savings color, plan it needs: Forest for everyone, three with Plus, four more with Pro
 const ACCENTS = [['forest','Forest','#1F6B52','#6E56A8','free'],['ocean','Ocean','#1D5E8C','#A8456A','plus'],['ember','Ember','#A4502A','#1D7373','plus'],['slate','Slate','#3E4C59','#946A14','plus'],
   ['plum','Plum','#6B3F8F','#9A6A12','pro'],['rose','Rose','#A63D60','#2F7A6E','pro'],['moss','Moss','#5A6D1C','#8A4FA0','pro'],['indigo','Indigo','#3A4AA8','#A8651A','pro']];
-// Your own theme (Pro): a colour for Expenses and one for Savings, each kept as [hue, strength] on this device. The light and
+// Your own theme (Pro): a color for Expenses and one for Savings, each kept as [hue, strength] on this device. The light and
 // dark shades are worked out from those so text on them always reads well, whatever is picked.
 const myTheme = () => { const t = lsGet('mytheme'); return t && t.e && t.s ? t : { e:[188, 62], s:[38, 70] }; };
 const MyTheme = (() => {
@@ -2457,7 +2457,7 @@ ACCENTS.push(['mine', 'Custom', ...MyTheme.pair(myTheme()), 'pro']);
 // Animated backgrounds (stand-in thumbnails; picking one isn't wired up yet). Four come with Plus, all 16 with Pro.
 const BGS = [['flow','Flow','plus'],['circuit','Circuit','plus'],['glass','Glass','plus'],['silk','Silk','plus'],['nebula','Nebula','pro'],['ripple','Ripple','pro'],['dunes','Dunes','pro'],['prism','Prism','pro'],
   ['orbit','Orbit','pro'],['lagoon','Lagoon','pro'],['embers','Embers','pro'],['mist','Mist','pro'],['grid','Grid','pro'],['bloom','Bloom','pro'],['smoke','Smoke','pro'],['haze','Haze','pro']];
-// Still backgrounds, all drawn by the app itself: the plain dark colour and three pictures for everyone, four more
+// Still backgrounds, all drawn by the app itself: the plain dark color and three pictures for everyone, four more
 // with Plus, all 16 with Pro.
 const STILLS = [['solid','Solid','free'],['facet','Facet','free'],['honeycomb','Honeycomb','pro'],['stars','Stars','pro'],['folds','Folds','pro'],
   ['drift','Drift','free'],['contour','Contour','free'],['weave','Weave','plus'],['terrace','Terrace','plus'],['halo','Halo','plus'],['bokeh','Bokeh','plus'],
@@ -2485,7 +2485,7 @@ function paintStill(ctx, W, H, kind){
   ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
   const blob = (x, y, r, c) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
   // shared by the newer pictures: the same light as Facet (a glow from the top right, rippled by noise), the same
-  // green ramp (the colour themes turn its hue), a darkened edge, and a way to shade a picture pixel by pixel
+  // green ramp (the color themes turn its hue), a darkened edge, and a way to shade a picture pixel by pixel
   // (worked out at a lower resolution, then scaled up smoothly)
   const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
   const light = (x, y) => clamp((1 - Math.hypot(x - W * .85, y - H * .12) / Math.hypot(W, H) * 1.25) * .8 + (fbm(x / (220 * U), y / (220 * U)) - .5) * .55);
@@ -2566,7 +2566,7 @@ function paintStill(ctx, W, H, kind){
     }
     vignette(.4);
   } else if (kind === 'bokeh'){
-    // out-of-focus lights: soft discs with slightly brighter rims, mostly towards the top
+    // out-of-focus lights: soft discs with slightly brighter rims, mostly toward the top
     blob(W * .8, H * .15, Math.max(W, H) * .6, 'rgba(34,110,84,.3)');
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 46; i++){
@@ -2722,11 +2722,11 @@ const BG_THUMB = {
 const planTag = t => `<span class="probadge ${t === 'plus' ? 'plus' : ''}">${PLAN_NAME[t]}</span>`;
 const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 // The dark theme's moving background: loaded the first time it's needed, and only playing while it can be seen.
-// the savings tint: turn the background's hue on from the expenses colour to the savings colour of the current theme
+// the savings tint: turn the background's hue on from the expenses color to the savings color of the current theme
 function savTint(){ const r = document.documentElement;
   if (r.dataset.accent === 'mine') { r.style.removeProperty('--vfilter-sav'); return; }   // a custom theme has its own
-  // (read again once the colours have finished easing: read mid-change they gave a wrong hue)
-  try { const cs = getComputedStyle(r), hue = c => { c = (c || '').trim(); let v;   // '#rrggbb' or 'rgb(r, g, b)' (colour tokens are registered, so they read back as rgb)
+  // (read again once the colors have finished easing: read mid-change they gave a wrong hue)
+  try { const cs = getComputedStyle(r), hue = c => { c = (c || '').trim(); let v;   // '#rrggbb' or 'rgb(r, g, b)' (color tokens are registered, so they read back as rgb)
     const m = c.match(/^#([0-9a-f]{6})$/i), n = c.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
     if (m) v = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)); else if (n) v = [n[1], n[2], n[3]].map(Number); else return null;
     const [R, G, B] = v.map(x => x / 255), mx = Math.max(R, G, B), d = mx - Math.min(R, G, B);
@@ -2785,7 +2785,7 @@ const topBackdrop = (() => {
   const ctx = c.getContext('2d', { alpha:false }); let on = false, pending = 0;
   // Drawn once per new video frame (about 25-30 a second), not on every screen refresh (120 on a Pixel 8): the video
   // only changes that often, and redrawing faster competed with the video and the frosted glass for the GPU.
-  // Layout is measured at most a few times a second, and the theme's colour filter is applied by the GPU to the canvas
+  // Layout is measured at most a few times a second, and the theme's color filter is applied by the GPU to the canvas
   // element (CSS) instead of per frame in the canvas.
   let geo = null, geoAt = 0, alpha = 1, ialpha = 0, alphaAt = 0, fastUntil = 0;
   const HDIM_SHIFT = 70;   // the whole dim ramp sits this much lower
@@ -2800,7 +2800,7 @@ const topBackdrop = (() => {
     if (y0 !== draw.y0 || y1 !== draw.y1) { draw.y0 = y0; draw.y1 = y1; dim.style.setProperty('--y0', y0 + 'px'); dim.style.setProperty('--y1', y1 + 'px'); }
     const g = ctx.createLinearGradient(0, 0, 0, y1);
     g.addColorStop(0, `rgba(14,19,17,${HDIM})`); g.addColorStop(y0 / y1, `rgba(14,19,17,${HDIM})`); g.addColorStop(1, 'rgba(14,19,17,0)');
-    // the page's own background colour (it takes the accent's tint), not a fixed dark, so the copy matches what's below it
+    // the page's own background color (it takes the accent's tint), not a fixed dark, so the copy matches what's below it
     const base = getComputedStyle(document.documentElement).backgroundColor || '#0E1311';
     return { W, H, d, g, base };
   };
@@ -2872,10 +2872,10 @@ function wireRail(rail){
   const on = rail.querySelector('[aria-pressed="true"]'); if (on) rail.scrollLeft = Math.max(0, on.offsetLeft - rail.offsetLeft - 3 - (on.offsetLeft - rail.offsetLeft > rail.clientWidth / 2 ? rail.clientWidth / 2 - on.offsetWidth / 2 : 0));
   upd();
 }
-// The custom theme's own popup: the app takes on the colours as they're picked, and goes back if it's closed without saving
+// The custom theme's own popup: the app takes on the colors as they're picked, and goes back if it's closed without saving
 function openMyTheme(){
   const t = JSON.parse(JSON.stringify(myTheme())), row = (k, l) => `<div class="mtbox" data-k="${k}"><div class="mthead"><b>${l}</b><span class="mtchip ${k} num">${money(128450)}</span></div>
-      <label>Color<input type="range" class="mth" min="0" max="359" value="${t[k][0]}" aria-label="${l} colour"></label><label>Strength<input type="range" class="mts" min="0" max="90" value="${t[k][1]}" aria-label="${l} colour strength"></label></div>`;
+      <label>Color<input type="range" class="mth" min="0" max="359" value="${t[k][0]}" aria-label="${l} color"></label><label>Strength<input type="range" class="mts" min="0" max="90" value="${t[k][1]}" aria-label="${l} color strength"></label></div>`;
   openSheet(`<form id="mtf"><h2>Custom theme<button type="button" class="x" id="mt-no">Cancel</button></h2>
     ${row('e', 'Expenses')}${row('s', 'Savings')}
     <div class="actions"><span class="grow1"></span><button class="btn primary" type="submit">Use theme</button></div></form>`, p => {
@@ -2972,7 +2972,7 @@ async function deviceInfo(){
    The Guide's lessons. Each step shows one of Tut's animations (anim:'tabs'), a clip (video:'…') or a picture
    (img:'…'); without any of those, a placeholder with the lesson's icon. Add a lesson here and it shows up. */
 /* ---------- tutorial animations ----------
-   Small looping motion graphics, drawn in the app's own colours (so they follow the theme, and weigh next to nothing).
+   Small looping motion graphics, drawn in the app's own colors (so they follow the theme, and weigh next to nothing).
    Each scene is drawn on a 320 × 180 stage with Tut's helpers, then given a timeline: s.move('name', start state, [when, how long,
    new state], …) in seconds, where a state is any of x, y, s (scale), r (turn), o (opacity), sh (lifted shadow), fill, w, h, dash.
    s.finger() shows where to touch. Every scene fades out at its end and starts over. */
@@ -3282,7 +3282,7 @@ const TUT_TICK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" st
 const tutTile = (L, seen) => `<button type="button" class="tut" data-tut="${L.id}"><span class="tmedia">${L.poster ? `<img src="${L.poster}" alt="">` : L.ico}</span><span class="tt">${esc(L.t)}</span><span class="tm">${L.steps.length} steps</span>${seen.includes(L.id) ? `<span class="tseen" aria-label="Seen">${TUT_TICK}</span>` : ''}</button>`;
 /* ---------- terms & privacy ----------
    The text comes from legal/*.body.html (scripts/build-legal.py writes it in here, and builds the public pages). */
-/*LEGAL:START*/const LEGAL = {"terms": "<p class=\"eff\">Effective October 2, 2026<\/p>\n\n<div class=\"tldr\">\n<p><b>The short version<\/b><\/p>\n<ul>\n<li>L3dgr is a tool for tracking your own money. It doesn't give financial advice.<\/li>\n<li>Your data lives on your phone, so keeping a backup is up to you.<\/li>\n<li>Plus and Pro are subscriptions through Google Play. They renew automatically until you cancel, which you can do anytime in Google Play.<\/li>\n<\/ul>\n<\/div>\n\n<h2>1. Agreement<\/h2>\n<p>These terms apply when you use the L3dgr app, made by Osoyoos Digital (\"we\", \"us\"), an independent developer based in British Columbia, Canada. By using the app you agree to them. If you don't agree, please don't use the app.<\/p>\n\n<h2>2. What L3dgr is<\/h2>\n<p>L3dgr helps you record and review your own expenses, savings and goals. The figures it shows come from what you enter. It does not provide financial, tax, investment or legal advice, and you are responsible for decisions you make with it.<\/p>\n\n<h2>3. Your data and backups<\/h2>\n<p>Your data is stored on your device, not with us (see the Privacy Policy). Uninstalling the app, using Erase all data, or losing or resetting your phone can delete it, and we can't recover it. Export a backup regularly if you want to keep your data safe.<\/p>\n\n<h2>4. Plans and payments<\/h2>\n<ul>\n<li><b>Free<\/b> is free to use, with no ads.<\/li>\n<li><b>Plus<\/b> and <b>Pro<\/b> are subscriptions sold through Google Play, billed monthly or yearly to your Google account at the price shown before you buy.<\/li>\n<li>Subscriptions renew automatically at the end of each period until you cancel. You can cancel anytime in Google Play (Payments &amp; subscriptions); you keep access until the end of the period you've paid for.<\/li>\n<li>Refunds are handled under Google Play's refund policy. You can also contact us and we'll help where we can.<\/li>\n<li>If a price changes, Google Play will tell you in advance, as its rules require.<\/li>\n<li>Features marked \"Coming soon\" are plans, not promises of a date.<\/li>\n<li>To restore a purchase on a new device, use the same Google account.<\/li>\n<\/ul>\n\n<h2>5. Using the app<\/h2>\n<p>We give you a personal, non-transferable licence to use L3dgr on your own devices. Please don't copy, resell or redistribute the app, try to get around its plan features, or reverse engineer it except where the law allows.<\/p>\n\n<h2>6. Ownership<\/h2>\n<p>The app, its design, its pictures and backgrounds belong to us. Your data belongs to you.<\/p>\n\n<h2>7. Feedback<\/h2>\n<p>If you send us ideas or suggestions, we may use them to improve the app without owing you anything.<\/p>\n\n<h2>8. Changes and availability<\/h2>\n<p>We may update, change or stop parts of the app. If we ever stop offering a paid plan, we'll stop renewals and tell you in the app.<\/p>\n\n<h2>9. Disclaimer<\/h2>\n<p>L3dgr is provided \"as is\". We work to keep it accurate and reliable but can't promise it will be error-free or always available.<\/p>\n\n<h2>10. Limitation of liability<\/h2>\n<p>To the extent the law allows, we are not liable for indirect or consequential losses, or for loss of data, arising from your use of the app. Our total liability is limited to the amount you paid for L3dgr in the 12 months before the claim. Nothing in these terms limits rights you have under consumer protection law that can't be excluded.<\/p>\n\n<h2>11. Ending<\/h2>\n<p>You can stop using L3dgr at any time by uninstalling it (cancel any subscription in Google Play first). We may end your access if you break these terms.<\/p>\n\n<h2>12. Governing law<\/h2>\n<p>These terms are governed by the laws of British Columbia and the federal laws of Canada that apply there, unless the law where you live says otherwise.<\/p>\n\n<h2>13. Changes to these terms<\/h2>\n<p>If we change these terms, we'll update the date at the top. For significant changes we'll also let you know in the app. Continuing to use the app means you accept the updated terms.<\/p>\n\n<h2>14. Contact<\/h2>\n<p>Questions: <a target=\"_blank\" rel=\"noopener\" href=\"mailto:hello@l3dgr.app\">hello@l3dgr.app<\/a>.<\/p>", "privacy": "<p class=\"eff\">Effective December 8, 2026<\/p>\n\n<div class=\"tldr\">\n<p><b>The short version<\/b><\/p>\n<ul>\n<li>Your budget stays on your phone. Your entries, recurring items, goals and categories are stored on your device and, only if you turn on sync, in your own Google Drive. We don't receive them and can't see them.<\/li>\n<li>No ads, no tracking, no analytics. We never sell or share your data.<\/li>\n<li>We only receive something when you choose to send it: feedback you write and, if you leave it switched on, basic device info.<\/li>\n<li>Purchases go through Google Play. We never see your card or payment details.<\/li>\n<\/ul>\n<\/div>\n\n<h2>1. Who we are<\/h2>\n<p>L3dgr is a personal budgeting app made by Osoyoos Digital (\"we\", \"us\"), an independent developer based in British Columbia, Canada. This policy explains what information the app handles and what happens to it. If you have a question, contact us at <a target=\"_blank\" rel=\"noopener\" href=\"mailto:hello@l3dgr.app\">hello@l3dgr.app<\/a>.<\/p>\n\n<h2>2. Information that stays on your device<\/h2>\n<p>Everything you put into L3dgr is stored in the app's private storage on your phone:<\/p>\n<ul>\n<li>your expenses, savings and purchases, with their amounts, dates, notes and categories<\/li>\n<li>recurring items, sections, goals, categories and groups<\/li>\n<li>your profile name, settings, layout, colour theme and background<\/li>\n<\/ul>\n<p>This information is not sent to us or to anyone else, unless you turn on sync (section 6), which keeps a copy in your own Google Drive. It is removed from your device when you use <b>Erase all data<\/b> in the app or uninstall it. If Android's own device backup is switched on, Android may include app data in your Google account backup. That is handled by Google under its own privacy policy, and you can turn it off in your phone's settings.<\/p>\n\n<h2>3. Backups you export<\/h2>\n<p>You can export a backup file from <b>Your data<\/b>. The file is created on your device and goes only where you choose to save or share it. We don't receive it. Backup files are not encrypted, so keep them somewhere safe.<\/p>\n\n<h2>4. Feedback you send<\/h2>\n<p>When you send a bug report, idea or question from <b>Help &amp; feedback<\/b>, we receive:<\/p>\n<ul>\n<li>the message you write and its ticket number<\/li>\n<li>your email address, because the message is sent from your own email app<\/li>\n<li>if <b>Include device info<\/b> is on: the app version, platform (for example Android), screen size, browser engine version, theme, plan and whether sync is on<\/li>\n<\/ul>\n<p>Feedback never includes your entries or other budget data. We use it only to answer you and improve the app, and keep it only as long as that takes. You can ask us to delete it at any time.<\/p>\n\n<h2>5. Purchases<\/h2>\n<p>Plus and Pro are bought through Google Play, which handles payment under the <a target=\"_blank\" rel=\"noopener\" href=\"https://policies.google.com/privacy\">Google Privacy Policy<\/a>. We never see your card or payment details. Google tells the app which plan you have (a purchase confirmation and its status) so it can unlock your features; your plan is then remembered on your device.<\/p>\n\n<h2>6. Sync with Google Drive<\/h2>\n<p>Sync is optional, part of Pro, and off until you turn it on in <b>Profile<\/b>. It keeps your devices the same using a hidden folder in your own Google Drive that only L3dgr can use:<\/p>\n<ul>\n<li>Google asks for your permission first. The app can only reach its own hidden folder, not your other files.<\/li>\n<li>The folder holds your entries, recurring items, goals, sections, categories and groups, and the name in your profile. Your layout and theme aren't included.<\/li>\n<li>The data goes directly between your devices and Google. We have no server in between and can't see it. Google stores it under the <a target=\"_blank\" rel=\"noopener\" href=\"https://policies.google.com/privacy\">Google Privacy Policy<\/a>.<\/li>\n<li>The app shows your Google email address so you can tell which account is syncing. It's kept on your device and not sent to us.<\/li>\n<li>We use what Google gives the app only to sync your data. It's never used for ads, sold, or shared with anyone.<\/li>\n<\/ul>\n<p>You can turn sync off on a device in <b>Profile<\/b>. To remove the data from your Google Drive, use <b>Delete Drive copy<\/b> there, or choose to include it when you use <b>Erase all data<\/b>; your other devices then stop syncing. You can also remove L3dgr's access and its data from your Google account's settings.<\/p>\n<p>The <b>web app<\/b> at l3dgr.app/web works the same way: it keeps your budget in your browser and in that Google Drive folder, and <b>Sign out<\/b> removes it from the browser. For the web app to open, the Android app notes in the folder that you have Pro. Like any website, its hosts (GitHub Pages, and Google Fonts for its lettering) can see your IP address, but not your budget.<\/p>\n\n<h2>7. What we don't do<\/h2>\n<ul>\n<li>We don't show ads or include advertising, analytics or tracking tools.<\/li>\n<li>We don't sell, rent or share your information.<\/li>\n<li>We don't access your location, contacts, photos, camera or microphone.<\/li>\n<li>The Android app's fonts and pictures are built in, so opening it doesn't contact other websites.<\/li>\n<\/ul>\n<p>The app asks for internet access (for purchases, sync and sending feedback) and vibration (for haptic feedback).<\/p>\n\n<h2>8. Children<\/h2>\n<p>L3dgr is not directed at children under 13, and we don't knowingly collect information from them.<\/p>\n\n<h2>9. Your choices and rights<\/h2>\n<p>Your budget data is in your hands: you can view, export or erase it in the app at any time. For feedback you've sent, you can ask us for a copy or ask us to delete it. Depending on where you live (for example under Canada's PIPEDA, the EU and UK GDPR, or California's CCPA), you may have further rights over your personal information; contact us and we'll help.<\/p>\n\n<h2>10. Security<\/h2>\n<p>Data in the app is protected by Android's app sandbox, which stops other apps from reading it. Anyone who can unlock your phone can open the app, so use a screen lock.<\/p>\n\n<h2>11. Changes to this policy<\/h2>\n<p>If we change this policy, we'll update the date at the top. For significant changes we'll also let you know in the app.<\/p>\n\n<h2>12. Contact<\/h2>\n<p>Questions or requests: <a target=\"_blank\" rel=\"noopener\" href=\"mailto:hello@l3dgr.app\">hello@l3dgr.app<\/a>.<\/p>"};/*LEGAL:END*/
+/*LEGAL:START*/const LEGAL = {"terms": "<p class=\"eff\">Effective October 2, 2026<\/p>\n\n<div class=\"tldr\">\n<p><b>The short version<\/b><\/p>\n<ul>\n<li>L3dgr is a tool for tracking your own money. It doesn't give financial advice.<\/li>\n<li>Your data lives on your phone, so keeping a backup is up to you.<\/li>\n<li>Plus and Pro are subscriptions through Google Play. They renew automatically until you cancel, which you can do anytime in Google Play.<\/li>\n<\/ul>\n<\/div>\n\n<h2>1. Agreement<\/h2>\n<p>These terms apply when you use the L3dgr app, made by Osoyoos Digital (\"we\", \"us\"), an independent developer based in British Columbia, Canada. By using the app you agree to them. If you don't agree, please don't use the app.<\/p>\n\n<h2>2. What L3dgr is<\/h2>\n<p>L3dgr helps you record and review your own expenses, savings and goals. The figures it shows come from what you enter. It does not provide financial, tax, investment or legal advice, and you are responsible for decisions you make with it.<\/p>\n\n<h2>3. Your data and backups<\/h2>\n<p>Your data is stored on your device, not with us (see the Privacy Policy). Uninstalling the app, using Erase all data, or losing or resetting your phone can delete it, and we can't recover it. Export a backup regularly if you want to keep your data safe.<\/p>\n\n<h2>4. Plans and payments<\/h2>\n<ul>\n<li><b>Free<\/b> is free to use, with no ads.<\/li>\n<li><b>Plus<\/b> and <b>Pro<\/b> are subscriptions sold through Google Play, billed monthly or yearly to your Google account at the price shown before you buy.<\/li>\n<li>Subscriptions renew automatically at the end of each period until you cancel. You can cancel anytime in Google Play (Payments &amp; subscriptions); you keep access until the end of the period you've paid for.<\/li>\n<li>Refunds are handled under Google Play's refund policy. You can also contact us and we'll help where we can.<\/li>\n<li>If a price changes, Google Play will tell you in advance, as its rules require.<\/li>\n<li>Features marked \"Coming soon\" are plans, not promises of a date.<\/li>\n<li>To restore a purchase on a new device, use the same Google account.<\/li>\n<\/ul>\n\n<h2>5. Using the app<\/h2>\n<p>We give you a personal, non-transferable license to use L3dgr on your own devices. Please don't copy, resell or redistribute the app, try to get around its plan features, or reverse engineer it except where the law allows.<\/p>\n\n<h2>6. Ownership<\/h2>\n<p>The app, its design, its pictures and backgrounds belong to us. Your data belongs to you.<\/p>\n\n<h2>7. Feedback<\/h2>\n<p>If you send us ideas or suggestions, we may use them to improve the app without owing you anything.<\/p>\n\n<h2>8. Changes and availability<\/h2>\n<p>We may update, change or stop parts of the app. If we ever stop offering a paid plan, we'll stop renewals and tell you in the app.<\/p>\n\n<h2>9. Disclaimer<\/h2>\n<p>L3dgr is provided \"as is\". We work to keep it accurate and reliable but can't promise it will be error-free or always available.<\/p>\n\n<h2>10. Limitation of liability<\/h2>\n<p>To the extent the law allows, we are not liable for indirect or consequential losses, or for loss of data, arising from your use of the app. Our total liability is limited to the amount you paid for L3dgr in the 12 months before the claim. Nothing in these terms limits rights you have under consumer protection law that can't be excluded.<\/p>\n\n<h2>11. Ending<\/h2>\n<p>You can stop using L3dgr at any time by uninstalling it (cancel any subscription in Google Play first). We may end your access if you break these terms.<\/p>\n\n<h2>12. Governing law<\/h2>\n<p>These terms are governed by the laws of British Columbia and the federal laws of Canada that apply there, unless the law where you live says otherwise.<\/p>\n\n<h2>13. Changes to these terms<\/h2>\n<p>If we change these terms, we'll update the date at the top. For significant changes we'll also let you know in the app. Continuing to use the app means you accept the updated terms.<\/p>\n\n<h2>14. Contact<\/h2>\n<p>Questions: <a target=\"_blank\" rel=\"noopener\" href=\"mailto:hello@l3dgr.app\">hello@l3dgr.app<\/a>.<\/p>", "privacy": "<p class=\"eff\">Effective December 8, 2026<\/p>\n\n<div class=\"tldr\">\n<p><b>The short version<\/b><\/p>\n<ul>\n<li>Your budget stays on your phone. Your entries, recurring items, goals and categories are stored on your device and, only if you turn on sync, in your own Google Drive. We don't receive them and can't see them.<\/li>\n<li>No ads, no tracking, no analytics. We never sell or share your data.<\/li>\n<li>We only receive something when you choose to send it: feedback you write and, if you leave it switched on, basic device info.<\/li>\n<li>Purchases go through Google Play. We never see your card or payment details.<\/li>\n<\/ul>\n<\/div>\n\n<h2>1. Who we are<\/h2>\n<p>L3dgr is a personal budgeting app made by Osoyoos Digital (\"we\", \"us\"), an independent developer based in British Columbia, Canada. This policy explains what information the app handles and what happens to it. If you have a question, contact us at <a target=\"_blank\" rel=\"noopener\" href=\"mailto:hello@l3dgr.app\">hello@l3dgr.app<\/a>.<\/p>\n\n<h2>2. Information that stays on your device<\/h2>\n<p>Everything you put into L3dgr is stored in the app's private storage on your phone:<\/p>\n<ul>\n<li>your expenses, savings and purchases, with their amounts, dates, notes and categories<\/li>\n<li>recurring items, sections, goals, categories and groups<\/li>\n<li>your profile name, settings, layout, color theme and background<\/li>\n<\/ul>\n<p>This information is not sent to us or to anyone else, unless you turn on sync (section 6), which keeps a copy in your own Google Drive. It is removed from your device when you use <b>Erase all data<\/b> in the app or uninstall it. If Android's own device backup is switched on, Android may include app data in your Google account backup. That is handled by Google under its own privacy policy, and you can turn it off in your phone's settings.<\/p>\n\n<h2>3. Backups you export<\/h2>\n<p>You can export a backup file from <b>Your data<\/b>. The file is created on your device and goes only where you choose to save or share it. We don't receive it. Backup files are not encrypted, so keep them somewhere safe.<\/p>\n\n<h2>4. Feedback you send<\/h2>\n<p>When you send a bug report, idea or question from <b>Help &amp; feedback<\/b>, we receive:<\/p>\n<ul>\n<li>the message you write and its ticket number<\/li>\n<li>your email address, because the message is sent from your own email app<\/li>\n<li>if <b>Include device info<\/b> is on: the app version, platform (for example Android), screen size, browser engine version, theme, plan and whether sync is on<\/li>\n<\/ul>\n<p>Feedback never includes your entries or other budget data. We use it only to answer you and improve the app, and keep it only as long as that takes. You can ask us to delete it at any time.<\/p>\n\n<h2>5. Purchases<\/h2>\n<p>Plus and Pro are bought through Google Play, which handles payment under the <a target=\"_blank\" rel=\"noopener\" href=\"https://policies.google.com/privacy\">Google Privacy Policy<\/a>. We never see your card or payment details. Google tells the app which plan you have (a purchase confirmation and its status) so it can unlock your features; your plan is then remembered on your device.<\/p>\n\n<h2>6. Sync with Google Drive<\/h2>\n<p>Sync is optional, part of Pro, and off until you turn it on in <b>Profile<\/b>. It keeps your devices the same using a hidden folder in your own Google Drive that only L3dgr can use:<\/p>\n<ul>\n<li>Google asks for your permission first. The app can only reach its own hidden folder, not your other files.<\/li>\n<li>The folder holds your entries, recurring items, goals, sections, categories and groups, and the name in your profile. Your layout and theme aren't included.<\/li>\n<li>The data goes directly between your devices and Google. We have no server in between and can't see it. Google stores it under the <a target=\"_blank\" rel=\"noopener\" href=\"https://policies.google.com/privacy\">Google Privacy Policy<\/a>.<\/li>\n<li>The app shows your Google email address so you can tell which account is syncing. It's kept on your device and not sent to us.<\/li>\n<li>We use what Google gives the app only to sync your data. It's never used for ads, sold, or shared with anyone.<\/li>\n<\/ul>\n<p>You can turn sync off on a device in <b>Profile<\/b>. To remove the data from your Google Drive, use <b>Delete Drive copy<\/b> there, or choose to include it when you use <b>Erase all data<\/b>; your other devices then stop syncing. You can also remove L3dgr's access and its data from your Google account's settings.<\/p>\n<p>The <b>web app<\/b> at l3dgr.app/web works the same way: it keeps your budget in your browser and in that Google Drive folder, and <b>Sign out<\/b> removes it from the browser. For the web app to open, the Android app notes in the folder that you have Pro. Like any website, its hosts (GitHub Pages, and Google Fonts for its lettering) can see your IP address, but not your budget.<\/p>\n\n<h2>7. What we don't do<\/h2>\n<ul>\n<li>We don't show ads or include advertising, analytics or tracking tools.<\/li>\n<li>We don't sell, rent or share your information.<\/li>\n<li>We don't access your location, contacts, photos, camera or microphone.<\/li>\n<li>The Android app's fonts and pictures are built in, so opening it doesn't contact other websites.<\/li>\n<\/ul>\n<p>The app asks for internet access (for purchases, sync and sending feedback) and vibration (for haptic feedback).<\/p>\n\n<h2>8. Children<\/h2>\n<p>L3dgr is not directed at children under 13, and we don't knowingly collect information from them.<\/p>\n\n<h2>9. Your choices and rights<\/h2>\n<p>Your budget data is in your hands: you can view, export or erase it in the app at any time. For feedback you've sent, you can ask us for a copy or ask us to delete it. Depending on where you live (for example under Canada's PIPEDA, the EU and UK GDPR, or California's CCPA), you may have further rights over your personal information; contact us and we'll help.<\/p>\n\n<h2>10. Security<\/h2>\n<p>Data in the app is protected by Android's app sandbox, which stops other apps from reading it. Anyone who can unlock your phone can open the app, so use a screen lock.<\/p>\n\n<h2>11. Changes to this policy<\/h2>\n<p>If we change this policy, we'll update the date at the top. For significant changes we'll also let you know in the app.<\/p>\n\n<h2>12. Contact<\/h2>\n<p>Questions or requests: <a target=\"_blank\" rel=\"noopener\" href=\"mailto:hello@l3dgr.app\">hello@l3dgr.app<\/a>.<\/p>"};/*LEGAL:END*/
 const LEGAL_NAME = { terms:'Terms of Service', privacy:'Privacy Policy' };
 const legalLinks = ver => `<span class="legallinks"><button type="button" class="linkbtn" data-legal="terms">Terms</button><span aria-hidden="true">·</span><button type="button" class="linkbtn" data-legal="privacy">Privacy</button>${ver ? '<span aria-hidden="true">·</span><span class="appver num"></span>' : ''}</span>`;
 // the app's version: the Android build's own number (1.0.<build>), or 'Web preview' in the browser
@@ -3527,7 +3527,7 @@ const Undo = (() => {
   };
 })();
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.closest?.('input, textarea, select') && $('#sheet').hidden) { e.preventDefault(); Undo.undo(); } });
-// undo: Lucide's rotate-ccw (lucide.dev, ISC licence), with the circle starting a little lower for a wider gap under the arrow
+// undo: Lucide's rotate-ccw (lucide.dev, ISC license), with the circle starting a little lower for a wider gap under the arrow
 const ICON_UNDO = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.54 15.08A9 9 0 1 0 12 3a9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>';
 
 /* ---------- mutations ---------- */
@@ -3587,7 +3587,7 @@ function gridCards(){ if (!gridRO) return; gridRO.disconnect(); document.querySe
 
 // After buying a plan: a welcome popup in that plan's own card style (tap anywhere to close)
 function openPlanWelcome(t){
-  const what = t === 'pro' ? 'Every colour theme and background, and everything still to come in Pro, are yours.' : 'New colour themes and animated backgrounds are yours. Find them in Settings.';
+  const what = t === 'pro' ? 'Every color theme and background, and everything still to come in Pro, are yours.' : 'New color themes and animated backgrounds are yours. Find them in Settings.';
   const r = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
   // single sparkles scattered at random over the card, each with its own size (mostly small, a few larger),
   // brightness and rhythm
@@ -3637,7 +3637,7 @@ function rollNums(){
     jobs.forEach(([el, a, b]) => { el.textContent = fmt(el, a + (b - a) * e); }); if (k < 1) rollNums.raf = requestAnimationFrame(step); };
   rollNums.raf = requestAnimationFrame(step);
 }
-// The goal bar moves on from where the old one was: the fill slides to its new length, its colour eases to the new
+// The goal bar moves on from where the old one was: the fill slides to its new length, its color eases to the new
 // state's, a changed label fades in, and today's notch fades in when it appears (switching to this month).
 function animateBar(old){
   const nb = $('#top .goalbar'), f = nb?.querySelector('.gfill');
@@ -3838,7 +3838,7 @@ function renderTop(){
   // the undo button carries over as it is (its fade and turn aren't restarted or cut short by a redraw)
   if (keepUndo) { $('#undo').replaceWith(keepUndo); Undo.paint(); }
   if (S.goalNow) { goalFx(...S.goalNow); S.goalNow = null; }
-  // the total's colour (e.g. white, or purple once a savings goal is reached) eases from the old one like the rest of the UI
+  // the total's color (e.g. white, or purple once a savings goal is reached) eases from the old one like the rest of the UI
   const tEl = $('#total'), tCol = getComputedStyle(tEl).color;
   if (S.totalCol && S.totalCol !== tCol && tEl.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
     tEl.animate([{ color:S.totalCol }, { color:tCol }], { duration:ROLL_MS, easing:'cubic-bezier(.4,0,.2,1)' });
@@ -3870,7 +3870,7 @@ function viewOverview(){
     return { g, total: sum(ge), cats: cats().filter(c => c.groupId === g.id).map(c => ({c, total: sum(ge.filter(e => e.catId === c.id))})).filter(x => x.total > 0).sort((a,b) => b.total - a.total) };
   }).filter(x => x.total > 0).sort((a,b) => b.total - a.total);
   const maxG = Math.max(1, ...byGroup.map(x => x.total));
-  // pie view: the groups, or (after tapping one) that group's categories in shades of its colour
+  // pie view: the groups, or (after tapping one) that group's categories in shades of its color
   const wherePie = () => groupPie('where', byGroup.map(x => ({ g:x.g, v:x.total, cats:x.cats.map(y => ({ c:y.c, v:y.total })) })), total, 'Spending by group this month');
   const gb = byGroup.length ? byGroup.map(({g,total:t,cats:cs}) => {
     const open = S.open.has(g.id), maxC = Math.max(1, ...cs.map(x => x.total));
@@ -4312,7 +4312,7 @@ function pieHTML(parts, total, label, drill, center = 'Total'){
       <text x="70" y="66" text-anchor="middle" class="pie-t">${esc(center)}</text><text x="70" y="86" text-anchor="middle" class="pie-v num">${esc(money(total).replace(/\.\d\d$/, ''))}</text></svg>
     <div class="pie-l">${parts.filter(x => x.v > 0).map((x, i) => `<div data-li="${i}"><span class="lbl"><i class="sw" style="--c:${x.c}"></i>${esc(x.n)}</span><span class="pct num">${Math.round(x.v / total * 100)}%</span><span class="amt num">${money(x.v)}</span></div>`).join('')}</div></div>`;
 }
-// Groups in a pie; tapping one shows its categories in shades of its colour, with "All groups" to go back.
+// Groups in a pie; tapping one shows its categories in shades of its color, with "All groups" to go back.
 // groups: [{ g, v, cats:[{ c, v }] }]
 function groupPie(key, groups, total, label, center){
   const open = groups.find(x => x.g.id === S.pieGroup?.[key]);
@@ -4793,7 +4793,7 @@ function drawTrend(){
   const box = $('#trend'); if (!box) return;
   const W = Math.max(260, box.clientWidth), H = 190, pl = 44, pr = 6, pt = 22, pb = 26;
   const months = [...Array(6)].map((_,i) => shiftYM(S.month, i-5));
-  // Each bar is split by category group, in the group colours (recurring or not doesn't matter here)
+  // Each bar is split by category group, in the group colors (recurring or not doesn't matter here)
   // used everywhere else. Groups are stacked in the same order in every bar: biggest over the 6 months first.
   const parts = months.map(m => { const es = spendOf(m), by = {};
     es.forEach(e => { const k = catById(e.catId)?.groupId || '_'; by[k] = (by[k] || 0) + e.amount; });
@@ -4905,7 +4905,7 @@ function viewCategories(){
 /* ---------- dropdowns in popups: our own menu instead of the phone's picker ----------
    The real <select> stays (hidden) and keeps the value, so everything that reads it or listens for
    'change' works as before. The button looks like the other fields; the menu opens right under it
-   (or above, if there's no room), outlined in the accent colour while it's open. */
+   (or above, if there's no room), outlined in the accent color while it's open. */
 const ICON_CLOCK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 const CHEV_D = '<svg class="cchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -4970,7 +4970,7 @@ function closeSheet(){ const r = $('#sheet'); if (r.hidden) return; r.querySelec
   r.classList.add('closing'); clearTimeout(closeSheet.t);
   closeSheet.t = setTimeout(() => { r.hidden = true; r.innerHTML = ''; r.classList.remove('closing'); }, 170); }
 // Android: the strips behind the status bar and the navigation bar are outside the page, so the popup's dim can't
-// cover them. They get the same dimmed colour from the app (fading with the dim), and go back when the popup closes.
+// cover them. They get the same dimmed color from the app (fading with the dim), and go back when the popup closes.
 function dimBars(on){
   if (!native || !!S.barsDim === on) return; S.barsDim = on;
   const dark = isDark(), base = dark ? ['#0E1311', '#171E1B'] : ['#EEF1EE', '#FBFCFB'];
@@ -5586,7 +5586,7 @@ const sortable = (() => {
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let press = null, drag = null, swallowUntil = 0;
   // Android haptics: the system's own drag feedback (via the app's native bridge), the same feel as other apps;
-  // a lighter tick, about half as strong, each time the item passes a neighbour.
+  // a lighter tick, about half as strong, each time the item passes a neighbor.
   const haptic = (kind = 'tick') => {
     try {
       const N = window.L3dgrHaptics; if (N) { kind === 'lift' ? N.lift() : N.tick(); return; }
@@ -5685,7 +5685,7 @@ const sortable = (() => {
       else if (over !== d.last) { d.last = over; move(() => { const m = document.createComment(''); d.item.before(m); over.before(d.item); m.replaceWith(over); }); }
       d.raf = requestAnimationFrame(frame); return;
     }
-    // swap with a neighbour once the item passes its midpoint (layout positions, so running animations don't cause jitter)
+    // swap with a neighbor once the item passes its midpoint (layout positions, so running animations don't cause jitter)
     const c = d.item, top = d.y - d.grab, bot = top + c.offsetHeight, mid = top + c.offsetHeight / 2;
     let prev = c.previousElementSibling, next = c.nextElementSibling;
     if (next && !d.cfg.isItem(next)) next = null; if (prev && !d.cfg.isItem(prev)) prev = null;
@@ -5962,7 +5962,7 @@ document.addEventListener('focusout', e => { if (e.target.tagName === 'SELECT') 
     let nl = 0, cap = 0;
     if (bot0 <= visBottom - 8) nl = 0;   // nothing of it is covered: it stays put
     else if (nat.h <= space - 24) {
-      // it fits above the keyboard: a centred popup is centred in that space, a bottom sheet sits on the keyboard
+      // it fits above the keyboard: a centered popup is centered in that space, a bottom sheet sits on the keyboard
       nl = center ? nat.top - (sat + (space - nat.h) / 2) : bot0 - visBottom;
     } else {
       // too tall: it rises to near the top and is shortened to the space above the keyboard, and scrolls,
@@ -5970,7 +5970,7 @@ document.addEventListener('focusout', e => { if (e.target.tagName === 'SELECT') 
       const T = Math.min(nat.top, sat + 12);
       cap = Math.max(120, Math.floor(visBottom - 8 - T));
       const shrink = nat.h - cap;
-      nl = nat.top + (center ? shrink / 2 : shrink) - T;   // a shorter centred popup sits lower by half the difference
+      nl = nat.top + (center ? shrink / 2 : shrink) - T;   // a shorter centered popup sits lower by half the difference
     }
     lift = Math.max(0, nl); p.style.translate = lift ? `0 ${-lift}px` : '';
     if (cap) {
