@@ -1,5 +1,5 @@
 // Lets the web app open offline. The page itself always comes from the network when there is one; pictures come from the copy kept here.
-const V = 'l3dgr-ae42db3ea5', FILES = ['./', 'presets.json', 'manifest.webmanifest', 'icon-192.png', 'bg.jpg'];
+const V = 'l3dgr-5c3ff237ac', FILES = ['./', 'presets.json', 'manifest.webmanifest', 'icon-192.png', 'bg.jpg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('l3dgr-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
