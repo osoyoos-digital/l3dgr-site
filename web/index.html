@@ -104,8 +104,8 @@ body{background:transparent}
 /* Dark theme: the page sits on the flowing green video, dimmed, instead of flat dark (--bgv is how much of it shows).
    The header turns into frosted glass over it. */
 :root{--bgv:0;--topbg:var(--bg);--topfade:var(--bg);--topvid:none;--cardbg:var(--surface);--cardline:var(--line);--glass:none}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bgv:.8;--topbg:transparent;--topfade:transparent;--topvid:block;--cardbg:color-mix(in srgb, #171E1B 58%, transparent);--cardline:rgba(255,255,255,.07);--glass:blur(13px) saturate(1.25)}}
-:root[data-theme="dark"]{--bgv:.8;--topbg:transparent;--topfade:transparent;--topvid:block;--cardbg:color-mix(in srgb, #171E1B 58%, transparent);--cardline:rgba(255,255,255,.07);--glass:blur(13px) saturate(1.25)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bgv:.8;--topbg:transparent;--topfade:transparent;--topvid:block;--cardbg:color-mix(in srgb, #171E1B 58%, transparent);--cardline:rgba(255,255,255,.10);--glass:blur(13px) saturate(1.25)}}
+:root[data-theme="dark"]{--bgv:.8;--topbg:transparent;--topfade:transparent;--topvid:block;--cardbg:color-mix(in srgb, #171E1B 58%, transparent);--cardline:rgba(255,255,255,.10);--glass:blur(13px) saturate(1.25)}
 /* ===== SMOOTH COLOUR CHANGES =====
    The colour tokens are registered as colours, so when they change (Expenses/Savings, light/dark, colour theme) every
    colour in the UI eases from old to new together instead of snapping. (The background video has its own fade.) */
@@ -138,10 +138,13 @@ body{background:transparent}
    The greys (backgrounds, surfaces, lines, text) keep their exact lightness and their faint tint, but the tint takes
    the hue of the current accent (colour theme, and Savings' colour in Savings) instead of always green.
    To roll back: delete this whole block, down to END TINTED NEUTRALS. */
+/* --tint: how much of that tint there is. A custom theme turns it down with its colour's strength: a grey has no hue of its own,
+   and without this the tint went reddish. */
+:root{--tint:1}
 @supports (color: oklch(from red l c h)) {
-  :root, body{--bg:oklch(from var(--accent) .955 .0051 h);--surface:oklch(from var(--accent) .99 .0017 h);--surface-2:oklch(from var(--accent) .9703 .0041 h);--ink:oklch(from var(--accent) .2319 .0173 h);--ink-2:oklch(from var(--accent) .4407 .018 h);--muted:oklch(from var(--accent) .5855 .0159 h);--line:oklch(from var(--accent) .9068 .0093 h);--grid:oklch(from var(--accent) .9177 .0069 h);--base:oklch(from var(--accent) .8321 .0103 h);--cardbg:var(--surface)}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]), :root:not([data-theme="light"]) body{--bg:oklch(from var(--accent) .1806 .0088 h);--surface:oklch(from var(--accent) .2268 .0118 h);--surface-2:oklch(from var(--accent) .2584 .0148 h);--ink:oklch(from var(--accent) .9434 .0083 h);--ink-2:oklch(from var(--accent) .7933 .0164 h);--muted:oklch(from var(--accent) .6451 .0164 h);--line:oklch(from var(--accent) .302 .0164 h);--grid:oklch(from var(--accent) .2831 .0145 h);--base:oklch(from var(--accent) .3683 .0157 h);--st-idle:oklch(from var(--accent) .4382 .0161 h);--cardbg:color-mix(in srgb, var(--surface) 58%, transparent)}}
-  :root[data-theme="dark"], :root[data-theme="dark"] body{--bg:oklch(from var(--accent) .1806 .0088 h);--surface:oklch(from var(--accent) .2268 .0118 h);--surface-2:oklch(from var(--accent) .2584 .0148 h);--ink:oklch(from var(--accent) .9434 .0083 h);--ink-2:oklch(from var(--accent) .7933 .0164 h);--muted:oklch(from var(--accent) .6451 .0164 h);--line:oklch(from var(--accent) .302 .0164 h);--grid:oklch(from var(--accent) .2831 .0145 h);--base:oklch(from var(--accent) .3683 .0157 h);--st-idle:oklch(from var(--accent) .4382 .0161 h);--cardbg:color-mix(in srgb, var(--surface) 58%, transparent)}
+  :root, body{--bg:oklch(from var(--accent) .955 calc(.0051 * var(--tint)) h);--surface:oklch(from var(--accent) .99 calc(.0017 * var(--tint)) h);--surface-2:oklch(from var(--accent) .9703 calc(.0041 * var(--tint)) h);--ink:oklch(from var(--accent) .2319 calc(.0173 * var(--tint)) h);--ink-2:oklch(from var(--accent) .4407 calc(.018 * var(--tint)) h);--muted:oklch(from var(--accent) .5855 calc(.0159 * var(--tint)) h);--line:oklch(from var(--accent) .9068 calc(.0093 * var(--tint)) h);--grid:oklch(from var(--accent) .9177 calc(.0069 * var(--tint)) h);--base:oklch(from var(--accent) .8321 calc(.0103 * var(--tint)) h);--cardbg:var(--surface)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]), :root:not([data-theme="light"]) body{--bg:oklch(from var(--accent) .1806 calc(.0088 * var(--tint)) h);--surface:oklch(from var(--accent) .2268 calc(.0118 * var(--tint)) h);--surface-2:oklch(from var(--accent) .2584 calc(.0148 * var(--tint)) h);--ink:oklch(from var(--accent) .9434 calc(.0083 * var(--tint)) h);--ink-2:oklch(from var(--accent) .7933 calc(.0164 * var(--tint)) h);--muted:oklch(from var(--accent) .6451 calc(.0164 * var(--tint)) h);--line:oklch(from var(--accent) .302 calc(.0164 * var(--tint)) h);--grid:oklch(from var(--accent) .2831 calc(.0145 * var(--tint)) h);--base:oklch(from var(--accent) .3683 calc(.0157 * var(--tint)) h);--st-idle:oklch(from var(--accent) .4382 calc(.0161 * var(--tint)) h);--cardbg:color-mix(in srgb, var(--surface) 58%, transparent)}}
+  :root[data-theme="dark"], :root[data-theme="dark"] body{--bg:oklch(from var(--accent) .1806 calc(.0088 * var(--tint)) h);--surface:oklch(from var(--accent) .2268 calc(.0118 * var(--tint)) h);--surface-2:oklch(from var(--accent) .2584 calc(.0148 * var(--tint)) h);--ink:oklch(from var(--accent) .9434 calc(.0083 * var(--tint)) h);--ink-2:oklch(from var(--accent) .7933 calc(.0164 * var(--tint)) h);--muted:oklch(from var(--accent) .6451 calc(.0164 * var(--tint)) h);--line:oklch(from var(--accent) .302 calc(.0164 * var(--tint)) h);--grid:oklch(from var(--accent) .2831 calc(.0145 * var(--tint)) h);--base:oklch(from var(--accent) .3683 calc(.0157 * var(--tint)) h);--st-idle:oklch(from var(--accent) .4382 calc(.0161 * var(--tint)) h);--cardbg:color-mix(in srgb, var(--surface) 58%, transparent)}
 }
 /* ===== END TINTED NEUTRALS ===== */
 /* behind the clear header: a copy of the video's top strip, so cards scrolling up disappear under it */
@@ -490,6 +493,27 @@ button.rsec-h{cursor:pointer;text-align:left;-webkit-tap-highlight-color:transpa
 .ctrow .val{font-weight:600;font-size:14px;text-align:right;white-space:nowrap}
 .ctrow .val .pct{color:var(--muted);font-weight:500;font-size:12px;margin-left:2px}
 .ctrow svg{display:block}
+/* Pro cards */
+.tgrow.over{--c:var(--danger)} .tgrow.over small{color:var(--danger)} .tgrow b .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;background:var(--gc)}
+.budrow{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.budrow:first-child{border-top:0}
+.budrow b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .budrow small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.budrow .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;background:var(--c)}
+.budrow input{width:100%;text-align:right;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;font-variant-numeric:tabular-nums}
+.foreline{font-size:13px;font-weight:600;color:var(--ink-2);margin:-6px 0 12px} .foreline.over{color:var(--danger)}
+.cols{display:flex;align-items:flex-end;gap:4px;height:112px;margin-top:4px}
+.cols button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted)}
+.cols button i{display:block;width:100%;max-width:30px;min-height:2px;border-radius:4px 4px 2px 2px;background:var(--c)} .cols button.none i{background:var(--base)}
+.cols button em{font-style:normal;font-size:11px;font-weight:700;color:var(--ink-2)}
+.cols.picked button:not([aria-pressed="true"]) i{opacity:.4} .cols button[aria-pressed="true"]{color:var(--ink)}
+.colnote{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;margin:10px 0 0;color:var(--ink-2)} .colnote b{color:var(--ink)}
+.streak{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.streak span{display:grid;place-items:center;gap:3px;padding:9px 0 7px;border-radius:10px;background:var(--surface-2);font-size:11px;font-weight:700;color:var(--muted)}
+.streak span svg{width:16px;height:16px;opacity:0} .streak span.on{background:color-mix(in srgb, var(--sav) 26%, var(--surface-2));color:var(--ink)} .streak span.on svg{opacity:1;color:var(--sav)}
+.streak span.now{box-shadow:inset 0 0 0 1.5px var(--sav)}
+.yrows > div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-top:1px solid var(--line)} .yrows > div > span{font-size:13px;font-weight:600;color:var(--muted);flex:none}
+.yrows b{font-weight:600;text-align:right;min-width:0} .yrows b small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.yrows{margin-top:12px}
 .cardsfoot{display:flex;justify-content:center;margin-top:-2px}
 .cardsfoot .linkbtn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;font-size:13px}
 /* + Add card carries its plan */
@@ -1029,7 +1053,10 @@ button.probadge:active{filter:brightness(.92)}
 .accbox{margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;font-size:14px}
 .accbox .fine{margin:0}
 .accbox .btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface)}
+.accbox .syncnow{flex:none;width:auto;min-height:0;margin:0 0 0 auto;padding:7px 12px;font-size:13px;border-radius:9px;white-space:nowrap}
+.accbox .who b:has(+ .syncnow){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .accbox .who{display:flex;align-items:center;gap:8px}
+.accbox .who:last-child{flex-wrap:wrap}
 .accbox .who b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .accbox .who .linkbtn{margin-left:auto;padding:0;font-size:13px;flex:none}
 .soon{font-size:11px;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
@@ -1049,12 +1076,24 @@ button.probadge:active{filter:brightness(.92)}
 .swatch i{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--c) 50%,var(--c2) 50%)}
 .swatch[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);color:var(--ink)}
 .swatch{position:relative}
+.mtbox{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);margin-bottom:10px;--hc:hsl(var(--h) var(--s) 50%)}
+.mthead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mtchip{padding:6px 12px;border-radius:9px;font-size:14px;font-weight:700} .mtchip.e{background:var(--exp);color:var(--on-exp)} .mtchip.s{background:var(--sav);color:var(--on-sav)}
+.mtbox label{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:10px;min-height:40px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.mtbox input{-webkit-appearance:none;appearance:none;width:100%;height:14px;margin:0;border-radius:99px;cursor:pointer;touch-action:pan-y}
+.mtbox .mth{background:linear-gradient(90deg,hsl(0 80% 55%),hsl(60 80% 50%),hsl(120 70% 45%),hsl(180 80% 45%),hsl(240 80% 62%),hsl(300 75% 58%),hsl(360 80% 55%))}
+.mtbox .mts{background:linear-gradient(90deg,hsl(var(--h) 0% 50%),hsl(var(--h) 90% 50%))}
+.mtbox input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--hc);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.mtbox input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--hc);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
 .swatch.locked{opacity:.8}
 .swatch .probadge,.bgt .probadge{position:absolute;top:4px;right:4px;margin:0;padding:0 4px;font-size:8.5px;line-height:1.5}
 /* animated background picker (stand-in thumbnails for now) */
 .bgt{position:relative;padding:0;border-radius:11px;border:1px solid var(--line);overflow:hidden;background:#0E1311;-webkit-tap-highlight-color:transparent}
 .bgt i{position:absolute;inset:0;background:var(--g)}
 .bgt i.vid{filter:var(--vfilter)}
+/* Circuit's glow is a bit more cyan than Flow's: in Forest (Expenses) it's turned to the same green */
+html[data-bgv="circuit"]:not([data-accent]) body:not(.mode-sav){--vfilter:hue-rotate(-12deg)}
+html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not([data-accent]) body:not(.mode-sav) .bgt[data-bg="circuit"] i.vid{--vfilter:hue-rotate(-12deg)}
 .bgt .nm{position:absolute;left:0;right:0;bottom:0;padding:12px 4px 5px;font-size:11px;font-weight:700;color:#E8EEEA;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.7))}
 .bgt.solid i{background:#0E1311}
 .bgt i.still{opacity:0;transition:opacity .3s}
@@ -1405,6 +1444,7 @@ html.booting #boot{background-color:#0E1311;transition:background-color 1.2s cub
 html.booting.vid #boot{background-color:rgba(14,19,17,0)}
 /* the start-up shows the video as it is: brand green, barely dimmed (whatever the colour theme or mode) */
 html.booting:not(.booted) #bgv,html.booting:not(.booted) #bgi,html.booting:not(.booted) #topbg,html.booting:not(.booted) #topdim{filter:none}
+html.booting:not(.booted)[data-bgv="circuit"]:not([data-accent]) #bgv,html.booting:not(.booted)[data-bgv="circuit"]:not([data-accent]) #topbg{filter:hue-rotate(-12deg)}   /* Circuit's greener Forest glow, from the start */
 /* the icon pushes in: a soft fade with a longer, gently decelerating zoom from 86% */
 html.booting.shown #boot img{animation:bootFade .7s cubic-bezier(.33,0,.2,1) .05s forwards,bootPush 1.6s cubic-bezier(.25,.75,.25,1) .05s forwards}
 /* hand-off: the icon eases out while the app eases in piece by piece (header, then the cards one after another, then
@@ -1448,7 +1488,8 @@ html.booting.booted #boot::before,html.booting.booted #boot::after{opacity:0}
 <script>(function(){ if (!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) return;
   var r = document.documentElement, img = document.querySelector('#boot img'), v = document.getElementById('bgv'); r.classList.add('booting');
   // the colour theme, early, so the start-up video already has its colour
-  try { var ac = JSON.parse(localStorage.getItem('l3dgr:accent')); if (ac && ac !== 'forest' && (localStorage.getItem('l3dgr:plan') || localStorage.getItem('l3dgr:pro'))) r.dataset.accent = ac; } catch(e){}
+  try { var ac = JSON.parse(localStorage.getItem('l3dgr:accent')); if (ac && ac !== 'forest' && (localStorage.getItem('l3dgr:plan') || localStorage.getItem('l3dgr:pro'))) r.dataset.accent = ac;
+    if (ac === 'mine') { var st = document.createElement('style'); st.id = 'mine'; st.textContent = JSON.parse(localStorage.getItem('l3dgr:minecss')) || ''; document.head.append(st); } } catch(e){}
   // An empty (transparent) poster: without one, Android shows its own grey play-button picture while the video loads.
   v.poster = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; v.preload = 'auto';
   // The icon animates in straight away, on the plain dark colour. Meanwhile the video is loaded whole into memory and a
@@ -1468,7 +1509,7 @@ html.booting.booted #boot::before,html.booting.booted #boot::after{opacity:0}
   var src = 'bg.mp4';
   try { var BOOTV = { circuit:['bg-circuit.mp4', 1], glass:['bg-glass.mp4', 1] }, ls = function(k){ return JSON.parse(localStorage.getItem('l3dgr:' + k)); },
     pl = ls('plan'), rank = pl === 'pro' ? 2 : pl === 'plus' ? 1 : ls('pro') ? 2 : 0, pk = BOOTV[ls('bgpick')];
-    if (pk && rank >= pk[1]) src = pk[0]; } catch(e){}
+    if (pk && rank >= pk[1]) { src = pk[0]; if (pk === BOOTV.circuit) r.dataset.bgv = 'circuit'; } } catch(e){}
   v.dataset.v = src;   // so the app script sees this video is already the right one, and doesn't swap it mid start-up
   try { fetch(src).then(function(res){ if (!res.ok) throw 0; return res.blob(); })
     .then(function(b){ play(URL.createObjectURL(b)); }, function(){ play(src); }); } catch(e){ play(src); }
@@ -1498,7 +1539,7 @@ html.booting.booted #boot::before,html.booting.booted #boot::after{opacity:0}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Currency comes from Settings (S.config.currency). Only the symbol and code change; amounts aren't converted.
-const CURRENCIES = [['CAD','Canadian dollar'],['USD','US dollar'],['EUR','Euro'],['GBP','British pound'],['AUD','Australian dollar'],['NZD','New Zealand dollar'],['CHF','Swiss franc'],['MXN','Mexican peso'],['INR','Indian rupee'],['PLN','Polish złoty'],['RUB','Russian ruble'],['SEK','Swedish krona'],['NOK','Norwegian krone'],['DKK','Danish krone']];
+const CURRENCIES = [['AUD','Australian dollar'],['BRL','Brazilian real'],['GBP','British pound'],['CAD','Canadian dollar'],['CNY','Chinese yuan'],['CZK','Czech koruna'],['DKK','Danish krone'],['EUR','Euro'],['HKD','Hong Kong dollar'],['INR','Indian rupee'],['IDR','Indonesian rupiah'],['JPY','Japanese yen'],['MXN','Mexican peso'],['NZD','New Zealand dollar'],['NOK','Norwegian krone'],['PHP','Philippine peso'],['PLN','Polish złoty'],['RUB','Russian ruble'],['SAR','Saudi riyal'],['SGD','Singapore dollar'],['ZAR','South African rand'],['KRW','South Korean won'],['SEK','Swedish krona'],['CHF','Swiss franc'],['THB','Thai baht'],['TRY','Turkish lira'],['AED','UAE dirham'],['USD','US dollar']];
 // small flags for the currency picker
 const FLAG = {
   CAD: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><rect width="5" height="14" fill="#D52B1E"/><rect x="15" width="5" height="14" fill="#D52B1E"/><path d="M10 3.2l.9 1.8 1.2-.5-.4 2.6 1.3-1 .5 1-1.6 1.6.5.6H10.5V10h-1V8.3H7.6l.5-.6-1.6-1.6.5-1 1.3 1-.4-2.6 1.2.5z" fill="#D52B1E"/></svg>',
@@ -1514,9 +1555,47 @@ const FLAG = {
   RUB: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><rect y="4.67" width="20" height="4.67" fill="#0039A6"/><rect y="9.33" width="20" height="4.67" fill="#D52B1E"/></svg>',
   SEK: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#006AA7"/><path d="M6 0h2.4v14H6zM0 5.8h20v2.4H0z" fill="#FECC00"/></svg>',
   NOK: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#BA0C2F"/><path d="M5.5 0h3.4v14H5.5zM0 5.3h20v3.4H0z" fill="#fff"/><path d="M6.4 0h1.6v14H6.4zM0 6.2h20v1.6H0z" fill="#00205B"/></svg>',
-  DKK: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#C8102E"/><path d="M6 0h2.2v14H6zM0 5.9h20v2.2H0z" fill="#fff"/></svg>'
+  DKK: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#C8102E"/><path d="M6 0h2.2v14H6zM0 5.9h20v2.2H0z" fill="#fff"/></svg>',
+  AED: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#fff"/><rect x="0" y="0" width="20" height="4.67" fill="#00843D"/><rect x="0" y="9.33" width="20" height="4.67" fill="#000"/><rect x="0" y="0" width="5.4" height="14" fill="#C8102E"/></svg>',
+  BRL: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#009739"/><path d="M10 1.6L18 7l-8 5.4L2 7z" fill="#FEDD00"/><circle cx="10" cy="7" r="2.9" fill="#012169"/><path d="M7.3 6.2a6 6 0 0 1 5.4 1.9" stroke="#fff" stroke-width=".6" fill="none"/></svg>',
+  CNY: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#EE1C25"/><path d="M4.00 1.90L4.54 3.46L6.19 3.49L4.87 4.48L5.35 6.06L4.00 5.12L2.65 6.06L3.13 4.48L1.81 3.49L3.46 3.46z" fill="#FFFF00"/><path d="M7.60 1.05L7.78 1.56L8.31 1.57L7.89 1.89L8.04 2.41L7.60 2.10L7.16 2.41L7.31 1.89L6.89 1.57L7.42 1.56z" fill="#FFFF00"/><path d="M8.80 2.55L8.98 3.06L9.51 3.07L9.09 3.39L9.24 3.91L8.80 3.60L8.36 3.91L8.51 3.39L8.09 3.07L8.62 3.06z" fill="#FFFF00"/><path d="M8.80 4.55L8.98 5.06L9.51 5.07L9.09 5.39L9.24 5.91L8.80 5.60L8.36 5.91L8.51 5.39L8.09 5.07L8.62 5.06z" fill="#FFFF00"/><path d="M7.60 6.05L7.78 6.56L8.31 6.57L7.89 6.89L8.04 7.41L7.60 7.10L7.16 7.41L7.31 6.89L6.89 6.57L7.42 6.56z" fill="#FFFF00"/></svg>',
+  CZK: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#fff"/><rect x="0" y="7" width="20" height="7" fill="#D7141A"/><path d="M0 0l9 7-9 7z" fill="#11457E"/></svg>',
+  HKD: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#DE2910"/><ellipse cx="10" cy="4.5" rx="1.15" ry="2.1" fill="#fff" transform="rotate(0 10 7)"/><ellipse cx="10" cy="4.5" rx="1.15" ry="2.1" fill="#fff" transform="rotate(72 10 7)"/><ellipse cx="10" cy="4.5" rx="1.15" ry="2.1" fill="#fff" transform="rotate(144 10 7)"/><ellipse cx="10" cy="4.5" rx="1.15" ry="2.1" fill="#fff" transform="rotate(216 10 7)"/><ellipse cx="10" cy="4.5" rx="1.15" ry="2.1" fill="#fff" transform="rotate(288 10 7)"/></svg>',
+  IDR: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#fff"/><rect x="0" y="0" width="20" height="7" fill="#CE1126"/></svg>',
+  JPY: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#fff"/><circle cx="10" cy="7" r="4.1" fill="#BC002D"/></svg>',
+  KRW: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#fff"/><g transform="rotate(34 10 7)"><circle cx="10" cy="7" r="3.1" fill="#0047A0"/><path d="M6.9 7a3.1 3.1 0 0 1 6.2 0 1.55 1.55 0 0 1-3.1 0 1.55 1.55 0 0 0-3.1 0z" fill="#CD2E3A"/></g><g transform="rotate(-56 4.4 3.1)"><path d="M3.0000000000000004 2.1h2.8M3.0000000000000004 3.1h2.8M3.0000000000000004 4.1h2.8" stroke="#000" stroke-width=".55"/></g><g transform="rotate(56 15.6 3.1)"><path d="M14.2 2.1h2.8M14.2 3.1h2.8M14.2 4.1h2.8" stroke="#000" stroke-width=".55"/></g><g transform="rotate(56 4.4 10.9)"><path d="M3.0000000000000004 9.9h2.8M3.0000000000000004 10.9h2.8M3.0000000000000004 11.9h2.8" stroke="#000" stroke-width=".55"/></g><g transform="rotate(-56 15.6 10.9)"><path d="M14.2 9.9h2.8M14.2 10.9h2.8M14.2 11.9h2.8" stroke="#000" stroke-width=".55"/></g></svg>',
+  PHP: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="7" fill="#0038A8"/><rect x="0" y="7" width="20" height="7" fill="#CE1126"/><path d="M0 0l10.5 7L0 14z" fill="#fff"/><circle cx="3.6" cy="7" r="1.6" fill="#FCD116"/></svg>',
+  SAR: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#006C35"/><path d="M5 5h10M6 3.6h8M6.5 6.2h7" stroke="#fff" stroke-width=".8"/><path d="M5.5 9.6h9M6.2 9v1.2" stroke="#fff" stroke-width=".8"/></svg>',
+  SGD: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#fff"/><rect x="0" y="0" width="20" height="7" fill="#EF3340"/><circle cx="4.6" cy="3.5" r="2.4" fill="#fff"/><circle cx="5.6" cy="3.5" r="2.2" fill="#EF3340"/><path d="M6.60 1.35L6.73 1.72L7.12 1.73L6.81 1.97L6.92 2.34L6.60 2.12L6.28 2.34L6.39 1.97L6.08 1.73L6.47 1.72z" fill="#fff"/><path d="M8.10 2.45L8.23 2.82L8.62 2.83L8.31 3.07L8.42 3.44L8.10 3.22L7.78 3.44L7.89 3.07L7.58 2.83L7.97 2.82z" fill="#fff"/><path d="M7.50 4.25L7.63 4.62L8.02 4.63L7.71 4.87L7.82 5.24L7.50 5.02L7.18 5.24L7.29 4.87L6.98 4.63L7.37 4.62z" fill="#fff"/><path d="M5.70 4.25L5.83 4.62L6.22 4.63L5.91 4.87L6.02 5.24L5.70 5.02L5.38 5.24L5.49 4.87L5.18 4.63L5.57 4.62z" fill="#fff"/><path d="M5.10 2.45L5.23 2.82L5.62 2.83L5.31 3.07L5.42 3.44L5.10 3.22L4.78 3.44L4.89 3.07L4.58 2.83L4.97 2.82z" fill="#fff"/></svg>',
+  THB: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#A51931"/><rect x="0" y="2.33" width="20" height="9.33" fill="#F4F5F8"/><rect x="0" y="4.67" width="20" height="4.67" fill="#2D2A4A"/></svg>',
+  TRY: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#E30A17"/><circle cx="7.2" cy="7" r="3.4" fill="#fff"/><circle cx="8.1" cy="7" r="2.7" fill="#E30A17"/><path d="M10.30 7.00L11.45 6.60L11.47 5.38L12.21 6.35L13.38 6.00L12.68 7.00L13.38 8.00L12.21 7.65L11.47 8.62L11.45 7.40z" fill="#fff"/></svg>',
+  ZAR: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="7" fill="#E03C31"/><rect x="0" y="7" width="20" height="7" fill="#001489"/><path d="M0 0l10 7h10M0 14l10-7" stroke="#fff" stroke-width="4.6" fill="none"/><path d="M0 0l8 7-8 7z" fill="#000"/><path d="M0 1.2L7.6 7 0 12.8" fill="#000" stroke="#FFB81C" stroke-width="1"/><path d="M0 0l10 7h10M0 14l10-7" stroke="#007749" stroke-width="2.6" fill="none"/></svg>'
 };
 const curCode = () => { const c = S.config?.currency; return CURRENCIES.some(x => x[0] === c) ? c : 'CAD'; };
+// The currency to start with, from the phone's own settings (nothing is asked for): where its time zone is, or failing that its
+// region (the US in "English (United States)"). Only used on a brand-new install; from then on it's whatever Settings says.
+function localCurrency(){
+  const ok = c => CURRENCIES.some(x => x[0] === c) ? c : null;
+  const EURO = 'Amsterdam Andorra Athens Berlin Bratislava Brussels Busingen Dublin Helsinki Lisbon Ljubljana Luxembourg Madrid Malta Mariehamn Monaco Paris Podgorica Riga Rome San_Marino Sofia Tallinn Vatican Vienna Vilnius Zagreb'.split(' ');
+  const CITY = { GBP:'London Belfast Guernsey Jersey Isle_of_Man', CHF:'Zurich Vaduz', PLN:'Warsaw', SEK:'Stockholm', NOK:'Oslo', DKK:'Copenhagen',
+    RUB:'Moscow Kaliningrad Samara Saratov Ulyanovsk Volgograd Astrakhan Kirov Yekaterinburg Omsk Novosibirsk Barnaul Tomsk Novokuznetsk Krasnoyarsk Irkutsk Chita Yakutsk Vladivostok Magadan Sakhalin Srednekolymsk Kamchatka Anadyr Khandyga Ust-Nera',
+    CAD:'Toronto Vancouver Edmonton Winnipeg Halifax St_Johns Regina Moncton Montreal Whitehorse Yellowknife Iqaluit Glace_Bay Goose_Bay Dawson Dawson_Creek Fort_Nelson Creston Cambridge_Bay Inuvik Rankin_Inlet Resolute Swift_Current Thunder_Bay Nipigon Rainy_River Atikokan Pangnirtung Blanc-Sablon',
+    BRL:'Sao_Paulo Rio_Branco Manaus Bahia Belem Fortaleza Recife Maceio Araguaina Cuiaba Campo_Grande Porto_Velho Boa_Vista Noronha Santarem Eirunepe', JPY:'Tokyo', CNY:'Shanghai Urumqi Chongqing Harbin', KRW:'Seoul', TRY:'Istanbul',
+    IDR:'Jakarta Pontianak Makassar Jayapura', THB:'Bangkok', PHP:'Manila', SGD:'Singapore', HKD:'Hong_Kong', ZAR:'Johannesburg', AED:'Dubai', SAR:'Riyadh', CZK:'Prague',
+    MXN:'Mexico_City Cancun Merida Monterrey Matamoros Mazatlan Chihuahua Ciudad_Juarez Ojinaga Hermosillo Tijuana Bahia_Banderas', INR:'Kolkata Calcutta', NZD:'Auckland Chatham',
+    USD:'New_York Detroit Chicago Menominee Denver Boise Phoenix Los_Angeles Anchorage Juneau Sitka Metlakatla Yakutat Nome Adak Honolulu Puerto_Rico Guam' };
+  const REGION = { US:'USD', CA:'CAD', GB:'GBP', AU:'AUD', NZ:'NZD', CH:'CHF', LI:'CHF', MX:'MXN', IN:'INR', PL:'PLN', RU:'RUB', SE:'SEK', NO:'NOK', DK:'DKK', JP:'JPY', BR:'BRL', ZA:'ZAR', CN:'CNY', KR:'KRW', TR:'TRY', ID:'IDR', TH:'THB', PH:'PHP', SG:'SGD', HK:'HKD', AE:'AED', SA:'SAR', CZ:'CZK' };
+  try {
+    const z = Intl.DateTimeFormat().resolvedOptions().timeZone || '', area = z.split('/')[0], city = z.split('/').pop();
+    if (area === 'Australia') return ok('AUD');
+    if ((area === 'Europe' && EURO.includes(city)) || /^(Asia\/(Famagusta|Nicosia)|Atlantic\/(Azores|Madeira|Canary)|Africa\/Ceuta)$/.test(z)) return ok('EUR');
+    if (/^America\/(Indiana|Kentucky|North_Dakota)\//.test(z)) return ok('USD');
+    for (const c in CITY) if (CITY[c].split(' ').includes(city)) return ok(c) || 'USD';
+    for (const l of navigator.languages || [navigator.language]) { const r = new Intl.Locale(l).maximize().region; if (!/-/.test(l)) continue;
+      const c = REGION[r] || ('AT BE BG CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ').includes(r) ? 'EUR' : null); if (ok(c)) return c; }
+  } catch(e){}
+  return 'USD';
+}
 const fmtCache = {};
 const FMT = () => fmtCache[curCode()] ||= new Intl.NumberFormat('en-CA', {style:'currency', currency:curCode(), currencyDisplay:'narrowSymbol'});
 const curSym = () => FMT().formatToParts(1).find(p => p.type === 'currency')?.value || '$';
@@ -1529,7 +1608,11 @@ const monthName = (ym, opt={month:'long',year:'numeric'}) => { const [y,m] = ym.
 const dayName = ds => { const [y,m,d] = ds.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}); };
 const newId = () => Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-5);
 const sum = es => es.reduce((a,e) => a + (e.amount||0), 0);
-const toCents = v => { const n = parseFloat(String(v).replace(/[^0-9.]/g,'')); return isFinite(n) ? Math.round(n*100) : NaN; };
+// "12.50", "12,50", "1,234.50" or "1.234,50": whichever separator comes last is the decimal point, unless exactly three digits
+// follow it, or it's there more than once ("1,500", "1.500", "1.500.000"), which makes it the thousands one
+const toCents = v => { let t = String(v).replace(/[^0-9.,]/g, ''); const i = Math.max(t.lastIndexOf('.'), t.lastIndexOf(',')), sep = t[i];
+  if (i >= 0) { const many = t.split(sep).length > 2, whole = many || (t.length - i === 4 && i > 0 && t[0] !== '0' && !t.includes(sep === ',' ? '.' : ',')); t = whole ? t.replace(/[.,]/g, '') : t.slice(0, i).replace(/[.,]/g, '') + '.' + t.slice(i + 1); }
+  const n = parseFloat(t); return isFinite(n) ? Math.round(n*100) : NaN; };
 const centsToInput = c => c == null ? '' : (c/100).toFixed(2).replace(/\.00$/,'');
 
 const S = { db:null, demo:false, config:null, months:{}, view:'overview', month: ymOf(todayStr()), filter:null, open:new Set() };
@@ -1632,11 +1715,12 @@ async function init(){
     // Brand-new install: start from the preset categories only.
     try { config = (await (await fetch('presets.json')).json()).config; } catch(e){}
     if (!config) config = { groups:[], categories:[], sections:[{id:'bills',name:'Bills'}], rules:[] };
-    config.schema = SCHEMA;
+    config.schema = SCHEMA; config.currency = localCurrency();
     S.config = config; S.months = {}; scheduleSave();
   } else {
     S.config = config; S.months = months || {};
     if (upgradeData(S.config, S.months)) scheduleSave();
+    if (!S.config.currency) { S.config.currency = 'CAD'; scheduleSave(); }   // installs from before the currency was picked up from the phone
   }
   if (WEB) try { const v = sessionStorage.getItem('l3dgr:view'); if (v) { S.view = v; sessionStorage.removeItem('l3dgr:view'); } } catch(e){}
   runRules(); render(); Undo.reset();
@@ -1764,20 +1848,23 @@ function openDataSheet(){
     <input type="file" id="dFile" accept="application/json,.json" hidden>
   </div>`, p => {
     const conf = p.querySelector('#dConfirm'), file = p.querySelector('#dFile');
+    // the categories L3dgr starts with, untouched: say so, or after erasing it looks like some were left behind
+    fetch('presets.json').then(r => r.json()).then(d => { const key = c => JSON.stringify([c.groups.map(g => [g.id, g.name]).sort(), c.categories.map(x => [x.id, x.name, x.groupId]).sort()]), li = p.querySelector('.dsum li:nth-child(2)');
+      if (key(d.config) === key(S.config)) li.textContent = li.textContent.replace('categories', 'default categories'); }).catch(() => {});
     // Erase all: back to a fresh install — no entries, recurring items or goals, the starting categories and sections, default layout.
     const er = p.querySelector('#dErase');
     er.addEventListener('click', () => {
       pending = null; file.value = ''; conf.hidden = false; er.hidden = true;
-      conf.innerHTML = `<b>Erase all your data?</b><div class="fine" style="margin:6px 0 0">Everything is deleted: entries, recurring items and goals, and your categories, groups, sections and layout go back to how L3dgr starts. This can't be undone, so export a backup first if you might want it back.${Sync.on() ? ' Sync turns off on this device; your other devices and the copy in Google Drive aren\'t touched.' : ''}</div>
+      conf.innerHTML = `<b>Erase all your data?</b><div class="fine" style="margin:6px 0 0">Everything is deleted: entries, recurring items, goals, your own categories and sections, and your layout. You'll start again with L3dgr's default categories. This can't be undone, so export a backup first if you might want it back.${Sync.on() ? ' Sync turns off on this device; your other devices and the copy in Google Drive aren\'t touched.' : ''}</div>
         <div class="btn-row"><button type="button" class="btn small danger armed" id="dEraseYes">Erase everything</button><button type="button" class="btn small" id="dEraseNo">Cancel</button></div>`;
       conf.querySelector('#dEraseNo').addEventListener('click', () => { conf.hidden = true; er.hidden = false; });
       conf.querySelector('#dEraseYes').addEventListener('click', async () => {
         let config = null; try { config = (await (await fetch('presets.json')).json()).config; } catch(e){}
         if (!config) config = { groups:[], categories:[], sections:[{id:'bills',name:'Bills'},{id:'subscriptions',name:'Subscriptions'}], rules:[] };
-        config.schema = SCHEMA;
+        config.schema = SCHEMA; config.currency = curCode();   // the currency is a setting, so it stays
         await Sync.off();
         await replaceAllData({ config, months: {}, ui: { collapsed:[...COLLAPSED_DEFAULT], order:{}, hidden:{}, rsecShut:[], perPage:{}, chartView:{}, added:{} } });   // cards open/folded as on a first start
-        S.view = 'overview'; render(); closeSheet(); toast('All data erased');
+        S.view = 'overview'; render(); closeSheet(); toast('All data erased. Default categories restored');
       });
     });
     p.querySelector('#dExport').addEventListener('click', async () => { if (await exportBackup()) { closeSheet(); toast('Backup exported'); } });
@@ -2119,15 +2206,16 @@ const Sync = (() => {
   async function wipe(){ for (const f of await list()) await call(`${FILES}/${f.id}`, { method:'DELETE' }); await off(); }
 
   /* what Profile shows */
-  const ago = t => { const s = (Date.now() - t) / 1000; return !t ? 'not yet' : s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`; };
-  const status = () => ({ run:'Syncing…', held:'Paused: entries went missing', newer:'Update L3dgr to keep syncing', full:'Your Google Drive is full', consent:'Google needs you to sign in again', offline:`Offline. Last synced ${ago(m?.at)}` })[state] || `Synced ${ago(m?.at)}`;
+  // "just now at 5:07 PM", "today at …", "yesterday at …" or "Dec 5 at …"
+  const ago = t => { if (!t) return 'not yet'; const d = new Date(t), y = new Date(); y.setDate(y.getDate() - 1); const day = d.toDateString();
+    return `${Date.now() - t < 6e4 ? 'just now' : day === new Date().toDateString() ? 'today' : day === y.toDateString() ? 'yesterday' : d.toLocaleDateString([], { month:'short', day:'numeric' })} at ${d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })}`; };
+  const status = () => ({ run:'Syncing…', held:'Paused: entries went missing', newer:'Update L3dgr to keep syncing', full:'Your Google Drive is full', consent:'Google needs you to sign in again', offline:`Offline. Last sync: ${ago(m?.at)}` })[state] || `Last sync: ${ago(m?.at)}`;
   const paint = () => { const el = document.getElementById('a-sync'); if (el) el.textContent = status(); };
   const html = () => !Billing.has('pro') ? `<div class="accbox"><p class="fine">Keep L3dgr the same on all your devices. Without sync, everything stays on this one</p><button type="button" class="btn" data-sync="pro">See Pro</button></div>`
     : !on() ? `<div class="accbox"><p class="fine">Keeps L3dgr the same on all your devices, through a private folder in your own Google Drive. We can't see it</p><button type="button" class="btn" data-sync="connect">${ICON_G}Continue with Google</button></div>`
-    : `<div class="accbox"><div class="who">${m.email ? `<b>${esc(m.email)}</b>` : '<b>Google Drive</b>'}</div>
+    : `<div class="accbox"><div class="who">${m.email ? `<b>${esc(m.email)}</b>` : '<b>Google Drive</b>'}<button type="button" class="btn syncnow" data-sync="${state === 'consent' ? 'connect' : state === 'held' ? 'held' : 'now'}">${state === 'consent' ? 'Sign in' : state === 'held' ? 'Review' : 'Sync now'}</button></div>
         <div class="who"><span class="fine" id="a-sync">${status()}</span></div>
-        <button type="button" class="btn" data-sync="${state === 'consent' ? 'connect' : state === 'held' ? 'held' : 'now'}">${state === 'consent' ? 'Sign in' : state === 'held' ? 'Review' : 'Sync now'}</button>
-        <div class="who">${WEB ? '<button type="button" class="linkbtn" data-sync="out" style="margin-left:0">Sign out</button>' : `<button type="button" class="linkbtn" data-sync="off" style="margin-left:0">Turn off here</button><button type="button" class="linkbtn" data-sync="wipe">Delete Drive copy</button>`}</div></div>`;
+        <div class="who">${WEB ? '<button type="button" class="linkbtn" data-sync="out" style="margin-left:0">Sign out</button>' : `<button type="button" class="linkbtn" data-sync="off" style="margin-left:0">Turn off on this device</button><button type="button" class="linkbtn" data-sync="wipe">Delete Drive copy</button>`}</div></div>`;
   function wire(p, redraw){
     p.querySelectorAll('[data-sync]').forEach(b => { const k = b.dataset.sync;
       if (k === 'wipe') armDelete(b, 'Tap again to delete', async () => { try { await wipe(); redraw(); toast('Drive copy deleted. Turn sync off on your other devices too.'); } catch(e){ toast('Couldn\'t reach Google Drive. Try again.'); } });
@@ -2206,7 +2294,7 @@ function openAccount(draft, opts = {}){
   openSheet(`<div class="acct">
     <h2>Profile<button type="button" class="x" data-close>Close</button></h2>
     <div class="fields" style="margin-bottom:0"><label class="f wide">Name<input id="a-name" type="text" maxlength="40" autocomplete="given-name" value="${esc(draft ? draft.name : pr.name || '')}" placeholder="Your name"></label></div>
-    <div class="slab">Sync across devices${Billing.has('pro') ? '' : planTag('pro')}</div>
+    <div class="slab">Sync via Google Drive${Billing.has('pro') ? '' : planTag('pro')}</div>
     <div id="a-body"></div>
     <div class="btn-row"><button type="button" class="btn primary" id="a-save">Save</button></div>
   </div>`, p => {
@@ -2230,9 +2318,9 @@ const PLAN_COPY = {
   pro: { eyebrow:'L3dgr Pro', title:'The whole studio.', sub:'Every theme, every background, on every screen you own.', cta:'Get Pro',
     feats: [[ICON_STAR, 'Everything in Plus', 'Themes, backgrounds and extra cards'],
             [ICON_PALETTE, '8 colour themes', 'Four Pro-only exclusive themes on top'],
-            [ICON_BRUSH, 'Make your own theme', 'Pick your own colours for Expenses and Savings', true],
+            [ICON_BRUSH, 'Make your own theme', 'Pick your own colours for Expenses and Savings'],
             [ICON_WAVES, '16 animated backgrounds', 'The full collection'],
-            [ICON_CARDS, 'Exclusive widgets', 'Pro-only cards for Overview and Analytics', true],
+            [ICON_CARDS, 'Exclusive widgets', 'Pro-only cards for Overview and Analytics'],
             [ICON_DESK, 'Web and desktop app', 'L3dgr on a bigger screen'],
             [ICON_SYNC, 'Sync across devices', 'Sign in once and your data follows you']] },
 };
@@ -2320,6 +2408,28 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
 // key, name, Expenses colour, Savings colour, plan it needs: Forest for everyone, three with Plus, four more with Pro
 const ACCENTS = [['forest','Forest','#1F6B52','#6E56A8','free'],['ocean','Ocean','#1D5E8C','#A8456A','plus'],['ember','Ember','#A4502A','#1D7373','plus'],['slate','Slate','#3E4C59','#946A14','plus'],
   ['plum','Plum','#6B3F8F','#9A6A12','pro'],['rose','Rose','#A63D60','#2F7A6E','pro'],['moss','Moss','#5A6D1C','#8A4FA0','pro'],['indigo','Indigo','#3A4AA8','#A8651A','pro']];
+// Your own theme (Pro): a colour for Expenses and one for Savings, each kept as [hue, strength] on this device. The light and
+// dark shades are worked out from those so text on them always reads well, whatever is picked.
+const myTheme = () => { const t = lsGet('mytheme'); return t && t.e && t.s ? t : { e:[188, 62], s:[38, 70] }; };
+const MyTheme = (() => {
+  const rgb = (h, s, l) => { const f = n => { const k = (n + h / 30) % 12; return l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; };
+  const lum = c => { const [r, g, b] = c.map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const con = (x, y) => { const [p, q] = [lum(x), lum(y)].sort((m, n) => n - m); return (p + .05) / (q + .05); };
+  const hex = c => '#' + c.map(x => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, '0')).join('');
+  const mix = (c, d, k) => c.map((x, i) => x * k + d[i] * (1 - k)), WHITE = [1, 1, 1], NIGHT = [24 / 255, 24 / 255, 24 / 255];
+  const light = ([h, s]) => { for (let l = .5; l > .08; l -= .01) { const c = rgb(h, s / 100, l); if (con(c, WHITE) >= 5.2) return c; } return rgb(h, s / 100, .1); };
+  const dark = ([h, s]) => { for (let l = .5; l < .95; l += .01) { const c = rgb(h, s / 100, l); if (con(c, NIGHT) >= 7.2) return c; } return rgb(h, s / 100, .9); };
+  const tint = c => Math.min(1, c[1] / 40).toFixed(3), vid = c => `hue-rotate(${Math.round((c[0] - 160 + 540) % 360 - 180)}deg) saturate(${Math.min(1.3, c[1] / 52).toFixed(2)})`;
+  const css = t => { const E = light(t.e), V = light(t.s), e = dark(t.e), v = dark(t.s), ink = ([h, s]) => hex(rgb(h, Math.min(.6, s / 100), .07)), A = ':root[data-accent="mine"]';
+    const night = `--exp:${hex(e)};--on-exp:${ink(t.e)};--accent:${hex(e)};--accent-ink:${ink(t.e)};--accent-soft:${hex(mix(e, NIGHT, .2))};--sav:${hex(v)};--on-sav:${ink(t.s)}`, sn = `--accent-soft:${hex(mix(v, NIGHT, .2))}`;
+    return `${A}{--exp:${hex(E)};--accent:${hex(E)};--accent-soft:${hex(mix(E, WHITE, .15))};--sav:${hex(V)};--on-sav:#FFFFFF;--tint:${tint(t.e)};--vfilter:${vid(t.e)};--vfilter-sav:${vid(t.s)}}
+${A} body.mode-sav{--tint:${tint(t.s)};--accent-soft:${hex(mix(V, WHITE, .15))}}
+@media (prefers-color-scheme: dark){${A}:not([data-theme="light"]){${night}} ${A}:not([data-theme="light"]) body.mode-sav{${sn}}}
+${A}[data-theme="dark"]{${night}} ${A}[data-theme="dark"] body.mode-sav{${sn}}`; };
+  return { css, pair: t => [hex(light(t.e)), hex(light(t.s))],
+    use(t){ let st = document.getElementById('mine'); if (!st) { st = document.createElement('style'); st.id = 'mine'; document.head.append(st); } const c = css(t); if (st.textContent !== c) st.textContent = c; } };
+})();
+ACCENTS.push(['mine', 'Custom', ...MyTheme.pair(myTheme()), 'pro']);
 // Animated backgrounds (stand-in thumbnails; picking one isn't wired up yet). Four come with Plus, all 16 with Pro.
 const BGS = [['flow','Flow','plus'],['circuit','Circuit','plus'],['glass','Glass','plus'],['silk','Silk','plus'],['nebula','Nebula','pro'],['ripple','Ripple','pro'],['dunes','Dunes','pro'],['prism','Prism','pro'],
   ['orbit','Orbit','pro'],['lagoon','Lagoon','pro'],['embers','Embers','pro'],['mist','Mist','pro'],['grid','Grid','pro'],['bloom','Bloom','pro'],['smoke','Smoke','pro'],['haze','Haze','pro']];
@@ -2590,6 +2700,7 @@ const isDark = () => { const t = document.documentElement.dataset.theme; return 
 // The dark theme's moving background: loaded the first time it's needed, and only playing while it can be seen.
 // the savings tint: turn the background's hue on from the expenses colour to the savings colour of the current theme
 function savTint(){ const r = document.documentElement;
+  if (r.dataset.accent === 'mine') { r.style.removeProperty('--vfilter-sav'); return; }   // a custom theme has its own
   // (read again once the colours have finished easing: read mid-change they gave a wrong hue)
   try { const cs = getComputedStyle(r), hue = c => { c = (c || '').trim(); let v;   // '#rrggbb' or 'rgb(r, g, b)' (colour tokens are registered, so they read back as rgb)
     const m = c.match(/^#([0-9a-f]{6})$/i), n = c.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
@@ -2617,6 +2728,7 @@ function syncBgVideo(){
   // the picked animated background's own video (stand-ins without one yet, and stills, show Flow); the start-up plays
   // the same one, so nothing swaps as the app comes in
   const want = bgVideoFor(pick);
+  if (on && want === BGV_FILES.circuit) r.dataset.bgv = 'circuit'; else delete r.dataset.bgv;
   if (on && !v.getAttribute('src')) { v.poster = want[1]; v.src = want[0]; v.dataset.v = want[0]; }
   else if (on && (v.dataset.v || BGV_SRC) !== want[0]) swapBgVideo(v, want);
   clearTimeout(syncBgVideo.pt);
@@ -2704,6 +2816,7 @@ const topBackdrop = (() => {
 function applyTheme(){
   const t = lsGet('theme'), a = lsGet('accent'), th = ACCENTS.find(x => x[0] === a), r = document.documentElement;
   if (t === 'light' || t === 'dark') r.dataset.theme = t; else delete r.dataset.theme;
+  if (a === 'mine') MyTheme.use(myTheme());
   if (th && a !== 'forest' && Billing.has(th[4])) r.dataset.accent = a; else delete r.dataset.accent;   // a theme your plan doesn't include falls back to Forest
   S.paintBars?.(); syncBgVideo();
 }
@@ -2735,6 +2848,23 @@ function wireRail(rail){
   const on = rail.querySelector('[aria-pressed="true"]'); if (on) rail.scrollLeft = Math.max(0, on.offsetLeft - rail.offsetLeft - 3 - (on.offsetLeft - rail.offsetLeft > rail.clientWidth / 2 ? rail.clientWidth / 2 - on.offsetWidth / 2 : 0));
   upd();
 }
+// The custom theme's own popup: the app takes on the colours as they're picked, and goes back if it's closed without saving
+function openMyTheme(){
+  const t = JSON.parse(JSON.stringify(myTheme())), row = (k, l) => `<div class="mtbox" data-k="${k}"><div class="mthead"><b>${l}</b><span class="mtchip ${k} num">${money(128450)}</span></div>
+      <label>Color<input type="range" class="mth" min="0" max="359" value="${t[k][0]}" aria-label="${l} colour"></label><label>Strength<input type="range" class="mts" min="0" max="90" value="${t[k][1]}" aria-label="${l} colour strength"></label></div>`;
+  openSheet(`<form id="mtf"><h2>Custom theme<button type="button" class="x" id="mt-no">Cancel</button></h2>
+    ${row('e', 'Expenses')}${row('s', 'Savings')}
+    <div class="actions"><span class="grow1"></span><button class="btn primary" type="submit">Use theme</button></div></form>`, p => {
+    const f = p.querySelector('#mtf'), show = () => { MyTheme.use(t); document.documentElement.dataset.accent = 'mine'; S.paintBars?.(); syncBgVideo();
+      f.querySelectorAll('.mtbox').forEach(b => { const [h, s] = t[b.dataset.k]; b.style.setProperty('--h', h); b.style.setProperty('--s', s + '%'); }); };
+    f.querySelectorAll('.mtbox').forEach(b => b.addEventListener('input', () => { t[b.dataset.k] = [+b.querySelector('.mth').value, +b.querySelector('.mts').value]; show(); }));
+    show();
+    const watch = setInterval(() => { if (f.isConnected && !$('#sheet').hidden) return; clearInterval(watch); applyTheme(); }, 250);
+    p.querySelector('#mt-no').addEventListener('click', () => { clearInterval(watch); applyTheme(); openPrefs(); });
+    f.addEventListener('submit', ev => { ev.preventDefault(); lsSet('mytheme', t); lsSet('minecss', MyTheme.css(t)); lsSet('accent', 'mine');
+      ACCENTS.find(x => x[0] === 'mine').splice(2, 2, ...MyTheme.pair(t)); clearInterval(watch); applyTheme(); openPrefs(); });
+  }, { center:true });
+}
 function openPrefs(){
   const tier = Billing.tier(), theme = lsGet('theme') || 'auto';
   const accent = (() => { const a = lsGet('accent'), th = ACCENTS.find(x => x[0] === a); return th && Billing.has(th[4]) ? a : 'forest'; })();
@@ -2764,6 +2894,7 @@ function openPrefs(){
     // a theme or background your plan doesn't include opens that plan's popup; closing it comes back here
     p.querySelectorAll('.swatch').forEach(b => b.addEventListener('click', () => {
       if (!Billing.has(b.dataset.need)) { openPlan(b.dataset.need, openPrefs, () => { lsSet('accent', b.dataset.accent); applyTheme(); }); return; }
+      if (b.dataset.accent === 'mine') { openMyTheme(); return; }
       lsSet('accent', b.dataset.accent); applyTheme();
       p.querySelectorAll('.swatch').forEach(x => x.setAttribute('aria-pressed', x === b));
     }));
@@ -2821,7 +2952,8 @@ const TUTORIALS = [
   { id:'basics', t:'The basics', ico:TI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>'), steps:[
     { cap:'Expenses and Savings each have their own tab at the top' },
     { cap:'Use the arrows by the month to look back at earlier months' },
-    { cap:'Tap + to log a purchase, or to add to your savings' } ] },
+    { cap:'Tap + to log a purchase, or to add to your savings' },
+    { cap:'Made a mistake? Tap undo, just left of +, to take back your last change' } ] },
   { id:'drag', t:'Drag & drop', ico:TI('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.7-2.3L4.4 15a1.5 1.5 0 0 1 2.3-1.9L9 15.5"/>'), steps:[
     { cap:'Hold an item until it lifts' },
     { cap:'Drag it up or down to put it where you want it' },
@@ -2895,7 +3027,7 @@ function openHelp(kind){
         <label class="toggle"><input type="checkbox" id="h-dev" checked><span>Include device info<small>App version, screen size, theme and plan. Never your entries</small></span></label>
         <p class="err" id="h-err"></p>
         <div class="btn-row"><button class="btn primary" type="submit">Send by email</button></div>
-        <p class="fine">Opens your email app, addressed to hello@l3dgr.app</p>
+        <p class="fine" style="text-align:center">Opens your email app, addressed to hello@l3dgr.app</p>
         ${sent.length ? `<div class="slab">Recent</div><div class="tickets">${sent.map(t => `<div class="ticket"><span><span><b>${esc(FB_KINDS.find(k => k[0] === t.kind)?.[1] || 'Note')}</b> · #${esc(t.id)}</span><small>${esc(t.text.slice(0, 60))}${t.text.length > 60 ? '…' : ''}</small></span></div>`).join('')}</div>` : ''}
       </section>
     </div>
@@ -3147,6 +3279,7 @@ function render(opts = {}){
     clearTimeout(render.swapT); render.swapT = setTimeout(() => m.classList.remove('swap'), 900);
   }
   if (S.view === 'overview') { drawTrend(); drawSavings(); wirePies(); }
+  drawForecast();
   if (S.view === 'analytics') { drawMix(); drawSavings(); drawBalance(); wirePies(); }
   runPieAnim(); runBarsAnim();
   placeFab(); gridCards();
@@ -3167,7 +3300,7 @@ function openPlanWelcome(t){
     <span class="pwx">Tap to close</span><b><span>${PLAN_NAME[t]}</span></b><span class="pwt">Welcome to ${PLAN_NAME[t]}. Thank you!</span><small>${what}</small><span class="pwsp">${sp}</span></button>`, () => {});
   buzz('tap'); setTimeout(() => buzz('tap'), 140);
 }
-function totalHTML(c){ const [d, ct] = FMT().format(c/100).split('.'); return `${esc(d)}<span class="cents">.${esc(ct||'00')}</span>`; }
+function totalHTML(c){ const [d, ct] = FMT().format(c/100).split('.'); return ct ? `${esc(d)}<span class="cents">.${esc(ct)}</span>` : esc(d); }   // yen and won have no cents
 // A very large total shrinks just enough to fit beside + and undo, instead of pushing them to the right (never below
 // 45% of its size). `sample` sizes it for a value it's about to show (the larger end of a count), so it doesn't
 // change size frame by frame while counting.
@@ -3327,7 +3460,7 @@ function openSettings(){
     p.querySelector('#stf').addEventListener('submit', ev => {
       ev.preventDefault();
       const raw = inp.value.trim(), c = raw ? toCents(raw) : null;
-      if (raw && !(c > 0)) { p.querySelector('#g-err').textContent = `Enter a ${sav ? 'savings' : 'expenses'} goal above $0, like ${sav ? '1000' : '4000'}.`; inp.focus(); return; }
+      if (raw && !(c > 0)) { p.querySelector('#g-err').textContent = `Enter a ${sav ? 'savings' : 'expenses'} goal above ${curSym()}0, like ${sav ? '1000' : '4000'}`; inp.focus(); return; }
       const goal = { ...(S.config.goal || {}) }; if (c) goal[k] = c; else delete goal[k];
       if (Object.keys(goal).length) S.config.goal = goal; else delete S.config.goal;
       saveConfig(); closeSheet(); toast(c ? 'Goal saved' : 'Goal removed');
@@ -4026,7 +4159,8 @@ const EXTRA_CARDS = {
 };
 // The extra cards that are built; any other in EXTRA_CARDS still says Coming soon. A card shows once it's been added
 // (S.added, per page, remembered on this device) and while the plan it needs is active.
-const EXTRA_DRAW = { upcoming:upcomingCard, daily:dailyCard, goals:targetsCard, cattrend:catTrendCard, top:topCard, growth:balanceCard };
+const EXTRA_DRAW = { upcoming:upcomingCard, daily:dailyCard, goals:targetsCard, cattrend:catTrendCard, top:topCard, growth:balanceCard,
+  budgets:budgetsCard, forecast:forecastCard, streak:streakCard, year:yearCard, rate:rateCard };
 S.added = (() => { try { return JSON.parse(localStorage.getItem('l3dgr:cards') || '{}') || {}; } catch(e){ return {}; } })();
 const extrasOn = mode => (EXTRA_CARDS[mode] || []).filter(([k, , , need]) => EXTRA_DRAW[k] && Billing.has(need) && (S.added[mode] || []).includes(k));
 function addCard(mode, k, draft){   // draft: changes made in the Cards popup before Add card was opened are kept
@@ -4109,7 +4243,7 @@ function openTarget(t){
     q('#tf').addEventListener('submit', ev => {
       ev.preventDefault();
       const amount = toCents(q('#t-amt').value), name = q('#t-name').value.trim(), raw = q('#t-start').value.trim(), start = raw ? toCents(raw) : 0, c = q('#t-cat').value;
-      if (!(amount > 0)) { err.textContent = 'Enter a target above $0'; q('#t-amt').focus(); return; }
+      if (!(amount > 0)) { err.textContent = `Enter a target above ${curSym()}0`; q('#t-amt').focus(); return; }
       if (!name) { err.textContent = 'Give it a name'; q('#t-name').focus(); return; }
       if (!(start >= 0)) { err.textContent = 'Already saved should be a number, like 500'; q('#t-start').focus(); return; }
       const next = { id: t?.id || newId(), name, amount, catId: c === 'all' ? null : c, start, by: q('#t-by').value || null };
@@ -4186,6 +4320,122 @@ function openSavStart(){
     saveConfig(); closeSheet(); toast('Saved');
   }));
 }
+
+/* Pro cards */
+const whole = c => money(Math.round((c || 0) / 100) * 100).replace(/[.,]00(?=\D*$)/, '');   // to the dollar, for estimates and averages
+// A row of columns, one per month; tapping one shows its figure underneath (S.colPick)
+function monthCols(key, list, color, label){
+  const max = Math.max(...list.map(x => x.v), 0.0001), pick = list.find(x => x.ym === S.colPick?.[key]), few = list.length <= 6;
+  return `<div class="cols num${pick ? ' picked' : ''}" style="--c:${color}">${list.map(x => `<button type="button" class="${x.v ? '' : 'none'}" data-col="${key}:${x.ym}" aria-pressed="${x === pick}" aria-label="${esc(monthName(x.ym))}: ${esc(label(x))}">${few && x.cap ? `<em>${x.cap}</em>` : ''}<i style="height:${(x.v / max * (few ? 72 : 88)).toFixed(1)}px"></i><span>${esc(few ? monthName(x.ym, { month:'short' }) : monthName(x.ym, { month:'short' }).slice(0, 1))}</span></button>`).join('')}</div>
+    ${pick ? `<div class="colnote"><span>${esc(monthName(pick.ym))}</span><b class="num">${esc(label(pick))}</b></div>` : ''}`;
+}
+// Group budgets: a monthly limit per group, kept in S.config.budgets: { groupId: cents }
+const budgetGroups = () => groups().filter(g => !g.savings);
+const spentInGroup = (g, ym) => sum(spendOf(ym).filter(e => catById(e.catId)?.groupId === g.id));
+function budgetsCard(){
+  const b = S.config.budgets || {}, list = budgetGroups().filter(g => b[g.id] > 0), today = todayStr(), cur = S.month === ymOf(today), [y, m] = S.month.split('-').map(Number), left = dim(y, m) - +today.slice(8);
+  const rows = list.map(g => { const s = spentInGroup(g, S.month), l = b[g.id], over = s > l;
+    return `<button type="button" class="tgrow${over ? ' over' : ''}" style="${over ? '' : `--c:${gColor(g)};`}--gc:${gColor(g)}" data-budget="${esc(g.id)}" aria-label="Edit budgets, ${esc(g.name)}"><b><span class="dot"></span>${esc(g.name)}</b><span class="num">${money(s)} of ${whole(l) === money(l).replace(/[.,]00(?=\D*$)/, '') ? whole(l) : money(l)}</span><span class="track"><span class="fill" style="display:block;width:${Math.min(100, s / l * 100).toFixed(1)}%${s ? '' : ';min-width:0'}"></span></span><small class="num">${over ? `Over by ${money(s - l)}` : s === l ? 'All used' : `${money(l - s)} left${cur && left > 0 && (l - s) / (left + 1) >= 100 ? ` · about ${whole((l - s) / (left + 1))} a day` : ''}`}</small></button>`; }).join('');
+  return `<section class="card ${cc('budgets')}"><h2>Group budgets${cb('budgets', 'Group budgets')} <span class="aside"></span><button type="button" class="hbtn" data-budget="">${list.length ? 'Edit' : 'Set budgets'}</button></h2>
+    ${list.length ? `<div>${rows}</div>` : '<p class="empty">Give a group a monthly limit and see how much of it is left.</p>'}</section>`;
+}
+function openBudgets(focus){
+  const b = S.config.budgets || {}, cur = ymOf(todayStr()), past = [1, 2, 3].map(k => shiftYM(cur, -k)).filter(k => spendOf(k).length);
+  openSheet(`<form id="bgf" novalidate>
+    <h2>Group budgets<button type="button" class="x" data-close>Cancel</button></h2>
+    <p class="fine" style="margin:-6px 0 10px">The most you want to spend in a month, in ${curCode()}. Leave a group empty for no limit.</p>
+    <div>${budgetGroups().map(g => { const avg = past.length ? past.reduce((t, k) => t + spentInGroup(g, k), 0) / past.length : 0;
+      return `<label class="budrow" style="--c:${gColor(g)}"><span><b><span class="dot"></span>${esc(g.name)}</b>${avg ? `<small class="num">Usually ${whole(avg)} a month</small>` : ''}</span><input data-g="${esc(g.id)}" inputmode="decimal" autocomplete="off" placeholder="No limit" value="${esc(b[g.id] ? centsToInput(b[g.id]) : '')}" aria-label="${esc(g.name)} budget"></label>`; }).join('')}</div>
+    <p class="err" id="bg-err" style="margin-top:8px"></p>
+    <div class="actions"><span class="grow1"></span><button class="btn primary" type="submit">Save</button></div>
+  </form>`, p => {
+    if (focus) setTimeout(() => p.querySelector(`[data-g="${CSS.escape(focus)}"]`)?.focus(), 60);
+    p.querySelector('#bgf').addEventListener('submit', ev => {
+      ev.preventDefault();
+      const next = {};
+      for (const i of p.querySelectorAll('[data-g]')) { const raw = i.value.trim(), c = raw ? toCents(raw) : 0;
+        if (!(c >= 0)) { p.querySelector('#bg-err').textContent = `${groupById(i.dataset.g)?.name || 'Each budget'} should be a number, like 400`; i.focus(); return; }
+        if (c) next[i.dataset.g] = c; }
+      if (Object.keys(next).length) S.config.budgets = next; else delete S.config.budgets;
+      saveConfig(); closeSheet(); toast('Saved');
+    });
+  });
+}
+// Month-end forecast: what's spent, plus recurring items still to come, plus everyday spending for the days left. The daily
+// rate leans on the last three months early in the month, and on this month's own as it goes on.
+function forecastData(){
+  const today = todayStr(), ym = ymOf(today), [y, m, d] = today.split('-').map(Number), n = dim(y, m), es = spendOf(ym), add = Array(n + 1).fill(0);
+  let bills = 0; const owe = (c, day) => { bills += c; add[day] += c; };
+  items().filter(r => r.amount > 0 && !isSavingsCat(r.catId)).forEach(r => {
+    if (isAuto(r)) { if (!r.start || (r.skips || []).includes(ym)) return;
+      for (let o = nextOcc(r), k = 0; o && ymOf(o) <= ym && k < 60; o = addFreq(o, r.freq, r.day), k++) if (o > today && !es.some(e => e.id === `r-${r.id}-${o}`)) owe(r.amount, +o.slice(8)); }
+    else if (r.freq !== 'yearly') { const got = sum(itemEntries(r, es)), c = r.freq === 'weekly' || r.freq === 'biweekly' ? Math.max(0, Math.round(r.amount * FREQ_PER_MONTH[r.freq]) - got) : got ? 0 : r.amount; if (c) owe(c, n); } });
+  const free = k => sum(spendOf(k).filter(e => !itemOfEntry(e) && e.date <= today)), days = k => dim(...k.split('-').map(Number));
+  const past = [1, 2, 3].map(k => shiftYM(ym, -k)).filter(k => spendOf(k).length), was = past.length ? past.reduce((t, k) => t + free(k), 0) / past.reduce((t, k) => t + days(k), 0) : null;
+  const now = free(ym) / d, rate = was === null ? now : now * d / n + was * (1 - d / n), spent = sum(es), line = Array(n + 1).fill(0);
+  es.forEach(e => { const k = +e.date.slice(8); if (k > d) add[k] += e.amount; else line[k] += e.amount; });
+  for (let k = 1; k <= n; k++) line[k] = line[k - 1] + line[k] + (k > d ? add[k] + rate : 0);
+  return { ym, d, n, spent, bills, daily: Math.round(rate * (n - d)), total: Math.round(line[n]), line, last: sum(spendOf(shiftYM(ym, -1))), goal: S.config.goal?.monthly || 0 };
+}
+function forecastCard(){
+  const cur = ymOf(todayStr()), head = `<section class="card ${cc('forecast')}"><h2>Month-end forecast${cb('forecast', 'Month-end forecast')} <span class="aside">${esc(monthName(cur, { month:'long' }))}</span></h2>`;
+  if (S.month !== cur) return head + `<p class="empty">${esc(monthName(S.month, { month:'long' }))} is over, so there's nothing left to forecast.</p></section>`;
+  const f = forecastData(); if (!f.total) return head + '<p class="empty">Add a few purchases and L3dgr works out where the month is heading.</p></section>';
+  const gap = f.goal ? f.total - f.goal : f.last ? f.total - f.last : null, than = f.goal ? 'your goal' : monthName(shiftYM(cur, -1), { month:'long' });
+  return head + `<div class="kpis num"><div><span>Heading for about</span><b>${whole(f.total)}</b></div></div>
+    ${gap === null ? '' : `<p class="foreline num${f.goal && gap > 0 ? ' over' : ''}">${Math.abs(gap) < 100 ? `About the same as ${than}` : f.goal ? `${whole(Math.abs(gap))} ${gap > 0 ? 'over' : 'under'} ${than}` : `${whole(Math.abs(gap))} ${gap > 0 ? 'more' : 'less'} than ${esc(than)}`}</p>`}
+    <div class="trend" id="fcast"></div>
+    <div class="nwrows" style="margin-top:12px"><div class="nwrow"><span class="lbl">Spent so far</span><span class="num">${money(f.spent)}</span></div><div class="nwrow"><span class="lbl">Recurring still to come</span><span class="num">${money(f.bills)}</span></div><div class="nwrow"><span class="lbl">Everyday spending, estimated</span><span class="num">${whole(f.daily)}</span></div></div></section>`;
+}
+function drawForecast(){
+  const box = $('#fcast'); if (!box) return;
+  const { d, n, line, total, goal } = forecastData(), W = Math.max(260, box.clientWidth), H = 170, pl = 48, pr = 12, pt = 14, pb = 26, ph = H - pt - pb, pw = W - pl - pr;
+  const max = Math.max(total, goal, 100) / 100, step = niceStep(max / 3), top = Math.ceil(max / step) * step, x = k => (pl + pw * k / n).toFixed(1), y = v => (pt + (1 - v / 100 / top) * ph).toFixed(1);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Spending through the month, heading for about ${esc(whole(total))}">`;
+  for (let v = 0; v <= top + 1e-9; v += step) s += `<line x1="${pl}" x2="${W - pr}" y1="${y(v * 100)}" y2="${y(v * 100)}" stroke="${v === 0 ? 'var(--base)' : 'var(--grid)'}" stroke-width="1"/><text x="${pl - 8}" y="${+y(v * 100) + 4}" text-anchor="end" class="num">${shortD(v)}</text>`;
+  const path = (from, to) => { let p = ''; for (let k = from; k <= to; k++) p += `${p ? 'L' : 'M'}${x(k)} ${y(line[k])}`; return p; };
+  s += `<path d="${path(0, d)}L${x(d)} ${y(0)}L${x(0)} ${y(0)}Z" fill="var(--accent)" opacity=".16"/>`;
+  if (goal) s += `<line x1="${pl}" x2="${W - pr}" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/><text x="${pl + 4}" y="${+y(goal) - 5}">Goal</text>`;
+  s += `<path d="${path(0, d)}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="${path(d, n)}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round" opacity=".75"/><circle cx="${x(d)}" cy="${y(line[d])}" r="4" fill="var(--accent)"/><circle cx="${x(n)}" cy="${y(line[n])}" r="3.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>`;
+  const lab = (k, t, a, c = '') => `<text x="${x(k)}" y="${H - 7}" text-anchor="${a}" class="mlab${c}">${t}</text>`;
+  s += (d / n > .13 ? lab(0, '1', 'start') : '') + lab(d, 'Today', d / n < .1 ? 'start' : d / n > .9 ? 'end' : 'middle', ' sel') + (d / n < .87 ? lab(n, n, 'end') : '');
+  box.innerHTML = s + '</svg>';
+}
+// Saving streak: months in a row with a deposit, up to today whatever month is on screen. The current month can't break it until it's over.
+function streakCard(){
+  const cur = ymOf(todayStr()), has = k => sum(savedOf(k)) > 0, first = Object.keys(S.months).filter(has).sort()[0];
+  let n = 0, best = 0, run = 0; for (let k = has(cur) ? cur : shiftYM(cur, -1); has(k); k = shiftYM(k, -1)) n++;
+  if (first) for (let k = first; k <= cur; k = shiftYM(k, 1)) { run = has(k) ? run + 1 : 0; best = Math.max(best, run); }
+  const mo = k => `${k} ${k === 1 ? 'month' : 'months'}`, this_ = monthName(cur, { month:'long' });
+  const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  return `<section class="card ${cc('streak')}"><h2>Saving streak${cb('streak', 'Saving streak')}</h2>
+    ${best ? `<div class="kpis num"><div><span>Right now</span><b>${mo(n)}</b></div><div><span>Longest</span><b>${mo(best)}</b></div><div><span>This month</span><b>${has(cur) ? 'Saved' : 'Not yet'}</b></div></div>
+    <div class="streak">${[...Array(12)].map((_, i) => shiftYM(cur, i - 11)).map(k => `<span class="${has(k) ? 'on' : ''}${k === cur ? ' now' : ''}" aria-label="${esc(monthName(k))}: ${has(k) ? 'saved' : 'nothing saved'}">${TICK}${esc(monthName(k, { month:'short' }))}</span>`).join('')}</div>
+    <p class="fine">${has(cur) ? (n >= best && n > 1 ? `Your longest yet. Keep it going next month.` : `${this_} is covered.`) : n ? `Put something away in ${this_} to make it ${mo(n + 1)}.` : `Put something away in ${this_} to start a new one.`}</p>` : '<p class="empty">Put money away and the months you save in start adding up here.</p>'}</section>`;
+}
+// Year in review: the year of the month on screen, so far
+function yearCard(){
+  const yr = S.month.slice(0, 4), cur = ymOf(todayStr()), ms = [...Array(12)].map((_, i) => `${yr}-${pad(i + 1)}`), head = `<section class="card ${cc('year')}"><h2>Year in review${cb('year', 'Year in review')} <span class="aside num">${yr}</span></h2>`;
+  const tot = k => sum(spendOf(k)), es = ms.flatMap(spendOf), total = sum(es); if (!total) return head + `<p class="empty">Nothing spent in ${yr} yet.</p></section>`;
+  const active = ms.filter(k => spendOf(k).length), full = active.filter(k => k < cur), big = active.reduce((x, k) => tot(k) > tot(x) ? k : x), by = {};
+  es.forEach(e => by[e.catId] = (by[e.catId] || 0) + e.amount);
+  const [cid, cv] = Object.entries(by).sort((x, y) => y[1] - x[1])[0], one = es.filter(e => !itemOfEntry(e)).sort((x, y) => y.amount - x.amount)[0], rec = sum(es.filter(itemOfEntry)), saved = sum(ms.flatMap(savedOf));
+  // against the same finished months of the year before, where both have entries
+  const pair = full.filter(k => spendOf(shiftYM(k, -12)).length), was = pair.reduce((t, k) => t + tot(shiftYM(k, -12)), 0), diff = was ? Math.round((pair.reduce((t, k) => t + tot(k), 0) - was) / was * 100) : null;
+  const row = (l, v, sm) => `<div><span>${l}</span><b class="num">${v}${sm ? `<small>${sm}</small>` : ''}</b></div>`;
+  return head + `<div class="kpis num"><div><span>Spent${yr === cur.slice(0, 4) ? ' so far' : ''}</span><b>${money(total)}</b></div><div><span>Average month</span><b>${whole(full.length ? full.reduce((t, k) => t + tot(k), 0) / full.length : total / active.length)}</b></div><div><span>${saved ? 'Saved' : 'Purchases'}</span><b>${saved ? whole(saved) : es.length}</b></div></div>
+    ${monthCols('year', ms.map(k => ({ ym: k, v: tot(k) })), 'var(--accent)', x => money(x.v))}
+    <div class="yrows">${active.length > 1 ? row('Biggest month', esc(monthName(big, { month:'long' })), money(tot(big))) : ''}${row('Top category', esc(catById(cid)?.name || 'Uncategorized'), `${money(cv)} · ${Math.round(cv / total * 100)}%`)}${one ? row('Biggest purchase', esc(one.note || catById(one.catId)?.name || 'Purchase'), `${money(one.amount)} · ${esc(dayName(one.date).replace(/^\w+, /, ''))}`) : ''}${rec ? row('Recurring', `${Math.round(rec / total * 100)}%`, `${money(rec)} of what you spent`) : ''}${diff === null ? '' : row(`Compared with ${yr - 1}`, diff === 0 ? 'About the same' : `${Math.abs(diff)}% ${diff > 0 ? 'more' : 'less'}`, `Same ${pair.length === 1 ? 'month' : `${pair.length} months`}`)}</div></section>`;
+}
+// Savings rate: deposits as a share of everything that went out (L3dgr doesn't know what you earn)
+function rateCard(){
+  const ms = rangeMonths(), list = ms.map(k => { const s = sum(savedOf(k)), o = s + sum(spendOf(k)); return { ym: k, s, o, v: o ? s / o * 100 : 0 }; }).map(x => ({ ...x, cap: x.o ? Math.round(x.v) + '%' : '' }));
+  const s = list.reduce((t, x) => t + x.s, 0), o = list.reduce((t, x) => t + x.o, 0), best = list.reduce((x, y) => y.v > x.v ? y : x), pct = v => Math.round(v) + '%';
+  return `<section class="card ${cc('rate')}"><h2>Savings rate${cb('rate', 'Savings rate')} <span class="aside">${ms.length} months</span></h2>
+    ${s ? `<div class="kpis num"><div><span>You saved</span><b>${pct(s / o * 100)}</b></div><div><span>Best month</span><b>${esc(monthName(best.ym, { month:'short' }))} · ${pct(best.v)}</b></div><div><span>${esc(monthName(S.month, { month:'long' }))}</span><b>${list.at(-1).o ? pct(list.at(-1).v) : '—'}</b></div></div>
+    ${monthCols('rate', list, 'var(--sav)', x => x.o ? `${pct(x.v)} · ${money(x.s)} of ${money(x.o)}` : 'Nothing yet')}
+    <p class="fine">What you put away, out of everything you spent and saved.</p>` : '<p class="empty">Put money away and your savings rate shows up here.</p>'}</section>`;
+}
 S.hidden = (() => { try { return JSON.parse(localStorage.getItem('l3dgr:hidden') || '{}') || {}; } catch(e){ return {}; } })();
 const ICON_CARDS_SM = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>';
 function orderCards(mode, cards){
@@ -4241,7 +4491,7 @@ function clampTip(tip, box){
   tip.style.left = Math.max(w / 2, Math.min(W - w / 2, x)) + 'px';
 }
 function niceStep(x){ const p = Math.pow(10, Math.floor(Math.log10(x))), n = x/p; return (n<=1?1:n<=2?2:n<=5?5:10)*p; }
-function shortD(v){ const y = curSym(); return v >= 1000 ? y + (v/1000).toFixed(v % 1000 === 0 ? 0 : 1) + 'k' : y + Math.round(v); }
+function shortD(v){ const s = curSym(), y = s.length > 2 ? '' : s; return v >= 1e6 ? y + (v/1e6).toFixed(v % 1e6 === 0 ? 0 : 1) + 'M' : v >= 1000 ? y + (v/1000).toFixed(v % 1000 === 0 ? 0 : 1) + 'k' : y + Math.round(v); }
 function drawTrend(){
   const box = $('#trend'); if (!box) return;
   const W = Math.max(260, box.clientWidth), H = 190, pl = 44, pr = 6, pt = 22, pb = 26;
@@ -4552,7 +4802,7 @@ function openEntry(pre = {}, opts = {}){   // opts.item: opened from that item o
     p.querySelector('#ef').addEventListener('submit', ev => {
       ev.preventDefault();
       const cents = toCents(amt.value), date = dateIn.value, err = p.querySelector('#e-err');
-      if (!(cents > 0)) { err.textContent = 'Enter an amount above $0'; amt.focus(); return; }
+      if (!(cents > 0)) { err.textContent = `Enter an amount above ${curSym()}0`; amt.focus(); return; }
       if (!sel) { err.textContent = 'Pick a category'; p.querySelector('#e-cat').focus(); return; }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { err.textContent = 'Pick a date'; return; }
       const note = p.querySelector('#e-note').value.trim();
@@ -4928,6 +5178,8 @@ $('#main').addEventListener('click', e => {
   else if ((b = t.closest('[data-dcell]'))) { S.dayPick = S.dayPick === b.dataset.dcell ? null : b.dataset.dcell; render({ top:false }); }
   else if ((b = t.closest('[data-target]'))) openTarget(targets().find(x => x.id === b.dataset.target));
   else if (t.closest('[data-savstart]')) openSavStart();
+  else if ((b = t.closest('[data-budget]'))) openBudgets(b.dataset.budget);
+  else if ((b = t.closest('[data-col]'))) { const [k, ym] = b.dataset.col.split(':'); S.colPick = { ...(S.colPick || {}), [k]: S.colPick?.[k] === ym ? null : ym }; render({ top:false }); }
   else if (t.closest('#addSaving')) { const c = cats().find(c => isSavingsCat(c.id) && !c.archived); openEntry({ mode:'saving', catId: c?.id, date: defaultDate(S.month) }); }
   else if (t.closest('#setSavGoal')) openSettings();
   else if ((b = t.closest('[data-savmode]'))) { S.savMode = b.dataset.savmode; render(); }
@@ -4955,7 +5207,7 @@ function placeFab(){
   document.documentElement.style.setProperty('--fab-right', Math.max(16, (document.documentElement.clientWidth - 640) / 2) + 'px');
   document.documentElement.style.setProperty('--fab-top', Math.max(8, r.top + window.scrollY + r.height/2 - 30) + 'px');
 }
-let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { drawTrend(); drawSavings(); drawMix(); drawBalance(); placeFab(); }, 120); });
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { drawTrend(); drawSavings(); drawMix(); drawBalance(); drawForecast(); placeFab(); }, 120); });
 
 /* ---------- rubber-band stretch at the bottom of the page (content only; header button and tabs stay put) ---------- */
 (function edgeStretch(){
