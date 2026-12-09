@@ -2361,7 +2361,7 @@ const PLAN_COPY = {
     feats: [[ICON_STAR, 'Everything in Plus', 'Themes, backgrounds and extra cards'],
             [ICON_PALETTE, '8 color themes', 'Four Pro-only exclusive themes on top'],
             [ICON_BRUSH, 'Make your own theme', 'Pick your own colors for Expenses and Savings'],
-            [ICON_WAVES, '16 animated backgrounds', 'The full collection'],
+            [ICON_WAVES, '12 animated backgrounds', 'The full collection'],
             [ICON_CARDS, 'Exclusive widgets', 'Pro-only cards for Overview and Analytics'],
             [ICON_DESK, 'Web and desktop app', 'L3dgr on a bigger screen'],
             [ICON_SYNC, 'Sync across devices', 'Sign in once and your data follows you']] },
@@ -2482,14 +2482,14 @@ ${A}[data-theme="dark"]{${night}} ${A}[data-theme="dark"] body.mode-sav{${sn}}`;
     use(t){ let st = document.getElementById('mine'); if (!st) { st = document.createElement('style'); st.id = 'mine'; document.head.append(st); } const c = css(t); if (st.textContent !== c) st.textContent = c; } };
 })();
 ACCENTS.push(['mine', 'Custom', ...MyTheme.pair(myTheme()), 'pro']);
-// Animated backgrounds (stand-in thumbnails; picking one isn't wired up yet). Four come with Plus, all 16 with Pro.
+// Animated backgrounds (stand-in thumbnails; picking one isn't wired up yet). Four come with Plus, all 12 with Pro.
 const BGS = [['flow','Flow','plus'],['circuit','Circuit','plus'],['glass','Glass','plus'],['silk','Silk','plus'],['nebula','Nebula','pro'],['ripple','Ripple','pro'],['dunes','Dunes','pro'],['prism','Prism','pro'],
-  ['orbit','Orbit','pro'],['lagoon','Lagoon','pro'],['embers','Embers','pro'],['mist','Mist','pro'],['grid','Grid','pro'],['bloom','Bloom','pro'],['smoke','Smoke','pro'],['haze','Haze','pro']];
+  ['orbit','Orbit','pro'],['lagoon','Lagoon','pro'],['embers','Embers','pro'],['mist','Mist','pro']];
 // Still backgrounds, all drawn by the app itself: the plain dark color and three pictures for everyone, four more
-// with Plus, all 16 with Pro.
-const STILLS = [['solid','Solid','free'],['facet','Facet','free'],['honeycomb','Honeycomb','pro'],['stars','Stars','pro'],['folds','Folds','pro'],
-  ['drift','Drift','free'],['contour','Contour','free'],['weave','Weave','plus'],['terrace','Terrace','plus'],['halo','Halo','plus'],['bokeh','Bokeh','plus'],
-  ['marble','Marble','pro'],['halftone','Halftone','pro'],['strata','Strata','pro'],['mosaic','Mosaic','pro'],['ribbons','Ribbons','pro']];
+// with Plus, all 16 with Pro. In plan order: Free, then Plus, then Pro.
+const STILLS = [['solid','Solid','free'],['facet','Facet','free'],['drift','Drift','free'],['contour','Contour','free'],
+  ['weave','Weave','plus'],['terrace','Terrace','plus'],['halo','Halo','plus'],['bokeh','Bokeh','plus'],
+  ['honeycomb','Honeycomb','pro'],['stars','Stars','pro'],['folds','Folds','pro'],['marble','Marble','pro'],['halftone','Halftone','pro'],['strata','Strata','pro'],['mosaic','Mosaic','pro'],['ribbons','Ribbons','pro']];
 const isStill = k => STILLS.some(x => x[0] === k);
 // the background in use: one your plan includes (otherwise Flow with Plus, Facet without)
 const bgChoice = () => { const b = lsGet('bgpick'), x = BGS.find(y => y[0] === b) || STILLS.find(y => y[0] === b);
