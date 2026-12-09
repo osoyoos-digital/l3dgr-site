@@ -1868,11 +1868,12 @@ function openDataSheet(){
     // the categories L3dgr starts with, untouched: say so, or after erasing it looks like some were left behind
     fetch('presets.json').then(r => r.json()).then(d => { const key = c => JSON.stringify([c.groups.map(g => [g.id, g.name]).sort(), c.categories.map(x => [x.id, x.name, x.groupId]).sort()]), li = p.querySelector('.dsum li:nth-child(2)');
       if (key(d.config) === key(S.config)) li.textContent = li.textContent.replace('categories', 'default categories'); }).catch(() => {});
-    // Erase all: back to a fresh install — no entries, recurring items or goals, the starting categories and sections, default layout.
+    // Erase all: back to a fresh install — no entries, recurring items or goals, the starting categories and sections, default layout,
+    // color theme and background (the currency, light or dark, and your name stay).
     const er = p.querySelector('#dErase');
     er.addEventListener('click', () => {
       pending = null; file.value = ''; conf.hidden = false; er.hidden = true;
-      conf.innerHTML = `<b>Erase all your data?</b><div class="fine" style="margin:6px 0 0">Everything is deleted: entries, recurring items, goals, your own categories and sections, and your layout. You'll start again with L3dgr's default categories. This can't be undone, so export a backup first if you might want it back.${Sync.on() ? ' Sync turns off on this device.' : ''}</div>${Sync.on() ? '<label class="toggle"><input type="checkbox" id="dEraseDrive"><span>Also delete the Google Drive copy<small>Your other devices stop syncing and keep their own data</small></span></label>' : ''}
+      conf.innerHTML = `<b>Erase all your data?</b><div class="fine" style="margin:6px 0 0">Everything is deleted: entries, recurring items, goals, your own categories and sections, and your layout. Your color theme and background go back to the defaults. You'll start again with L3dgr's default categories. This can't be undone, so export a backup first if you might want it back.${Sync.on() ? ' Sync turns off on this device.' : ''}</div>${Sync.on() ? '<label class="toggle"><input type="checkbox" id="dEraseDrive"><span>Also delete the Google Drive copy<small>Your other devices stop syncing and keep their own data</small></span></label>' : ''}
         <div class="btn-row"><button type="button" class="btn small danger armed" id="dEraseYes">Erase everything</button><button type="button" class="btn small" id="dEraseNo">Cancel</button></div>`;
       conf.querySelector('#dEraseNo').addEventListener('click', () => { conf.hidden = true; er.hidden = false; });
       conf.querySelector('#dEraseYes').addEventListener('click', async () => {
@@ -1883,6 +1884,7 @@ function openDataSheet(){
         await Sync.off();
         await replaceAllData({ config, months: {}, ui: { collapsed:[...COLLAPSED_DEFAULT], order:{}, hidden:{}, rsecShut:[], perPage:{}, chartView:{}, added:{} } });   // cards open/folded as on a first start
         lsSet('tutSeen', null);
+        ['accent', 'mytheme', 'minecss', 'bgpick'].forEach(k => lsSet(k, null)); applyTheme(); syncBgVideo();   // theme and background back to the defaults too
         S.view = 'overview'; render(); closeSheet(); toast('All data erased. Default categories restored');
       });
     });
