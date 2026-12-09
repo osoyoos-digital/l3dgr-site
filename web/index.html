@@ -2958,7 +2958,7 @@ const Feedback = {
     return id; }
 };
 // only the code's fingerprint is kept here, so the code can't be read out of the app
-const REVIEW_HASH = { '8dec03b6872b0aa4984413ad35381b5e300341edf12ef900f154d9684db73e40':'plus', '08987681e4cdaf5c83f82b1901b203e52bb616595122a8ac9e1d85d50bb2ea7f':'pro' };
+const REVIEW_HASH = { '8dec03b6872b0aa4984413ad35381b5e300341edf12ef900f154d9684db73e40':'pro', '08987681e4cdaf5c83f82b1901b203e52bb616595122a8ac9e1d85d50bb2ea7f':'pro' };
 async function reviewCode(s){
   s = s.trim().toUpperCase(); if (!/^L3DGR(-[A-Z0-9]{4}){4}$/.test(s)) return null;
   try { return REVIEW_HASH[[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('')] || null; } catch(e){ return null; }
@@ -3397,7 +3397,7 @@ function openHelp(kind){
       ev.preventDefault();
       if (tab !== 'fb') return;
       const text = txt.value.trim();
-      // Google Play's reviewers can't buy a plan: their access code, sent from here, unlocks Plus (and again locks it)
+      // Google Play's reviewers can't buy a plan: their access code, sent from here, unlocks Pro, which includes Plus (and again locks it)
       const unlock = await reviewCode(text);
       if (unlock) { const on = !lsGet('review'); lsSet('review', on ? unlock : null); openHelp.draft = ''; applyTheme(); render(); closeSheet(); toast(on ? `${PLAN_NAME[unlock]} unlocked for review` : 'Review access off'); return; }
       if (text.length < 5) { p.querySelector('#h-err').textContent = 'Tell us a little more'; txt.focus(); return; }
