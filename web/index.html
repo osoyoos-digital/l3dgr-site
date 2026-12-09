@@ -1054,6 +1054,10 @@ button.probadge:active{filter:brightness(.92)}
 .accbox{margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;font-size:14px}
 .accbox .fine{margin:0}
 .accbox .btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface)}
+.accbox .btn.gated{position:relative;color:var(--muted);background:color-mix(in srgb, var(--surface-2), #000 7%);border:1px dashed color-mix(in srgb, var(--muted) 55%, transparent)}   /* sync without Pro: looks off, opens Pro */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .accbox .btn.gated{background:color-mix(in srgb, var(--surface-2), #000 35%)}}
+:root[data-theme="dark"] .accbox .btn.gated{background:color-mix(in srgb, var(--surface-2), #000 35%)}
+.accbox .btn.gated svg{filter:grayscale(1);opacity:.55}
 .accbox .syncnow{flex:none;width:auto;min-height:0;margin:0 0 0 auto;padding:7px 12px;font-size:13px;border-radius:9px;white-space:nowrap}
 .accbox .whom{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .accbox .whom .fine{font-size:12px;line-height:1.35}
@@ -2265,8 +2269,8 @@ const Sync = (() => {
     return `${Date.now() - t < 6e4 ? 'just now' : day === new Date().toDateString() ? 'today' : day === y.toDateString() ? 'yesterday' : d.toLocaleDateString([], { month:'short', day:'numeric' })} at ${d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })}`; };
   const status = () => ({ run:'Syncing…', held:'Paused: entries went missing', newer:'Update L3dgr to keep syncing', full:'Your Google Drive is full', consent:'Google needs you to sign in again', offline:`Offline. Last sync: ${ago(m?.at)}` })[state] || `Last sync: ${ago(m?.at)}`;
   const paint = () => { const el = document.getElementById('a-sync'); if (el) el.textContent = status(); };
-  const html = () => !Billing.has('pro') ? `<div class="accbox"><p class="fine">Keep L3dgr the same on all your devices. Without sync, everything stays on this one</p><button type="button" class="btn" data-sync="pro">See Pro</button></div>`
-    : !on() ? `<div class="accbox"><p class="fine">Keeps L3dgr the same on all your devices, through a private folder in your own Google Drive. We can't see it</p><button type="button" class="btn" data-sync="connect">${ICON_G}Continue with Google</button></div>`
+  const html = () => !Billing.has('pro') ? `<div class="accbox"><p class="fine">Keeps L3dgr the same on all your devices, through a private folder in your own Google Drive. We can't see it.</p><button type="button" class="btn gated" data-sync="pro" aria-label="Continue with Google (Pro)">${ICON_G}Continue with Google</button></div>`
+    : !on() ? `<div class="accbox"><p class="fine">Keeps L3dgr the same on all your devices, through a private folder in your own Google Drive. We can't see it.</p><button type="button" class="btn" data-sync="connect">${ICON_G}Continue with Google</button></div>`
     : `<div class="accbox"><div class="who"><span class="whom">${m.email ? `<b>${esc(m.email)}</b>` : '<b>Google Drive</b>'}<span class="fine" id="a-sync">${status()}</span></span><button type="button" class="btn syncnow" data-sync="${state === 'consent' ? 'connect' : state === 'held' ? 'held' : 'now'}">${state === 'consent' ? 'Sign in' : state === 'held' ? 'Review' : 'Sync now'}</button></div>
         <div class="who">${WEB ? '<button type="button" class="linkbtn" data-sync="out" style="margin-left:0">Sign out</button>' : '<button type="button" class="linkbtn" data-sync="off" style="margin-left:0">Turn off on this device</button>'}<button type="button" class="linkbtn" data-sync="wipe">Delete Drive copy</button></div></div>`;
   function wire(p, redraw){
@@ -2908,7 +2912,8 @@ function wireRail(rail){
     if (moved) { rail.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture:true, once:true });
       const w = rail.firstElementChild ? rail.firstElementChild.offsetWidth + 8 : 1;   // settle on the nearest tile
       rail.scrollTo({ left: Math.round(rail.scrollLeft / w) * w, behavior:'smooth' }); setTimeout(() => { rail.style.scrollSnapType = ''; }, 400); } });
-  const on = rail.querySelector('[aria-pressed="true"]'); if (on) rail.scrollLeft = Math.max(0, on.offsetLeft - rail.offsetLeft - 3 - (on.offsetLeft - rail.offsetLeft > rail.clientWidth / 2 ? rail.clientWidth / 2 - on.offsetWidth / 2 : 0));
+  // the picked one is brought into view, but only if it isn't already on the first screen (so Solid stays visible with Facet picked)
+  const on = rail.querySelector('[aria-pressed="true"]'); if (on && on.offsetLeft - rail.offsetLeft + on.offsetWidth > rail.clientWidth) rail.scrollLeft = Math.max(0, on.offsetLeft - rail.offsetLeft - 3 - (on.offsetLeft - rail.offsetLeft > rail.clientWidth / 2 ? rail.clientWidth / 2 - on.offsetWidth / 2 : 0));
   upd();
 }
 // The custom theme's own popup: the app takes on the colors as they're picked, and goes back if it's closed without saving
