@@ -1090,6 +1090,12 @@ button.probadge:active{filter:brightness(.92)}
 .mtbox input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--hc);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
 .mtbox input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--hc);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
 .swatch.locked{opacity:.8}
+/* your own theme: a rainbow edge and a brush on its dot, so it stands apart from the ready-made ones */
+.swatch.mine{border:1.5px solid transparent;background:linear-gradient(var(--surface-2), var(--surface-2)) padding-box, conic-gradient(from 210deg, #FF6B6B, #FFB84D, #F5E35A, #5BD38A, #4BB8F0, #8E7BFF, #E46BD8, #FF6B6B) border-box}
+.swatch.mine[aria-pressed="true"]{box-shadow:0 0 0 1px var(--accent)}
+.swatch.mine i{position:relative;background:conic-gradient(from 210deg, #FF6B6B, #FFB84D, #F5E35A, #5BD38A, #4BB8F0, #8E7BFF, #E46BD8, #FF6B6B)}
+.swatch.mine i b{position:absolute;right:-6px;bottom:-5px;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.swatch.mine i b svg{width:9px;height:9px;stroke-width:2.6}
 .swatch .probadge,.bgt .probadge{position:absolute;top:4px;right:4px;margin:0;padding:0 4px;font-size:8.5px;line-height:1.5}
 /* animated background picker (stand-in thumbnails for now) */
 .bgt{position:relative;padding:0;border-radius:11px;border:1px solid var(--line);overflow:hidden;background:#0E1311;-webkit-tap-highlight-color:transparent}
@@ -2929,7 +2935,7 @@ function openPrefs(){
     <div class="slab">Appearance</div>
     <div class="seg" id="p-theme">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k, l]) => `<button type="button" data-th="${k}" aria-pressed="${k === theme}">${l}</button>`).join('')}</div>
     <div class="slab">Color theme${tier === 'free' ? planTag('plus') : ''}${RNAV()}</div>
-    <div class="swatches rail">${ACCENTS.map(([k, l, c, c2, need]) => `<button type="button" class="swatch${Billing.has(need) ? '' : ' locked'}" data-accent="${k}" data-need="${need}" aria-pressed="${k === accent}" style="--c:${c};--c2:${c2}"><i></i>${l}${Billing.has(need) ? '' : planTag(need)}</button>`).join('')}</div>
+    <div class="swatches rail">${ACCENTS.map(([k, l, c, c2, need]) => `<button type="button" class="swatch${k === 'mine' ? ' mine' : ''}${Billing.has(need) ? '' : ' locked'}" data-accent="${k}" data-need="${need}" aria-pressed="${k === accent}" style="--c:${c};--c2:${c2}"><i>${k === 'mine' ? `<b>${ICON_BRUSH}</b>` : ''}</i>${l}${Billing.has(need) ? '' : planTag(need)}</button>`).join('')}</div>
     <div class="slab${isStill(bg) ? ' bgstill' : ''}" id="p-bgslab">Background${RNAV()}</div>
     <div class="bgbox${isStill(bg) ? '' : ' anim'}">
       <div class="bgtabs"><div class="seg bgseg" role="group" aria-label="Kind of background"><button type="button" data-bgtab="still" aria-pressed="${isStill(bg)}">Still</button><button type="button" data-bgtab="anim" aria-pressed="${!isStill(bg)}">Animated${tier === 'free' ? planTag('plus') : ''}</button></div></div>
