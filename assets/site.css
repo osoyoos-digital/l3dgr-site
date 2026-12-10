@@ -33,13 +33,6 @@ p{margin:0}
 .nav ul a{color:var(--ink-2);text-decoration:none;transition:color .2s}
 .nav ul a:hover{color:var(--ink)}
 .nav .btn{grid-column:3;justify-self:end}
-/* EN | FR switch, next to the header's button */
-.nav .nav-end{grid-column:3;justify-self:end;display:flex;align-items:center;gap:12px}
-.nav .nav-end .btn{grid-column:auto}
-.langsw{display:flex;padding:3px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.04)}
-.langsw a{padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:.05em;line-height:1.2;color:var(--muted);text-decoration:none;transition:color .2s,background .2s}
-.langsw a:hover{color:var(--ink)}
-.langsw a[aria-current]{background:var(--surface-2);color:var(--ink)}
 @media (min-width:860px){.nav ul{display:flex}}
 
 /* ---------- buttons ---------- */
@@ -280,6 +273,8 @@ footer.site .tm{margin-top:18px;font-size:11px;opacity:.5}
 .doc li{margin:5px 0}
 .doc b{color:var(--ink)}
 .doc .eff{color:var(--muted);font-size:14px;margin-bottom:24px}
+.doc .eff .doclang{font-weight:700;text-decoration:none}
+.doc .eff .doclang:hover{text-decoration:underline}
 .doc .tldr{background:var(--accent-soft);border-radius:18px;padding:20px 22px 8px;margin:0 0 8px}
 .doc .tldr p,.doc .tldr li{color:var(--ink)}
 
