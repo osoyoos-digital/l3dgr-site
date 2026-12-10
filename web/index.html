@@ -1997,6 +1997,16 @@ const Store = {
       (l?.products || []).forEach(x => { for (const t in STORE_LIFE) if (x.identifier === STORE_LIFE[t] && x.priceString) out[t + ':l'] = x.priceString; }); } catch(e){}
     if (Object.keys(out).length) { Store.offers = out; Store.ready = true; }
   },
+  // Promo codes are Google Play's (made in Play Console for the lifetime products): Play redeems them, then the app
+  // finds the purchase like any other. Coming back from Play, it checks at once and says welcome.
+  redeemAt: 0,
+  redeem(){ Store.redeemAt = Date.now(); location.href = 'https://play.google.com/redeem'; },
+  async redeemed(){
+    const was = Billing.tier(), life = Store.forever('pro');
+    Store.redeemAt = 0; await Store.sync();
+    const now = Billing.tier();
+    if (PLAN_RANK[now] > PLAN_RANK[was] || (Store.forever('pro') && !life)) { closeSheet(); openPlanWelcome(now); }
+  },
   // Which plan this Google account has. Never takes a plan away unless Play has clearly answered (so being offline can't).
   sync(){
     if (!Store.on() || Store.busy) return Promise.resolve();
@@ -2039,7 +2049,8 @@ const Store = {
   }
 };
 // asked once the app has started, and when it comes back to the front (at most every 10 minutes)
-if (Store.on()) { setTimeout(() => Store.sync(), 5000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - Store.at > 6e5) Store.sync(); }); }
+if (Store.on()) { setTimeout(() => Store.sync(), 5000); document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return;
+  if (Date.now() - Store.redeemAt < 30 * 6e4) Store.redeemed(); else if (Date.now() - Store.at > 6e5) Store.sync(); }); }
 // Name and account type live on this device (not in your data or backups).
 const profile = () => lsGet('profile');
 const firstName = () => (profile()?.name || '').trim();
@@ -2446,7 +2457,7 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
     ${life ? `<button type="button" class="plifebtn" id="plLife">Or pay once <b>${life}</b> · ${PLAN_NAME[t]} Lifetime</button>` : ''}
     <p class="fine">${both ? 'You own this plan for life, and a subscription is still renewing. Cancel it in Google Play so you aren\'t charged again. ' : mine || covered || !pr ? '' : per === 'l' ? 'Paid once, yours for good on this Google account. No subscription. ' : `${per === 'y' ? 'Billed yearly. ' : 'Billed monthly. '}Renews automatically until you cancel, anytime in Google Play. `}${Store.on() ? '' : 'Test purchase, no charge. '}Works offline, no account needed</p>
     <p class="plegal">${legalLinks()}</p>
-    ${Store.on() ? (cur === 'free' ? '<button type="button" class="linkbtn" id="plRestore">Restore purchase</button>' : Store.owned.length ? '<button type="button" class="linkbtn" id="plManage">Manage in Google Play</button>' : '') : cur === t ? '<button type="button" class="linkbtn" id="plReset">Back to Free (test)</button>' : ''}
+    ${Store.on() ? (cur === 'free' ? '<button type="button" class="linkbtn" id="plRestore">Restore purchase</button>' : Store.owned.length ? '<button type="button" class="linkbtn" id="plManage">Manage in Google Play</button>' : '') : cur === t ? '<button type="button" class="linkbtn" id="plReset">Back to Free (test)</button>' : ''}${Store.on() && !Store.forever('pro') ? '<button type="button" class="linkbtn" id="plRedeem">Redeem a code</button>' : ''}
   </div>`, p => {
     p.querySelector('#plClose').addEventListener('click', close);
     wireLegal(p, () => openPlan(t, back, then));
@@ -2464,6 +2475,7 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
     const lb = p.querySelector('#plLife');
     lb?.addEventListener('click', async () => { lb.disabled = buy.disabled = true; if (await Billing.purchase(t, 'l')) bought('l'); else lb.disabled = buy.disabled = false; });
     p.querySelector('#plRestore')?.addEventListener('click', async () => { if (await Billing.restore()) after(`Welcome back to ${PLAN_NAME[Billing.tier()]}`); else toast('No purchase found on this Google account'); });
+    p.querySelector('#plRedeem')?.addEventListener('click', () => Store.redeem());
     p.querySelector('#plManage')?.addEventListener('click', () => Store.api()?.manageSubscriptions?.().catch(() => toast('Open Google Play, then Payments & subscriptions')));
     p.querySelector('#plReset')?.addEventListener('click', async () => { await Billing.reset(); after('Back to Free'); });
   }, { center:true, onClose: close });
