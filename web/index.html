@@ -1968,7 +1968,7 @@ const Billing = {
   // true once the plan is yours; false when canceled or not finished (the reason is toasted)
   async purchase(t, per = billPer()){ if (Store.on()) return Store.buy(t, per); lsSet('plan', t); lsSet('pro', null); if (per === 'l') lsSet('life', t); return true; },
   async restore(){ await Store.sync(); return Billing.tier() !== 'free'; },
-  async reset(){ lsSet('plan', null); lsSet('pro', null); lsSet('life', null); }
+  async reset(){ lsSet('plan', null); lsSet('pro', null); lsSet('life', null); if (WEB?.preview) { lsSet('webpro', 0); lsSet('weblife', null); webGate(); } }   // the web preview: as if the phone had no Pro
 };
 // What the Plans switch is on: 'm' monthly, 'y' yearly, 'l' lifetime (a one-time purchase)
 const billPer = () => S.billLife ? 'l' : S.billYearly ? 'y' : 'm';
@@ -2214,6 +2214,7 @@ const Sync = (() => {
       <div class="dbtns"><button type="button" class="btn primary" data-c="combine">Combine both</button><button type="button" class="btn" data-c="adopt">Use Drive's, replace what's here</button><button type="button" class="btn" data-c="keep">Use what's here, replace Drive's</button><button type="button" class="linkbtn" data-c="">Cancel</button></div>
       <p class="fine">Combining keeps everything, so the same purchase added on both shows twice. Replacing Drive's also replaces what's on your other synced devices.</p>`, p => p.querySelectorAll('[data-c]').forEach(b => b.dataset.c === 'keep' ? armDelete(b, 'Tap again to replace it everywhere', () => done('keep')) : b.addEventListener('click', () => done(b.dataset.c))), { onClose: () => done('') }));
   async function connect(back){
+    if (WEB?.preview && !back) { lsSet('webpro', Date.now()); webGate(); render(); return; }   // the web preview: signing in brings Pro back
     if (!plug()) { toast('Sync works in the Android app'); return; }
     if (WEB && back) { webGate(null, true); }
     const again = m?.on ? m.email : '';
@@ -2457,7 +2458,7 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
     ${life ? `<button type="button" class="plifebtn" id="plLife">Or pay once <b>${life}</b> · ${PLAN_NAME[t]} Lifetime</button>` : ''}
     <p class="fine">${both ? 'You own this plan for life, and a subscription is still renewing. Cancel it in Google Play so you aren\'t charged again. ' : mine || covered || !pr ? '' : per === 'l' ? 'Paid once, yours for good on this Google account. No subscription. ' : `${per === 'y' ? 'Billed yearly. ' : 'Billed monthly. '}Renews automatically until you cancel, anytime in Google Play. `}${Store.on() ? '' : 'Test purchase, no charge. '}Works offline, no account needed</p>
     <p class="plegal">${legalLinks()}</p>
-    ${Store.on() ? (cur === 'free' ? '<button type="button" class="linkbtn" id="plRestore">Restore purchase</button>' : Store.owned.length ? '<button type="button" class="linkbtn" id="plManage">Manage in Google Play</button>' : '') : cur === t ? '<button type="button" class="linkbtn" id="plReset">Back to Free (test)</button>' : ''}${Store.on() && !Store.forever('pro') ? '<button type="button" class="linkbtn" id="plRedeem">Redeem a code</button>' : ''}
+    ${Store.on() ? (cur === 'free' ? '<button type="button" class="linkbtn" id="plRestore">Restore purchase</button>' : Store.owned.length ? '<button type="button" class="linkbtn" id="plManage">Manage in Google Play</button>' : '') : cur === t && (!WEB || WEB.preview) ? '<button type="button" class="linkbtn" id="plReset">Back to Free (test)</button>' : ''}${Store.on() && !Store.forever('pro') ? '<button type="button" class="linkbtn" id="plRedeem">Redeem a code</button>' : ''}
   </div>`, p => {
     p.querySelector('#plClose').addEventListener('click', close);
     wireLegal(p, () => openPlan(t, back, then));
