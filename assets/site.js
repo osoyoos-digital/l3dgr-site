@@ -64,3 +64,20 @@ if (lateVid && !reduce && 'IntersectionObserver' in window) {
 if (reduce) document.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('autoplay'); });
 
 document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date().getFullYear(); });
+
+// ---- French-language browsers on an English page: offer the French version once ----
+(() => {
+  const fr = document.querySelector('link[rel="alternate"][hreflang="fr"]');
+  if (document.documentElement.lang !== 'en' || !fr) return;
+  const langs = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
+  if (!/^fr\b/i.test(langs[0] || '')) return;   // French is the browser's first language
+  try { if (localStorage.getItem('l3dgr-langbar')) return; } catch (e) {}
+  const bar = document.createElement('div');
+  bar.className = 'langbar'; bar.lang = 'fr';
+  bar.innerHTML = '<span>Ce site existe en français.</span><a></a><button type="button" aria-label="Fermer">×</button>';
+  const a = bar.querySelector('a'); a.href = new URL(fr.href).pathname + location.hash; a.textContent = 'Voir en français';
+  const done = () => { try { localStorage.setItem('l3dgr-langbar', '1'); } catch (e) {} bar.remove(); };
+  bar.querySelector('button').addEventListener('click', done);
+  a.addEventListener('click', done);
+  document.body.appendChild(bar);
+})();
