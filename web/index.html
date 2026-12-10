@@ -2447,16 +2447,19 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
   // a subscriber can still switch to lifetime; otherwise the plan you have (or a bigger one) can't be bought again
   const toLife = per === 'l' && cur === t && !forever, mine = cur === t && !toLife, covered = PLAN_RANK[cur] > PLAN_RANK[t];
   const pr = Store.price(t, per), soon = !pr && Store.ready;   // no price: Play isn't selling it yet (soon), or hasn't answered
-  const life = per !== 'l' && !mine && !covered && Store.price(t, 'l');   // the pay-once choice under a subscription's button
+  // the pay-once choice under the main button: to buy, or (a subscriber) to switch to lifetime
+  const life = per !== 'l' && !forever && !covered && Store.price(t, 'l'), switchLife = life && cur === t;
   const both = forever && Store.on() && Store.owned.length;   // lifetime bought, but a subscription is still renewing
+  // Pro bought while Plus still renews (Google Play didn't replace it): both are charged until Plus is canceled
+  const plusToo = () => Store.on() && Store.owned.some(x => x.productIdentifier === STORE_SKU.plus) && Store.owned.some(x => x.productIdentifier === STORE_SKU.pro);
   const close = () => { if (back) back(); else closeSheet(); };
   openSheet(`<div class="plansheet ${t}">
     <div class="planhero"><button type="button" class="x" id="plClose">Close</button>
       <span class="eyebrow">${c.eyebrow}</span><h2>${c.title}</h2><p>${c.sub}</p></div>
     <ul class="pfeat">${c.feats.map(([ic, h, sm, soon, cls]) => `<li class="${cls || ''}"><span class="bub">${ic}</span><span><b>${h}${soon ? '<span class="soon">Coming soon</span>' : ''}</b><small>${sm}</small></span></li>`).join('')}</ul>
     <button type="button" class="btn plancta" id="plBuy" ${mine || covered || soon ? 'disabled' : ''}>${mine ? `You have ${PLAN_NAME[t]}${forever ? ' for life' : ''}` : covered ? 'Included in your Pro plan' : soon ? 'Coming soon' : !pr ? 'Connect to Google Play' : `${toLife ? 'Switch to lifetime' : cur === 'plus' && t === 'pro' ? 'Upgrade to Pro' : c.cta}<span class="ctap"> · ${pr}${per === 'l' ? ' once' : PER_LABEL[per]}</span>`}</button>
-    ${life ? `<button type="button" class="plifebtn" id="plLife">Or pay once <b>${life}</b> · ${PLAN_NAME[t]} Lifetime</button>` : ''}
-    <p class="fine">${both ? 'You own this plan for life, and a subscription is still renewing. Cancel it in Google Play so you aren\'t charged again. ' : mine || covered || !pr ? '' : per === 'l' ? 'Paid once, yours for good on this Google account. No subscription. ' : `${per === 'y' ? 'Billed yearly. ' : 'Billed monthly. '}Renews automatically until you cancel, anytime in Google Play. `}${Store.on() ? '' : 'Test purchase, no charge. '}Works offline, no account needed</p>
+    ${life ? `<button type="button" class="plifebtn" id="plLife">${switchLife ? `Switch to ${PLAN_NAME[t]} Lifetime · <b>${life}</b> once` : `Or pay once <b>${life}</b> · ${PLAN_NAME[t]} Lifetime`}</button>` : ''}
+    <p class="fine">${both ? 'You own this plan for life, and a subscription is still renewing. Cancel it in Google Play so you aren\'t charged again. ' : t === 'pro' && !forever && plusToo() ? 'Your Plus subscription is still renewing too. Cancel it in Google Play so you aren\'t charged for both. ' : mine || covered || !pr ? '' : per === 'l' ? 'Paid once, yours for good on this Google account. No subscription. ' : `${per === 'y' ? 'Billed yearly. ' : 'Billed monthly. '}Renews automatically until you cancel, anytime in Google Play. `}${Store.on() ? '' : 'Test purchase, no charge. '}Works offline, no account needed</p>
     <p class="plegal">${legalLinks()}</p>
     ${Store.on() ? (cur === 'free' ? '<button type="button" class="linkbtn" id="plRestore">Restore purchase</button>' : Store.owned.length ? '<button type="button" class="linkbtn" id="plManage">Manage in Google Play</button>' : '') : cur === t && (!WEB || WEB.preview) ? '<button type="button" class="linkbtn" id="plReset">Back to Free (test)</button>' : ''}${Store.on() && !Store.forever('pro') ? '<button type="button" class="linkbtn" id="plRedeem">Redeem a code</button>' : ''}
   </div>`, p => {
@@ -2472,7 +2475,10 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
       if (await Billing.purchase(t, per)) bought(per);
       else buy.disabled = false; });
     // after lifetime, a subscription still renewing is the user's to cancel (Google Play doesn't do it for them)
-    const bought = per => { applyTheme(); render(); try { then?.(); } catch(e){} openPlanWelcome(t, per === 'l' && Store.on() && Store.owned.length ? 'Your subscription still renews: cancel it in Google Play, under Payments & subscriptions.' : ''); };
+    const bought = async per => { applyTheme(); render(); try { then?.(); } catch(e){}
+      if (per !== 'l' && t === 'pro' && Store.on()) { Store.at = 0; await Store.sync(); }   // did Google Play replace Plus?
+      openPlanWelcome(t, per === 'l' && Store.on() && Store.owned.length ? 'Your subscription still renews: cancel it in Google Play, under Payments & subscriptions.'
+        : per !== 'l' && t === 'pro' && plusToo() ? 'Your Plus subscription still renews: cancel it in Google Play, under Payments & subscriptions.' : ''); };
     const lb = p.querySelector('#plLife');
     lb?.addEventListener('click', async () => { lb.disabled = buy.disabled = true; if (await Billing.purchase(t, 'l')) bought('l'); else lb.disabled = buy.disabled = false; });
     p.querySelector('#plRestore')?.addEventListener('click', async () => { if (await Billing.restore()) after(`Welcome back to ${PLAN_NAME[Billing.tier()]}`); else toast('No purchase found on this Google account'); });
