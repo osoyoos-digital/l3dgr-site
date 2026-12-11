@@ -36,8 +36,8 @@ p{margin:0}
 .nav-web{display:none;align-items:center;gap:6px;color:var(--ink-2);text-decoration:none;font-size:15px;font-weight:600;transition:color .2s}
 .nav-web:hover{color:var(--ink)}
 @media (min-width:720px){.nav-web{display:inline-flex}}
-/* hero: a quiet link to the web app under the buttons, with what it needs */
-.weblink{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:16px 0 0;font-size:14px}
+/* hero: a quiet link to the web app, at the foot of the hero on desktop, with what it needs */
+.weblink{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:22px 0 0;font-size:14px}
 .weblink a{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:600;text-decoration:none}
 .weblink a:hover{text-decoration:underline;text-underline-offset:3px}
 .weblink span{color:var(--muted);font-size:13px}
@@ -83,7 +83,7 @@ p{margin:0}
 .proof svg{color:var(--accent)}
 .proof .ast{color:var(--muted);font-size:13px;margin-left:-6px;vertical-align:top;position:relative;top:-2px}
 .proof-note{margin:10px 0 0;font-size:11.5px;font-weight:500;color:var(--muted);opacity:.5}
-@media (min-width:980px){.hero .wrap>div:first-child{align-self:stretch;display:flex;flex-direction:column}.proof-note{margin-top:auto;padding-top:24px;margin-bottom:10px}}   /* desktop: down at the bottom of the hero, level with the foot of the phone */
+@media (min-width:980px){.hero .wrap>div:first-child{align-self:stretch;display:flex;flex-direction:column}.weblink{margin-top:auto;padding-top:24px;margin-bottom:10px}}   /* desktop: down at the bottom of the hero, level with the foot of the phone */
 
 /* phone */
 .stage{position:relative;justify-self:center;width:min(100%,360px)}
@@ -109,6 +109,8 @@ p{margin:0}
 .pglow.l2{opacity:.75;-webkit-mask:conic-gradient(from var(--ga) at var(--cx) var(--cy),#000 0deg,transparent 30deg,transparent 60deg,#000 95deg,transparent 135deg,transparent 160deg,#000 200deg,transparent 235deg,transparent 265deg,#000 305deg,transparent 340deg,#000 360deg);mask:conic-gradient(from var(--ga) at var(--cx) var(--cy),#000 0deg,transparent 30deg,transparent 60deg,#000 95deg,transparent 135deg,transparent 160deg,#000 200deg,transparent 235deg,transparent 265deg,#000 305deg,transparent 340deg,#000 360deg);animation:rayA 34s linear infinite}
 .pglow.l3{opacity:.6;transform:rotate(7deg) scale(1.03);-webkit-mask:conic-gradient(from var(--gb) at var(--cx) var(--cy),transparent 0deg,#000 40deg,transparent 85deg,transparent 120deg,#000 165deg,transparent 205deg,transparent 230deg,#000 280deg,transparent 320deg,transparent 360deg);mask:conic-gradient(from var(--gb) at var(--cx) var(--cy),transparent 0deg,#000 40deg,transparent 85deg,transparent 120deg,#000 165deg,transparent 205deg,transparent 230deg,#000 280deg,transparent 320deg,transparent 360deg);animation:rayB 47s linear infinite}
 .add-phone .pglow.l2{animation-delay:-9s}.add-phone .pglow.l3{animation-delay:-20s}
+.add-phone .pglow.l2{opacity:.9}.add-phone .pglow.l3{opacity:.75}.add-phone .pglow:not(.l2):not(.l3){animation-name:glowbreathe2}   /* a touch stronger on the How it works phone */
+@keyframes glowbreathe2{from{opacity:.45}to{opacity:.7}}
 @keyframes rayA{to{--ga:360deg}}
 @keyframes rayB{from{--gb:360deg}to{--gb:0deg}}
 @keyframes glowbreathe{from{opacity:.42}to{opacity:.6}}
@@ -183,12 +185,12 @@ section{position:relative}
 .flow [data-step]{--p:1;display:inline-flex;align-items:center}
 .flow.anim [data-step]{opacity:calc(.08 + var(--p) * .92);transform:translateY(calc((1 - var(--p)) * 26px)) scale(calc(.88 + var(--p) * .12));filter:blur(calc((1 - var(--p)) * 6px));will-change:transform,opacity,filter}
 .flow.anim .tick{transform:scale(calc(.4 + var(--tp, 1) * .6)) rotate(calc((1 - var(--tp, 1)) * -90deg))}
-.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-auto-rows:1fr;gap:4px}
-.steps li{position:relative;display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0}
+.steps{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-auto-rows:1fr;gap:0}
+.steps li{position:relative;display:grid;grid-template-columns:44px 1fr;gap:16px;padding:13px 0}
 /* quiet dividers between the steps only */
 .steps li+li::before{content:"";position:absolute;top:var(--sep,0px);left:0;right:0;height:1px;background:var(--line-2)}   /* site.js sets --sep: halfway between the text above and below */
 .steps .n{font:700 15px/1 var(--display);color:var(--accent);width:36px;height:36px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center}
-.steps h3{font-size:20px;letter-spacing:-.01em;margin:6px 0 4px}
+.steps h3{font-size:19px;letter-spacing:-.01em;margin:5px 0 3px}
 .steps p{color:var(--ink-2);font-size:16px}
 .how-visual{position:relative;display:flex;justify-content:center}
 /* rendered phone (transparent, with its own glow and shadow); wider than its box so the phone itself is 330px */
