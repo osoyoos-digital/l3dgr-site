@@ -121,9 +121,9 @@ p{margin:0}
 .float .nwtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .float .nwtop small{font-size:11px;white-space:nowrap}
 /* the needs / wants split: a rounded bar with a light top edge and darker underside, so it reads as a little 3D tube */
-.float .split{position:relative;display:block;width:100%;height:9px;margin-top:8px;border-radius:5px;background:var(--sav);overflow:hidden;box-shadow:inset 0 -1px 2px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.05)}
+.float .split{position:relative;display:block;width:100%;height:7px;margin-top:7px;border-radius:4px;background:var(--sav);overflow:hidden;box-shadow:inset 0 -1px 1px rgba(0,0,0,.2),0 1px 0 rgba(255,255,255,.04)}
 .float .split i{display:block;height:100%;background:var(--accent)}
-.float .split::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,.08) 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.25))}
+.float .split::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,.05) 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.14))}
 html:not(.no-js) .float{--in:0}
 .float.f2{left:-32%;top:68%;--ry:28deg}
 .float .amt{font:700 18px/1 var(--display);color:var(--ink);margin-left:auto;padding-left:6px}
