@@ -124,10 +124,3 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
   aim(); kick();
 })();
 
-// "How it works" phone: play the screen recording while it's on screen (and only then); the still screen shows until it can play
-(() => {
-  const v = document.querySelector('.add-phone .pscreen');
-  if (!v || reduce) return;
-  v.addEventListener('playing', () => v.classList.add('on'), { once: true });
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); }, { threshold: .25 }).observe(v);
-})();

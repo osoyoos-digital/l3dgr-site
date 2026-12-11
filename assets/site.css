@@ -90,10 +90,6 @@ p{margin:0}
 /* the rendered phones come in two layers: the glow behind (slowly breathing) and the phone with its shadow on top */
 .hero-phone img,.add-phone .pimg img{display:block;width:100%;height:auto}
 .hero-phone .pbody,.add-phone .pbody{position:relative}
-/* the screen recording (tap +, fill in a purchase, add it) laid over the phone's screen, with the camera dot on top */
-.add-phone .pscreen{position:absolute;left:29.24%;top:14.79%;width:40.30%;height:69.91%;object-fit:fill;border-radius:12.72% / 5.91%;background:#091410;opacity:0;transition:opacity .4s}
-.add-phone .pscreen.on{opacity:1}
-.add-phone .pimg .pcam{position:absolute;left:47.80%;top:15.87%;width:3.145%;height:auto}
 /* the glow, alive: a steady base copy, plus two copies seen through slowly turning soft "spokes" (in opposite directions,
    one a few degrees off), so single rays brighten, fade and seem to drift instead of the whole picture turning */
 @property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -180,8 +176,9 @@ section{position:relative}
 .flow.anim [data-step]{opacity:calc(.08 + var(--p) * .92);transform:translateY(calc((1 - var(--p)) * 26px)) scale(calc(.88 + var(--p) * .12));filter:blur(calc((1 - var(--p)) * 6px));will-change:transform,opacity,filter}
 .flow.anim .tick{transform:scale(calc(.4 + var(--tp, 1) * .6)) rotate(calc((1 - var(--tp, 1)) * -90deg))}
 .steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-auto-rows:1fr;gap:4px}
-.steps li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
-.steps li:last-child{border-bottom:1px solid var(--line)}
+.steps li{position:relative;display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0}
+/* quiet dividers between the steps only, under the text column */
+.steps li+li::before{content:"";position:absolute;top:0;left:60px;right:0;height:1px;background:var(--line-2)}
 .steps .n{font:700 15px/1 var(--display);color:var(--accent);width:36px;height:36px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center}
 .steps h3{font-size:20px;letter-spacing:-.01em;margin:6px 0 4px}
 .steps p{color:var(--ink-2);font-size:16px}
@@ -195,7 +192,7 @@ section{position:relative}
 .why{background:var(--bg-2);border-block:1px solid var(--line-2);overflow:hidden}
 .why-grid{display:grid;gap:28px}
 .why .copy{max-width:640px}
-.why .big{font:700 clamp(38px,6vw,76px)/1.02 var(--display);letter-spacing:-.035em}
+.why .big{font-size:clamp(36px,5.4vw,64px)}   /* same size as the other section headlines */
 .why .big span{color:var(--accent)}
 .why .copy p{color:var(--ink-2);font-size:19px;margin-bottom:18px}
 .why .copy p b{color:var(--ink);font-weight:600}
@@ -361,7 +358,6 @@ footer.site .tm{margin-top:18px;font-size:11px;opacity:.5}
 .rv.in{opacity:1;transform:none}
 .no-js .rv{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
-  .add-phone .pscreen{display:none}
   .hero-phone .pglow,.add-phone .pglow{animation:none}
   .pglow.l2,.pglow.l3{display:none}
   .pglow:not(.l2):not(.l3){opacity:1}
