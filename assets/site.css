@@ -116,7 +116,7 @@ p{margin:0}
   transform-origin:50% 100%;will-change:transform,opacity;z-index:2}
 .float.f1{left:-30%;top:40%;--ry:28deg}
 .float.f3{right:-26%;top:54%;--ry:-28deg}
-.float.f4{left:-32%;top:68%;--ry:28deg}
+.float.f4{right:-24%;top:82%;--ry:-28deg}
 .float .nw{flex:1;min-width:0}
 .float .nwtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .float .nwtop small{font-size:11px;white-space:nowrap}
@@ -125,22 +125,22 @@ p{margin:0}
 .float .split i{display:block;height:100%;background:var(--accent)}
 .float .split::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,.08) 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.25))}
 html:not(.no-js) .float{--in:0}
-.float.f2{right:-24%;top:82%;--ry:-28deg}
+.float.f2{left:-32%;top:68%;--ry:28deg}
 .float .amt{font:700 18px/1 var(--display);color:var(--ink);margin-left:auto;padding-left:6px}
 /* idle drift: every popup gets its own path, speed and start point from site.js, so they never move together */
 .float{--b1x:0px;--b1y:-8px;--b2x:0px;--b2y:-3px;margin-top:-75px;animation:bob var(--bt,8s) ease-in-out var(--bd,0s) infinite}
 .float.f2,.float.f4{margin-top:-93px}
 .hero .float{width:252px;height:68px;box-sizing:border-box}   /* all four the same width */   /* the lower two sit a little closer to the upper two */
 @keyframes bob{0%,100%{translate:0 0}33%{translate:var(--b1x) var(--b1y)}66%{translate:var(--b2x) var(--b2y)}}
-@media (max-width:979px){.float{scale:.86}.float.f1{left:-16%;top:38%}.float.f3{right:-16%;top:52%}.float.f4{left:-18%;top:66%}.float.f2{right:-16%;top:80%}}
-@media (max-width:520px){.float{scale:.78}.float.f1{left:-24%}.float.f3{right:-22%}.float.f4{left:-26%}.float.f2{right:-22%}}
+@media (max-width:979px){.float{scale:.86}.float.f1{left:-16%;top:38%}.float.f3{right:-16%;top:52%}.float.f2{left:-18%;top:66%}.float.f4{right:-16%;top:80%}}
+@media (max-width:520px){.float{scale:.78}.float.f1{left:-24%}.float.f3{right:-22%}.float.f2{left:-26%}.float.f4{right:-22%}}
 
 /* ---------- ticker ---------- */
 .ticker{position:relative;padding:14px 0;display:grid;gap:8px;overflow:hidden;
   background:radial-gradient(60% 120% at 50% 50%,rgba(79,191,147,.07),transparent 70%),var(--bg-2);border-block:1px solid var(--line-2);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.ticker ul{display:flex;list-style:none;margin:0;padding:0;width:max-content;animation:tick 55s linear infinite}
-.ticker ul.rev{animation-direction:reverse;animation-duration:65s}
+.ticker ul{display:flex;list-style:none;margin:0;padding:0;width:max-content;animation:tick 165s linear infinite}
+.ticker ul.rev{animation-direction:reverse;animation-duration:195s}
 .ticker:hover ul{animation-play-state:paused}
 .ticker li{display:flex;align-items:center;gap:8px;margin-right:8px;padding:6px 14px 6px 8px;border-radius:999px;
   background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
@@ -163,8 +163,9 @@ section{position:relative}
 .center .sub{margin-left:auto;margin-right:auto}
 
 /* how it works */
-.how{display:grid;gap:56px;align-items:center;margin-top:64px}
-@media (min-width:960px){.how{grid-template-columns:1fr 1fr;gap:80px}}
+.how{display:grid;gap:56px;align-items:start}
+.how .flow{margin-top:44px}
+@media (min-width:960px){.how{grid-template-columns:1.25fr .75fr;gap:64px}.how-visual{padding-top:34px}.how-visual .add-phone{width:min(92%,330px)}}   /* the phone's top lines up with the headline, as in the hero */
 .flow{font:700 clamp(30px,3.6vw,46px)/1.15 var(--display);letter-spacing:-.03em;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
 .flow .arr{color:var(--muted);font-weight:500}
 .flow .t1{color:var(--accent)}
