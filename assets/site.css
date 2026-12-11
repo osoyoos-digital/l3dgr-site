@@ -92,7 +92,7 @@ p{margin:0}
 .proof svg{color:var(--accent)}
 .proof .ast{color:var(--muted);font-size:13px;margin-left:-6px;vertical-align:top;position:relative;top:-2px}
 .proof-note{margin:10px 0 0;font-size:11px;font-weight:500;color:var(--muted);opacity:.38}
-@media (min-width:980px){.hero .wrap>div:first-child{align-self:stretch;display:flex;flex-direction:column}.weblink{margin-top:auto;padding-top:24px}.weblink+.proof-note{margin-bottom:10px}}   /* desktop: down at the bottom of the hero, level with the foot of the phone */
+@media (min-width:980px){.hero .wrap>div:first-child{align-self:stretch;display:flex;flex-direction:column}.weblink{margin-top:auto;padding-top:24px;margin-bottom:6px}}   /* desktop: down at the bottom of the hero, level with the foot of the phone */
 
 /* phone */
 .stage{position:relative;justify-self:center;width:min(100%,360px)}
@@ -276,7 +276,7 @@ section{position:relative}
 .card p{color:var(--ink-2);font-size:16px;flex:1}
 .card code{font:500 13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink-2)}
 .json{margin:20px -28px -28px;padding:16px 28px 22px;background:var(--bg);border-top:1px solid var(--line-2);font:500 12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);white-space:pre;overflow:hidden}
-.json .k{color:var(--sav)}.json .s{color:var(--accent)}.json .n{color:#E3B341}
+.json .k{color:var(--accent)}.json .s{color:var(--sav)}.json .n{color:#E3B341}
 
 /* feature showcases */
 .show{display:grid;gap:48px;align-items:center;padding:56px 0}
