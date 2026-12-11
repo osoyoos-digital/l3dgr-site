@@ -263,12 +263,12 @@ section{position:relative}
 .plan.free .pl-hero::before{background:color-mix(in srgb,var(--ink) 11%,transparent);-webkit-mask:var(--pl-free-art) 0 0/100% 100% no-repeat;mask:var(--pl-free-art) 0 0/100% 100% no-repeat}
 .plan.free .pl-name{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .plan.plus{border-color:rgba(242,211,94,.28);background:linear-gradient(180deg,rgba(242,211,94,.07),var(--surface) 45%)}
-.plan.plus .pl-hero{color:#3B2C00;background:radial-gradient(80% 55% at 0% 0%,rgba(255,255,255,.6),transparent 62%),radial-gradient(90% 70% at 100% 100%,rgba(255,250,215,.35),transparent 65%),linear-gradient(200deg,#FFF09C,#F8D063 50%,#E6AE3C)}
-.plan.plus .pl-hero::before{background:rgba(255,255,255,.46);-webkit-mask:var(--pl-plus-art) 0 0/100% 100% no-repeat;mask:var(--pl-plus-art) 0 0/100% 100% no-repeat}
+.plan.plus .pl-hero{color:#FFF8E6;text-shadow:0 1px 2px rgba(60,40,0,.35);background:radial-gradient(80% 55% at 0% 0%,rgba(255,255,255,.28),transparent 62%),radial-gradient(90% 70% at 100% 100%,rgba(255,240,180,.22),transparent 65%),linear-gradient(200deg,#E2BC4A,#C4921F 50%,#9E6C0C)}
+.plan.plus .pl-hero::before{background:rgba(255,255,255,.26);-webkit-mask:var(--pl-plus-art) 0 0/100% 100% no-repeat;mask:var(--pl-plus-art) 0 0/100% 100% no-repeat}
 .plan.plus .pl-hero::after{width:150px;height:130px;right:-46px;top:-40px;rotate:20deg;background:linear-gradient(200deg,rgba(255,255,235,.7),rgba(255,255,235,0) 85%);-webkit-mask:var(--pl-tri-f);mask:var(--pl-tri-f)}
 .plan.plus .pl-name,.plan.pro .pl-name{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 .plan.plus .pl-name span,.plan.pro .pl-name span{color:transparent;-webkit-background-clip:text;background-clip:text}
-.plan.plus .pl-name{background:rgba(120,84,8,.5)}
+.plan.plus .pl-name{background:rgba(110,74,4,.5);text-shadow:none}
 .plan.plus .pl-name span{background-image:linear-gradient(200deg,#FFFBE0,#FFE894 45%,#FFD35C)}
 .plan.pro{border-color:rgba(245,162,90,.3);background:linear-gradient(180deg,rgba(245,162,90,.08),var(--surface) 45%)}
 .plan.pro .pl-hero{color:#FFF3EA;text-shadow:0 1px 2px rgba(0,0,0,.2);background:radial-gradient(80% 60% at 100% 0%,rgba(255,255,255,.18),transparent 60%),radial-gradient(90% 70% at 100% 100%,rgba(255,196,150,.38),transparent 65%),linear-gradient(155deg,#A86532,#7E3E12 75%)}
