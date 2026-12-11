@@ -74,8 +74,8 @@ p{margin:0}
 .proof span{display:inline-flex;align-items:center;gap:7px}
 .proof svg{color:var(--accent)}
 .proof .ast{color:var(--muted);font-size:13px;margin-left:-6px;vertical-align:top;position:relative;top:-2px}
-.proof-note{margin:18px 0 0;font-size:11.5px;font-weight:500;color:var(--muted)}
-@media (min-width:980px){.proof-note{margin-top:clamp(40px,calc((100svh - 560px) * .4),140px)}}   /* about halfway down to the marquee */
+.proof-note{margin:16px 0 0;font-size:11.5px;font-weight:500;color:var(--muted);opacity:.5}
+@media (min-width:980px){.proof-note{margin-top:28px}}
 
 /* phone */
 .stage{position:relative;justify-self:center;width:min(100%,360px)}
@@ -100,7 +100,7 @@ p{margin:0}
 .float.f1{left:-30%;top:40%;--ry:28deg}
 .float.f3{right:-26%;top:54%;--ry:-28deg}
 .float.f4{left:-32%;top:68%;--ry:28deg}
-.float .split{display:block;width:150px;height:6px;margin:6px 0 5px;border-radius:3px;background:var(--sav);overflow:hidden;opacity:.9}
+.float .split{display:block;flex:none;width:64px;height:8px;margin-left:10px;border-radius:4px;background:var(--sav);overflow:hidden;opacity:.9}
 .float .split i{display:block;height:100%;background:var(--accent)}
 html:not(.no-js) .float{--in:0}
 .float.f2{right:-24%;top:82%;--ry:-28deg}
