@@ -161,18 +161,40 @@ section{position:relative}
 .why .big span{color:var(--accent)}
 .why .copy p{color:var(--ink-2);font-size:19px;margin-bottom:18px}
 .why .copy p b{color:var(--ink);font-weight:600}
-.compare{display:grid;gap:14px;margin-top:64px}
-@media (min-width:760px){.compare{grid-template-columns:1fr 1fr}}
-.cmp{border-radius:var(--r);padding:28px;border:1px solid var(--line)}
-.cmp h3{font-size:15px;font-family:var(--body);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
-.cmp ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.cmp li{display:flex;gap:12px;color:var(--ink-2);font-size:16px}
-.cmp li svg{flex:none;margin-top:4px}
-.cmp.them li svg{color:var(--muted)}
-.cmp.us{background:linear-gradient(160deg,rgba(79,191,147,.12),rgba(79,191,147,.02) 60%);border-color:rgba(79,191,147,.35)}
+/* manual vs automatic: two cards whose rows line up, a "vs" badge between, the L3dgr side lit up */
+.compare{position:relative;display:grid;gap:18px;margin-top:64px}
+.cmp{position:relative;border-radius:var(--r);padding:30px 28px 26px;border:1px solid var(--line)}
+.cmp ul{list-style:none;margin:0;padding:0;display:grid}
+.cmp .hd{margin-bottom:10px}
+.cmp h3{font:700 13px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.cmp .hd p{margin:0;font:700 clamp(30px,3.4vw,42px)/1 var(--display);letter-spacing:-.03em}
+.cmp li{display:flex;gap:14px;align-items:flex-start;padding:15px 0;border-top:1px solid var(--line-2);font-size:16.5px;line-height:1.45}
+.cmp .mk{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;margin-top:-1px}
+.cmp.them{background:repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 10px,transparent 10px 20px),var(--bg);border-style:dashed;border-color:rgba(255,255,255,.12)}
+.cmp.them .hd p{color:var(--muted)}
+.cmp.them li{color:var(--muted)}
+.cmp.them .mk{background:rgba(232,110,98,.1);color:#d9776c;box-shadow:inset 0 0 0 1px rgba(232,110,98,.22)}
+.cmp.us{background:radial-gradient(120% 80% at 100% 0%,rgba(79,191,147,.22),transparent 60%),linear-gradient(165deg,#1a2a24,var(--surface) 55%);border-color:rgba(79,191,147,.45);
+  box-shadow:0 0 0 1px rgba(79,191,147,.12),0 30px 80px -20px rgba(79,191,147,.28),0 20px 50px -20px rgba(0,0,0,.7)}
 .cmp.us h3{color:var(--accent)}
-.cmp.us li{color:var(--ink)}
-.cmp.us li svg{color:var(--accent)}
+.cmp.us .hd p{color:var(--ink)}
+.cmp.us li{color:var(--ink);font-weight:600;border-top-color:rgba(79,191,147,.16)}
+.cmp.us .mk{background:var(--accent);color:var(--accent-ink);box-shadow:0 0 18px -2px rgba(79,191,147,.6)}
+.vs{justify-self:center;width:52px;height:52px;margin:-34px 0;z-index:2;border-radius:50%;display:grid;place-items:center;background:var(--bg-2);border:1px solid var(--line);
+  font:700 15px/1 var(--display);letter-spacing:.02em;color:var(--ink-2);box-shadow:0 0 0 6px var(--bg-2)}
+@media (min-width:760px){
+  .compare{grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(4,auto);column-gap:22px;row-gap:0;align-items:stretch}
+  .cmp{grid-row:1 / span 5;display:grid;grid-template-rows:subgrid}
+  .cmp ul{grid-row:2 / span 4;display:grid;grid-template-rows:subgrid}
+  .cmp.us{grid-column:2;transform:translateY(-8px)}
+  .vs{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50%,-50%)}
+}
+.compare.rv .cmp li{opacity:0;transform:translateX(-10px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.compare.rv .cmp.us li{transform:translateX(10px)}
+.compare.rv.in .cmp li{opacity:1;transform:none}
+.compare.rv.in .cmp li:nth-child(2){transition-delay:.12s}.compare.rv.in .cmp li:nth-child(3){transition-delay:.24s}.compare.rv.in .cmp li:nth-child(4){transition-delay:.36s}
+.compare.rv.in .cmp.us li{transition-delay:.18s}.compare.rv.in .cmp.us li:nth-child(2){transition-delay:.3s}.compare.rv.in .cmp.us li:nth-child(3){transition-delay:.42s}.compare.rv.in .cmp.us li:nth-child(4){transition-delay:.54s}
+.no-js .compare.rv .cmp li{opacity:1;transform:none}
 
 /* principles */
 .cards{display:grid;gap:16px;margin-top:64px}
@@ -274,6 +296,7 @@ footer.site .tm{margin-top:18px;font-size:11px;opacity:.5}
 .rv.in{opacity:1;transform:none}
 .no-js .rv{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
+  .compare.rv .cmp li{opacity:1;transform:none;transition:none}
   html{scroll-behavior:auto}
   .rv{opacity:1;transform:none;transition:none}
   .float,.ticker ul{animation:none}
