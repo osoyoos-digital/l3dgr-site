@@ -77,7 +77,7 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
   const hero = document.querySelector('.hero'), fl = [...document.querySelectorAll('.hero .float')];
   if (!hero || !fl.length) return;
   if (reduce) { fl.forEach(el => el.style.setProperty('--in', 1)); return; }
-  // all six pop in on load, roughly top to bottom (DOM order: Groceries, Trip fund, Emergency fund, Rent, On track, New laptop); on scroll each fades out in its own
+  // all six pop in on load, roughly top to bottom (DOM order: On track, Trip fund, Emergency fund, Rent, Groceries, New laptop); on scroll each fades out in its own
   // window, nudged a little at random on every visit so they don't leave together
   const jit = () => (Math.random() - .5) * .12;
   const plan = [[200, .04], [550, .1], [400, .0], [700, .14], [850, .08], [1000, .18]].map(([load, a]) => { const s = Math.max(0, a + jit()); return { load, out: [s, s + .4] }; });
