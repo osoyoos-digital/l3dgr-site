@@ -88,11 +88,21 @@ p{margin:0}
 .float b{display:block;font-weight:700;color:var(--ink);font-size:15px}
 .float small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
 .float .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
-.float.f1{left:-14%;top:30%;animation:bob 7s ease-in-out infinite}
-.float.f2{right:-12%;top:60%;animation:bob 8s ease-in-out -3s infinite}
+/* the popups: placed around the phone; site.js drives the 3D pop-in / fade-out from scroll through --in (0..1) and --out (0..1) */
+.hero .stage{perspective:1100px}
+.float{--in:1;--out:0;--rx:-38deg;--ry:22deg;opacity:calc(var(--in) * (1 - var(--out)));
+  transform:translate3d(0,calc((1 - var(--in)) * 36px - var(--out) * 28px),calc((1 - var(--in)) * -160px + var(--out) * 60px)) rotateX(calc((1 - var(--in)) * var(--rx) + var(--out) * 24deg)) rotateY(calc((1 - var(--in)) * var(--ry))) scale(calc(.82 + var(--in) * .18 - var(--out) * .08));
+  transform-origin:50% 100%;will-change:transform,opacity;z-index:2}
+.float.f1{left:-14%;top:30%;--ry:28deg;animation:bob 7s ease-in-out infinite}
+.float.f3{right:-16%;top:20%;--ry:-28deg;animation:bob 9s ease-in-out -5s infinite}
+.float.f4{left:-18%;top:64%;--ry:28deg;animation:bob 8.5s ease-in-out -2s infinite}
+.float .split{display:block;width:150px;height:6px;margin:6px 0 5px;border-radius:3px;background:var(--sav);overflow:hidden;opacity:.9}
+.float .split i{display:block;height:100%;background:var(--accent)}
+.float.f3,.float.f4{--in:0}
+.float.f2{right:-12%;top:60%;--ry:-28deg;animation:bob 8s ease-in-out -3s infinite}
 .float .amt{font:700 18px/1 var(--display);color:var(--ink);margin-left:6px}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@media (max-width:520px){.float.f1{left:-4px;top:26%}.float.f2{right:-4px}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@media (max-width:520px){.float.f1{left:-4px;top:26%}.float.f2{right:-4px}.float.f3{right:-4px;top:6%}.float.f4{left:-4px;top:70%}}
 
 /* ---------- ticker ---------- */
 .ticker{position:relative;padding:14px 0;display:grid;gap:8px;overflow:hidden;
@@ -129,10 +139,11 @@ section{position:relative}
 .flow .t1{color:var(--accent)}
 .flow .t3{display:inline-flex;align-items:center;gap:12px}
 .flow .tick{width:42px;height:42px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
-.flow [data-step]{transition:opacity .45s,transform .45s,filter .45s}
-.flow.anim [data-step]{opacity:.18;filter:blur(1px)}
-.flow.anim [data-step].on{opacity:1;filter:none}
-.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;gap:4px}
+/* "+$4.50 → Coffee → Done" builds up word by word as you scroll; site.js sets --p (0..1) on each part */
+.flow [data-step]{--p:1;display:inline-flex;align-items:center}
+.flow.anim [data-step]{opacity:calc(.08 + var(--p) * .92);transform:translateY(calc((1 - var(--p)) * 26px)) scale(calc(.88 + var(--p) * .12));filter:blur(calc((1 - var(--p)) * 6px));will-change:transform,opacity,filter}
+.flow.anim .tick{transform:scale(calc(.4 + var(--tp, 1) * .6)) rotate(calc((1 - var(--tp, 1)) * -90deg))}
+.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-auto-rows:1fr;gap:4px}
 .steps li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
 .steps li:last-child{border-bottom:1px solid var(--line)}
 .steps .n{font:700 15px/1 var(--display);color:var(--accent);width:36px;height:36px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center}

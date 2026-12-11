@@ -32,17 +32,23 @@ if ('IntersectionObserver' in window && !reduce) {
 
 // ---- "+$14.50 → Coffee → Done" plays step by step when it scrolls into view ----
 const flow = document.getElementById('flow');
-if (flow && !reduce && 'IntersectionObserver' in window) {
-  const steps = [...flow.querySelectorAll('[data-step]')];
-  let timer = null;
-  const play = () => {
-    steps.forEach(s => s.classList.remove('on'));
-    steps.forEach((s, i) => setTimeout(() => s.classList.add('on'), 250 + i * 380));
+if (flow && !reduce) {
+  // tied to scroll: each part appears in turn as the line moves up the screen, and goes back if you scroll up
+  const steps = [...flow.querySelectorAll('[data-step]')], tick = flow.querySelector('.tick');
+  const ease = t => 1 - (1 - t) ** 3;
+  let raf = 0;
+  const draw = () => {
+    raf = 0;
+    const r = flow.getBoundingClientRect(), vh = innerHeight;
+    const q = Math.min(1, Math.max(0, (vh * .92 - r.top) / (vh * .5)));   // 0 when the line enters at the bottom, 1 once it's 42% up the screen
+    steps.forEach((s, i) => {
+      const a = i / steps.length * .8, t = Math.min(1, Math.max(0, (q - a) / .28));
+      s.style.setProperty('--p', ease(t).toFixed(3));
+      if (i === steps.length - 1 && tick) tick.style.setProperty('--tp', ease(Math.min(1, Math.max(0, (t - .5) / .5))).toFixed(3));
+    });
   };
-  new IntersectionObserver(([e]) => {
-    clearInterval(timer);
-    if (e.isIntersecting) { play(); timer = setInterval(play, 6000); }
-  }, { threshold: 0.6 }).observe(flow);
+  const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick); kick();
 } else if (flow) flow.classList.remove('anim');
 
 // ---- monthly / yearly prices ------------------------------------------------
@@ -65,3 +71,35 @@ if (reduce) document.querySelectorAll('video').forEach(v => { v.pause(); v.remov
 
 document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date().getFullYear(); });
 
+
+// hero popups: the first two pop in on load, then scrolling brings in two more and fades them all out, in 3D
+(() => {
+  const hero = document.querySelector('.hero'), fl = [...document.querySelectorAll('.hero .float')];
+  if (!hero || !fl.length || reduce) return;
+  // per popup: pop in on load after `load` ms, or over a scroll window `in`; fade out over a scroll window `out` (fractions of the scroll range)
+  const plan = [{ load: 300, out: [.25, .50] }, { load: 650, out: [.32, .58] }, { in: [.05, .22], out: [.60, .85] }, { in: [.12, .30], out: [.70, .95] }];
+  const clamp = v => Math.min(1, Math.max(0, v)), win = (p, [a, b]) => clamp((p - a) / (b - a));
+  const back = t => { const c = 1.6; return t <= 0 ? 0 : t >= 1 ? 1 : 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };   // ease out with a small overshoot: the "pop"
+  const inEase = t => t * t * t;
+  const cur = fl.map(() => ({ i: 0, o: 0 })), t0 = performance.now();
+  let raf = 0;
+  const frame = now => {
+    raf = 0;
+    const p = clamp(scrollY / (hero.offsetHeight * .6));
+    let moving = false;
+    fl.forEach((el, k) => {
+      const s = plan[k] || plan[plan.length - 1];
+      const ti = s.load != null ? clamp((now - t0 - s.load) / 650) : win(p, s.in);
+      const tgtI = back(ti), tgtO = inEase(win(p, s.out)), c = cur[k];
+      // follow the target smoothly, so wheel steps don't make the popups jump
+      c.i += (tgtI - c.i) * (s.load != null && ti < 1 ? 1 : .18); c.o += (tgtO - c.o) * .18;
+      if (Math.abs(tgtI - c.i) > .001 || Math.abs(tgtO - c.o) > .001 || (s.load != null && ti < 1)) moving = true;
+      el.style.setProperty('--in', c.i.toFixed(4)); el.style.setProperty('--out', c.o.toFixed(4));
+    });
+    if (moving) raf = requestAnimationFrame(frame);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick);
+  fl.slice(0, 2).forEach(el => el.style.setProperty('--in', 0));
+  kick();
+})();
