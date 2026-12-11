@@ -137,21 +137,23 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
   place(); addEventListener('resize', place); document.fonts && document.fonts.ready.then(place);
 })();
 
-// "Why manual" header: the purchase types itself in when it comes into view ($4.50, then Coffee, then Want pops in)
+// "Why manual" header: the purchase types itself in when it comes into view (amount, then note, then Want pops in);
+// the cursor sits right after the text being typed
 (() => {
   const e = document.getElementById('entry');
   if (!e || reduce) return;
-  const parts = [...e.querySelectorAll('[data-t]')], sep = e.querySelector('.e-sep');
-  parts.forEach(p => p.textContent = ''); sep.style.visibility = 'hidden'; e.classList.add('typing');
+  const parts = [...e.querySelectorAll('[data-t]')], sep = e.querySelector('.e-sep'), want = e.querySelector('.e-want'), caret = e.querySelector('.e-caret');
+  parts.forEach(p => p.textContent = ''); sep.style.display = 'none'; e.classList.add('typing');
+  parts[0].after(caret);
   const type = async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     await wait(350);
     for (const [k, p] of parts.entries()) {
-      if (k) { sep.style.visibility = ''; await wait(180); }
+      if (k) { sep.style.display = ''; p.after(caret); await wait(180); }
       for (const ch of p.dataset.t) { p.textContent += ch; await wait(95 + Math.random() * 60); }
       await wait(320);
     }
-    e.classList.remove('typing');
+    e.classList.remove('typing'); want.classList.add('pop'); want.after(caret);
   };
   new IntersectionObserver(([x], ob) => { if (x.isIntersecting) { ob.disconnect(); type(); } }, { threshold: .6 }).observe(e);
 })();
