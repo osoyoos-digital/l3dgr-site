@@ -195,8 +195,7 @@ section{position:relative}
   font:700 15px/1 var(--display);letter-spacing:.02em;color:var(--ink-2);box-shadow:0 0 0 6px var(--bg-2)}
 @media (min-width:760px){
   .compare{grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(4,1fr);column-gap:22px;row-gap:0;align-items:stretch}
-  .cmp{grid-row:1 / span 5;display:grid;grid-template-rows:subgrid}
-  .cmp li:last-child{margin-bottom:-27px;padding-bottom:42px}   /* the last row also gets the card's bottom padding, so it matches the others */
+  .cmp{grid-row:1 / span 5;display:grid;grid-template-rows:subgrid;padding-bottom:0}   /* no bottom padding: the last row ends at the card's edge, spaced like the rest */
   .cmp ul{grid-row:2 / span 4;display:grid;grid-template-rows:subgrid}
   .cmp.us{grid-column:2}
   .vs{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50%,-50%)}
