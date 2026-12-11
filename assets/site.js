@@ -53,7 +53,7 @@ if (flow && !reduce) {
 
 // ---- monthly / yearly prices ------------------------------------------------
 document.querySelectorAll('.toggle button').forEach(b => b.addEventListener('click', () => {
-  const p = b.dataset.period === 'year' ? 'y' : 'm';
+  const p = b.dataset.period;   // m, y or l (lifetime)
   document.querySelectorAll('.toggle button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   document.querySelectorAll('[data-m]').forEach(el => { el.textContent = el.dataset[p]; });
 }));
@@ -80,10 +80,26 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
   // all four pop in on load, top to bottom (DOM order is Coffee, On track, Rent, Needs vs wants); on scroll each fades out in its own
   // window, nudged a little at random on every visit so they don't leave together
   const jit = () => (Math.random() - .5) * .12;
-  const plan = [[250, .10], [850, .30], [450, .02], [650, .20]].map(([load, a]) => { const s = Math.max(0, a + jit()); return { load, out: [s, s + .26] }; });
+  const plan = [[250, .06], [850, .16], [450, .02], [650, .11]].map(([load, a]) => { const s = Math.max(0, a + jit()); return { load, out: [s, s + .3] }; });
+  const rnd = (a, b) => a + Math.random() * (b - a), px = v => v.toFixed(1) + 'px', deg = v => v.toFixed(1) + 'deg';
+  // idle drift: a random loop per popup (path, tilt, speed, start point)
+  fl.forEach(el => {
+    const set = (k, v) => el.style.setProperty(k, v);
+    set('--b1x', px(rnd(-6, 6))); set('--b1y', px(rnd(-13, -5))); set('--b2x', px(rnd(-6, 6))); set('--b2y', px(rnd(-6, 3)));
+    set('--br1', deg(rnd(-1.4, 1.4))); set('--br2', deg(rnd(-1.4, 1.4)));
+    const t = rnd(6.5, 10.5); set('--bt', t.toFixed(2) + 's'); set('--bd', (-rnd(0, t)).toFixed(2) + 's');
+  });
+  // the "explosion": each popup flies straight away from the phone's centre, with a random spin and distance
+  const aim = () => fl.forEach(el => {
+    const W = stage.offsetWidth, H = stage.offsetHeight;
+    let x = el.offsetLeft + el.offsetWidth / 2 - W / 2, y = el.offsetTop + el.offsetHeight / 2 - H * .48;
+    const len = Math.hypot(x, y) || 1, d = rnd(.55, .8) * W;
+    el.style.setProperty('--dx', px(x / len * d)); el.style.setProperty('--dy', px(y / len * d * .8));
+    el.style.setProperty('--rz', deg(rnd(10, 24) * Math.sign(x || 1)));
+  });
   const clamp = v => Math.min(1, Math.max(0, v)), win = (p, [a, b]) => clamp((p - a) / (b - a));
   const back = t => { const c = 1.6; return t <= 0 ? 0 : t >= 1 ? 1 : 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };   // ease out with a small overshoot: the "pop"
-  const inEase = t => t * t * t;
+  const inEase = t => 1 - (1 - t) ** 2;   // the flying out starts fast, like a burst
   const stage = fl[0].parentElement, cur = fl.map(() => ({ i: 0, o: 0 }));
   let t0 = null;   // the pop-in starts once the phone is on screen (on phones it sits below the headline)
   new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { t0 = performance.now(); ob.disconnect(); kick(); } }, { threshold: .35 }).observe(stage);
@@ -106,7 +122,6 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
     if (moving) raf = requestAnimationFrame(frame);
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick);
-  
-  kick();
+  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { aim(); kick(); });
+  aim(); kick();
 })();
