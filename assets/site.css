@@ -32,7 +32,15 @@ p{margin:0}
 .nav ul{display:none;list-style:none;margin:0;padding:0;gap:26px;font-size:15px;font-weight:600}
 .nav ul a{color:var(--ink-2);text-decoration:none;transition:color .2s}
 .nav ul a:hover{color:var(--ink)}
-.nav .btn{grid-column:3;justify-self:end}
+.nav .nav-end{grid-column:3;justify-self:end;display:flex;align-items:center;gap:18px}
+.nav-web{display:none;align-items:center;gap:6px;color:var(--ink-2);text-decoration:none;font-size:15px;font-weight:600;transition:color .2s}
+.nav-web:hover{color:var(--ink)}
+@media (min-width:720px){.nav-web{display:inline-flex}}
+/* hero: a quiet link to the web app under the buttons, with what it needs */
+.weblink{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:16px 0 0;font-size:14px}
+.weblink a{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:600;text-decoration:none}
+.weblink a:hover{text-decoration:underline;text-underline-offset:3px}
+.weblink span{color:var(--muted);font-size:13px}
 @media (min-width:860px){.nav ul{display:flex}}
 
 /* ---------- buttons ---------- */
