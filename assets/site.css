@@ -54,7 +54,7 @@ p{margin:0}
 .btn-ghost{color:var(--ink);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .btn-ghost:hover{background:rgba(255,255,255,.1)}
 .btn-grad{position:relative;box-shadow:none}
-.btn-grad::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(100deg,var(--accent) 15%,var(--sav));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.btn-grad svg.ring{position:absolute;inset:0;width:100%!important;height:100%!important;overflow:visible;pointer-events:none}
 .btn-sm{height:40px;padding:0 18px;font-size:14px}
 .hero .ctas{gap:10px}
 .hero .ctas .play-badge,.hero .ctas .play-badge img{height:40px;border-radius:8px}
@@ -91,7 +91,7 @@ p{margin:0}
 .proof span{display:inline-flex;align-items:center;gap:7px}
 .proof svg{color:var(--accent)}
 .proof .ast{color:var(--muted);font-size:13px;margin-left:-6px;vertical-align:top;position:relative;top:-2px}
-.proof-note{margin:10px 0 0;font-size:11.5px;font-weight:500;color:var(--muted);opacity:.5}
+.proof-note{margin:10px 0 0;font-size:11px;font-weight:500;color:var(--muted);opacity:.38}
 @media (min-width:980px){.hero .wrap>div:first-child{align-self:stretch;display:flex;flex-direction:column}.weblink{margin-top:auto;padding-top:24px}.weblink+.proof-note{margin-bottom:10px}}   /* desktop: down at the bottom of the hero, level with the foot of the phone */
 
 /* phone */

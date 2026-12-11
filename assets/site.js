@@ -158,3 +158,23 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
   };
   new IntersectionObserver(([x], ob) => { if (x.isIntersecting) { ob.disconnect(); type(); } }, { threshold: .6 }).observe(e);
 })();
+
+/* Gradient outline on .btn-grad, drawn as an SVG stroke so it antialiases evenly all the way round */
+(() => {
+  const NS = 'http://www.w3.org/2000/svg', W = 1.5;
+  document.querySelectorAll('.btn-grad').forEach((btn, n) => {
+    const svg = document.createElementNS(NS, 'svg'), id = 'g-ring' + n;
+    svg.setAttribute('class', 'ring'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `<defs><linearGradient id="${id}" x1=".15" y1="0" x2="1" y2=".2"><stop offset="0" stop-color="#4FBF93"/><stop offset="1" stop-color="#B7A3EC"/></linearGradient></defs><rect fill="none" stroke="url(#${id})" stroke-width="${W}"/>`;
+    btn.prepend(svg);
+    const rect = svg.lastChild;
+    const fit = () => {
+      const w = btn.offsetWidth, h = btn.offsetHeight;
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      rect.setAttribute('x', W / 2); rect.setAttribute('y', W / 2);
+      rect.setAttribute('width', w - W); rect.setAttribute('height', h - W);
+      rect.setAttribute('rx', (h - W) / 2);
+    };
+    fit(); new ResizeObserver(fit).observe(btn);
+  });
+})();
