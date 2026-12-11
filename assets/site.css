@@ -90,6 +90,10 @@ p{margin:0}
 /* the rendered phones come in two layers: the glow behind (slowly breathing) and the phone with its shadow on top */
 .hero-phone img,.add-phone .pimg img{display:block;width:100%;height:auto}
 .hero-phone .pbody,.add-phone .pbody{position:relative}
+/* the screen recording (tap +, fill in a purchase, add it) laid over the phone's screen, with the camera dot on top */
+.add-phone .pscreen{position:absolute;left:29.24%;top:14.79%;width:40.30%;height:69.91%;object-fit:fill;border-radius:12.72% / 5.91%;background:#091410;opacity:0;transition:opacity .4s}
+.add-phone .pscreen.on{opacity:1}
+.add-phone .pimg .pcam{position:absolute;left:47.80%;top:15.87%;width:3.145%;height:auto}
 /* the glow, alive: a steady base copy, plus two copies seen through slowly turning soft "spokes" (in opposite directions,
    one a few degrees off), so single rays brighten, fade and seem to drift instead of the whole picture turning */
 @property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -165,7 +169,7 @@ section{position:relative}
 /* how it works */
 .how{display:grid;gap:56px;align-items:start}
 .how .flow{margin-top:44px}
-@media (min-width:960px){.how{grid-template-columns:1.25fr .75fr;gap:64px}.how-visual{padding-top:34px}.how-visual .add-phone{width:min(92%,330px)}}   /* the phone's top lines up with the headline, as in the hero */
+@media (min-width:960px){.how{grid-template-columns:1.25fr .75fr;gap:64px}.how-visual{padding-top:34px}.how-visual .add-phone{width:min(92%,calc(min(310px,(100svh - 160px) * .4106)))}}   /* same phone height as the hero phone */   /* the phone's top lines up with the headline, as in the hero */
 .flow{font:700 clamp(30px,3.6vw,46px)/1.15 var(--display);letter-spacing:-.03em;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
 .flow .arr{color:var(--muted);font-weight:500}
 .flow .t1{color:var(--accent)}
@@ -357,6 +361,7 @@ footer.site .tm{margin-top:18px;font-size:11px;opacity:.5}
 .rv.in{opacity:1;transform:none}
 .no-js .rv{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
+  .add-phone .pscreen{display:none}
   .hero-phone .pglow,.add-phone .pglow{animation:none}
   .pglow.l2,.pglow.l3{display:none}
   .pglow:not(.l2):not(.l3){opacity:1}
