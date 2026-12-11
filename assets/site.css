@@ -75,6 +75,7 @@ p{margin:0}
 .proof svg{color:var(--accent)}
 .proof .ast{color:var(--muted);font-size:13px;margin-left:-6px;vertical-align:top;position:relative;top:-2px}
 .proof-note{margin:10px 0 0;font-size:11.5px;font-weight:500;color:var(--muted);opacity:.5}
+@media (min-width:980px){.hero .wrap>div:first-child{align-self:stretch;display:flex;flex-direction:column}.proof-note{margin-top:auto;padding-top:24px}}   /* desktop: down at the bottom of the hero, level with the foot of the phone */
 
 /* phone */
 .stage{position:relative;justify-self:center;width:min(100%,360px)}
@@ -165,8 +166,8 @@ section{position:relative}
 
 /* why manual */
 .why{background:var(--bg-2);border-block:1px solid var(--line-2);overflow:hidden}
-.why-grid{display:grid;gap:48px}
-@media (min-width:960px){.why-grid{grid-template-columns:1.15fr .85fr;gap:80px;align-items:end}}
+.why-grid{display:grid;gap:28px}
+.why .copy{max-width:640px}
 .why .big{font:700 clamp(38px,6vw,76px)/1.02 var(--display);letter-spacing:-.035em}
 .why .big span{color:var(--accent)}
 .why .copy p{color:var(--ink-2);font-size:19px;margin-bottom:18px}
@@ -174,12 +175,12 @@ section{position:relative}
 /* manual vs automatic: two cards whose rows line up, a "vs" badge between, the L3dgr side lit up */
 .compare{position:relative;display:grid;gap:18px;margin-top:64px}
 .cmp{position:relative;border-radius:var(--r);padding:30px 28px 26px;border:1px solid var(--line)}
-.cmp ul{list-style:none;margin:0;padding:0;display:grid}
+.cmp ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:1fr}
 .cmp .hd{margin-bottom:10px}
 .cmp h3{font:700 13px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
 .cmp .hd p{margin:0;font:700 clamp(30px,3.4vw,42px)/1 var(--display);letter-spacing:-.03em}
-.cmp li{display:flex;gap:14px;align-items:flex-start;padding:15px 0;border-top:1px solid var(--line-2);font-size:16.5px;line-height:1.45}
-.cmp .mk{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;margin-top:-1px}
+.cmp li{display:flex;gap:14px;align-items:center;padding:15px 0;border-top:1px solid var(--line-2);font-size:16.5px;line-height:1.45}
+.cmp .mk{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
 .cmp.them{background:repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 10px,transparent 10px 20px),var(--bg);border-style:dashed;border-color:rgba(255,255,255,.12)}
 .cmp.them .hd p{color:var(--muted)}
 .cmp.them li{color:var(--muted)}
@@ -193,10 +194,11 @@ section{position:relative}
 .vs{justify-self:center;width:52px;height:52px;margin:-34px 0;z-index:2;border-radius:50%;display:grid;place-items:center;background:var(--bg-2);border:1px solid var(--line);
   font:700 15px/1 var(--display);letter-spacing:.02em;color:var(--ink-2);box-shadow:0 0 0 6px var(--bg-2)}
 @media (min-width:760px){
-  .compare{grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(4,auto);column-gap:22px;row-gap:0;align-items:stretch}
+  .compare{grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(4,1fr);column-gap:22px;row-gap:0;align-items:stretch}
   .cmp{grid-row:1 / span 5;display:grid;grid-template-rows:subgrid}
+  .cmp li:last-child{margin-bottom:-27px;padding-bottom:42px}   /* the last row also gets the card's bottom padding, so it matches the others */
   .cmp ul{grid-row:2 / span 4;display:grid;grid-template-rows:subgrid}
-  .cmp.us{grid-column:2;transform:translateY(-8px)}
+  .cmp.us{grid-column:2}
   .vs{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50%,-50%)}
 }
 .compare.rv .cmp li{opacity:0;transform:translateX(-10px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1)}
