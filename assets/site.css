@@ -91,8 +91,8 @@ p{margin:0}
 /* the popups: placed around the phone; site.js drives the 3D pop-in / fade-out from scroll through --in (0..1) and --out (0..1) */
 .hero .stage{perspective:1100px}
 .float{--in:1;--out:0;--rx:-38deg;--ry:22deg;--dx:0px;--dy:0px;--rz:0deg;opacity:calc(var(--in) * (1 - var(--out) * var(--out)));
-  /* --in: pop in (tips up from a tilt, from behind); --out: flies off away from the phone's centre (--dx/--dy, set by site.js), towards you, spinning a little (--rz) */
-  transform:translate3d(calc(var(--out) * var(--dx)),calc((1 - var(--in)) * 36px + var(--out) * var(--dy)),calc((1 - var(--in)) * -160px + var(--out) * 220px)) rotateX(calc((1 - var(--in)) * var(--rx))) rotateY(calc((1 - var(--in)) * var(--ry))) rotateZ(calc(var(--out) * var(--rz))) scale(calc(.82 + var(--in) * .18 + var(--out) * .14));
+  /* --in: pop in (tips up from a tilt, from behind); --out: drifts away from the phone's centre (--dx/--dy, set by site.js) and towards you, a perspective zoom, no tilt */
+  transform:translate3d(calc(var(--out) * var(--dx)),calc((1 - var(--in)) * 36px + var(--out) * var(--dy)),calc((1 - var(--in)) * -160px + var(--out) * 300px)) rotateX(calc((1 - var(--in)) * var(--rx))) rotateY(calc((1 - var(--in)) * var(--ry))) scale(calc(.82 + var(--in) * .18 + var(--out) * .06));
   transform-origin:50% 100%;will-change:transform,opacity;z-index:2}
 .float.f1{left:-30%;top:40%;--ry:28deg}
 .float.f3{right:-26%;top:54%;--ry:-28deg}
