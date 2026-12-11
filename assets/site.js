@@ -82,18 +82,17 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
   const jit = () => (Math.random() - .5) * .12;
   const plan = [[250, .06], [850, .16], [450, .02], [650, .11]].map(([load, a]) => { const s = Math.max(0, a + jit()); return { load, out: [s, s + .4] }; });
   const rnd = (a, b) => a + Math.random() * (b - a), px = v => v.toFixed(1) + 'px', deg = v => v.toFixed(1) + 'deg';
-  // idle drift: a random loop per popup (path, tilt, speed, start point)
+  // idle drift: a random loop per popup (path, speed, start point)
   fl.forEach(el => {
     const set = (k, v) => el.style.setProperty(k, v);
     set('--b1x', px(rnd(-6, 6))); set('--b1y', px(rnd(-13, -5))); set('--b2x', px(rnd(-6, 6))); set('--b2y', px(rnd(-6, 3)));
-    set('--br1', deg(rnd(-1.4, 1.4))); set('--br2', deg(rnd(-1.4, 1.4)));
     const t = rnd(6.5, 10.5); set('--bt', t.toFixed(2) + 's'); set('--bd', (-rnd(0, t)).toFixed(2) + 's');
   });
   // the fly-out: each popup moves straight away from the phone's centre (a random distance) while it zooms towards you
   const aim = () => fl.forEach(el => {
     const W = stage.offsetWidth, H = stage.offsetHeight;
     let x = el.offsetLeft + el.offsetWidth / 2 - W / 2, y = el.offsetTop + el.offsetHeight / 2 - H * .48;
-    const len = Math.hypot(x, y) || 1, d = rnd(.22, .34) * W;
+    const len = Math.hypot(x, y) || 1, d = rnd(.12, .2) * W;
     el.style.setProperty('--dx', px(x / len * d)); el.style.setProperty('--dy', px(y / len * d * .8));
   });
   const clamp = v => Math.min(1, Math.max(0, v)), win = (p, [a, b]) => clamp((p - a) / (b - a));

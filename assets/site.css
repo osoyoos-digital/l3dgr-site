@@ -73,6 +73,8 @@ p{margin:0}
 .proof{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:14px;color:var(--muted);font-weight:600}
 .proof span{display:inline-flex;align-items:center;gap:7px}
 .proof svg{color:var(--accent)}
+.proof .ast{color:var(--muted);font-size:13px;margin-left:-6px;vertical-align:top;position:relative;top:-2px}
+.proof-note{margin:10px 0 0;font-size:12.5px;font-weight:500;color:var(--muted);opacity:.8}
 
 /* phone */
 .stage{position:relative;justify-self:center;width:min(100%,360px)}
@@ -92,7 +94,7 @@ p{margin:0}
 .hero .stage{perspective:1100px}
 .float{--in:1;--out:0;--rx:-38deg;--ry:22deg;--dx:0px;--dy:0px;--rz:0deg;opacity:calc(var(--in) * (1 - var(--out) * var(--out)));
   /* --in: pop in (tips up from a tilt, from behind); --out: drifts away from the phone's centre (--dx/--dy, set by site.js) and towards you, a perspective zoom, no tilt */
-  transform:translate3d(calc(var(--out) * var(--dx)),calc((1 - var(--in)) * 36px + var(--out) * var(--dy)),calc((1 - var(--in)) * -160px + var(--out) * 300px)) rotateX(calc((1 - var(--in)) * var(--rx))) rotateY(calc((1 - var(--in)) * var(--ry))) scale(calc(.82 + var(--in) * .18 + var(--out) * .06));
+  transform:translate3d(calc(var(--out) * var(--dx)),calc((1 - var(--in)) * 36px + var(--out) * var(--dy)),calc((1 - var(--in)) * -160px + var(--out) * 140px)) rotateX(calc((1 - var(--in)) * var(--rx))) rotateY(calc((1 - var(--in)) * var(--ry))) scale(calc(.82 + var(--in) * .18 + var(--out) * .02));
   transform-origin:50% 100%;will-change:transform,opacity;z-index:2}
 .float.f1{left:-30%;top:40%;--ry:28deg}
 .float.f3{right:-26%;top:54%;--ry:-28deg}
@@ -103,8 +105,8 @@ html:not(.no-js) .float{--in:0}
 .float.f2{right:-24%;top:82%;--ry:-28deg}
 .float .amt{font:700 18px/1 var(--display);color:var(--ink);margin-left:6px}
 /* idle drift: every popup gets its own path, speed and start point from site.js, so they never move together */
-.float{--b1x:0px;--b1y:-8px;--b2x:0px;--b2y:-3px;--br1:0deg;--br2:0deg;animation:bob var(--bt,8s) ease-in-out var(--bd,0s) infinite}
-@keyframes bob{0%,100%{translate:0 0;rotate:0deg}33%{translate:var(--b1x) var(--b1y);rotate:var(--br1)}66%{translate:var(--b2x) var(--b2y);rotate:var(--br2)}}
+.float{--b1x:0px;--b1y:-8px;--b2x:0px;--b2y:-3px;margin-top:-50px;animation:bob var(--bt,8s) ease-in-out var(--bd,0s) infinite}
+@keyframes bob{0%,100%{translate:0 0}33%{translate:var(--b1x) var(--b1y)}66%{translate:var(--b2x) var(--b2y)}}
 @media (max-width:979px){.float{scale:.86}.float.f1{left:-16%;top:38%}.float.f3{right:-16%;top:52%}.float.f4{left:-18%;top:66%}.float.f2{right:-16%;top:80%}}
 @media (max-width:520px){.float{scale:.78}.float.f1{left:-24%}.float.f3{right:-22%}.float.f4{left:-26%}.float.f2{right:-22%}}
 
