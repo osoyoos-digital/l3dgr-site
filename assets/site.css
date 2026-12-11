@@ -4,7 +4,7 @@
   --bg:#0E1311; --bg-2:#111815; --surface:#171E1B; --surface-2:#1D2622; --line:#27312C; --line-2:rgba(255,255,255,.07);
   --ink:#E8EEEA; --ink-2:#B3BFB8; --muted:#85918B;
   --accent:#4FBF93; --accent-ink:#06140E; --accent-soft:#1A3029; --accent-deep:#1F6B52;
-  --sav:#B7A3EC; --want:#2F5E4C;
+  --sav:#B7A3EC; --want:#2F5E4C; --want-bar:color-mix(in srgb,var(--accent) 42%,var(--surface));
   --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
   --body:"Manrope",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --r:22px; --wrap:1160px; --gut:20px;
@@ -48,8 +48,13 @@ p{margin:0}
 .btn:active{transform:scale(.98)}
 .btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 1px rgba(79,191,147,.4),0 10px 30px -8px rgba(79,191,147,.55)}
 .btn-primary:hover{background:#63CBA2;box-shadow:0 0 0 1px rgba(79,191,147,.6),0 14px 40px -8px rgba(79,191,147,.7)}
+/* "Get the app" in the menu: spending green into savings purple */
+.nav .btn-primary{background:linear-gradient(100deg,var(--accent) 15%,var(--sav));box-shadow:0 0 0 1px rgba(160,180,220,.35),0 10px 30px -8px rgba(140,170,200,.5)}
+.nav .btn-primary:hover{background:linear-gradient(100deg,#63CBA2 15%,#C5B5F0);box-shadow:0 0 0 1px rgba(160,180,220,.5),0 14px 40px -8px rgba(140,170,200,.65)}
 .btn-ghost{color:var(--ink);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-grad{position:relative;box-shadow:none}
+.btn-grad::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(100deg,var(--accent) 15%,var(--sav));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .btn-sm{height:40px;padding:0 18px;font-size:14px}
 .btn svg{flex:none}
 .btn .play-sub{display:block;font-size:11px;font-weight:600;opacity:.75;letter-spacing:.02em;margin-bottom:3px}
@@ -66,6 +71,7 @@ p{margin:0}
 .hero-bg{position:absolute;inset:0;z-index:-1}
 .hero-bg video,.hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;filter:saturate(1.1)}
 .hero-bg::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(50% 55% at 92% 88%,rgba(183,163,236,.13),transparent 70%),
   radial-gradient(120% 80% at 75% 40%,transparent 0%,rgba(14,19,17,.55) 55%,var(--bg) 100%),
   linear-gradient(180deg,rgba(14,19,17,.5) 0%,transparent 30%,transparent 65%,var(--bg) 100%)}
 .hero .wrap{display:grid;gap:40px;align-items:center;width:100%}
@@ -131,8 +137,8 @@ p{margin:0}
 .float .nwtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .float .nwtop small{font-size:11px;white-space:nowrap}
 /* the needs / wants split: a rounded bar with a light top edge and darker underside, so it reads as a little 3D tube */
-.float .split{position:relative;display:block;width:100%;height:7px;margin-top:7px;border-radius:4px;background:var(--sav);overflow:hidden;box-shadow:inset 0 -1px 1px rgba(0,0,0,.2),0 1px 0 rgba(255,255,255,.04)}
-.float .split i{display:block;height:100%;background:var(--accent)}
+.float .split{position:relative;display:block;width:100%;height:7px;margin-top:7px;border-radius:4px;background:var(--want-bar);overflow:hidden;box-shadow:inset 0 -1px 1px rgba(0,0,0,.2),0 1px 0 rgba(255,255,255,.04)}
+.float .split i{display:block;height:100%;background:var(--accent);box-shadow:2px 0 0 #18201c}   /* needs: green; wants: muted green, as in the app (purple is savings only) */
 .float .split::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,.05) 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.14))}
 html:not(.no-js) .float{--in:0}
 .float.f2{left:-32%;top:68%;--ry:28deg}
@@ -295,7 +301,6 @@ section{position:relative}
 .savpop b{display:block;font-weight:700;font-size:14.5px;color:var(--ink)}
 .savpop small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .show-art.duo::before{background:radial-gradient(55% 60% at 32% 45%,rgba(79,191,147,.16),transparent 70%),radial-gradient(50% 55% at 70% 62%,rgba(183,163,236,.14),transparent 70%)}
-.duoline{display:block;width:120px;height:3px;margin:0 auto 28px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--sav))}
 
 .mini{display:grid;gap:1px;margin-top:40px;border-radius:var(--r);overflow:hidden;background:var(--line-2);border:1px solid var(--line-2)}
 @media (min-width:640px){.mini{grid-template-columns:repeat(2,1fr)}}
