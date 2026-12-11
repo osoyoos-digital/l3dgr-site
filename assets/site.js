@@ -142,7 +142,7 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
 (() => {
   const e = document.getElementById('entry');
   if (!e || reduce) return;
-  const parts = [...e.querySelectorAll('[data-t]')], sep = e.querySelector('.e-sep:not(.e-sep2)'), want = e.querySelector('.e-want'), caret = e.querySelector('.e-caret');
+  const parts = [...e.querySelectorAll('[data-t]')], sep = e.querySelector('.e-sep'), want = e.querySelector('.e-want'), caret = e.querySelector('.e-caret');
   parts.forEach(p => p.textContent = ''); sep.style.display = 'none'; e.classList.add('typing');
   parts[0].after(caret);
   const type = async () => {
@@ -153,7 +153,7 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
       for (const ch of p.dataset.t) { p.textContent += ch; await wait(95 + Math.random() * 60); }
       await wait(320);
     }
-    e.classList.remove('typing'); want.classList.add('pop'); want.after(caret); caret.classList.add('done');
+    e.classList.add('done'); e.classList.remove('typing');
   };
   new IntersectionObserver(([x], ob) => { if (x.isIntersecting) { ob.disconnect(); type(); } }, { threshold: .6 }).observe(e);
 })();
