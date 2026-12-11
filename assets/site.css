@@ -74,7 +74,8 @@ p{margin:0}
 .proof span{display:inline-flex;align-items:center;gap:7px}
 .proof svg{color:var(--accent)}
 .proof .ast{color:var(--muted);font-size:13px;margin-left:-6px;vertical-align:top;position:relative;top:-2px}
-.proof-note{margin:10px 0 0;font-size:12.5px;font-weight:500;color:var(--muted);opacity:.8}
+.proof-note{margin:18px 0 0;font-size:11.5px;font-weight:500;color:var(--muted)}
+@media (min-width:980px){.proof-note{margin-top:clamp(40px,calc((100svh - 560px) * .4),140px)}}   /* about halfway down to the marquee */
 
 /* phone */
 .stage{position:relative;justify-self:center;width:min(100%,360px)}
