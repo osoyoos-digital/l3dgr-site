@@ -72,34 +72,41 @@ if (reduce) document.querySelectorAll('video').forEach(v => { v.pause(); v.remov
 document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date().getFullYear(); });
 
 
-// hero popups: the first two pop in on load, then scrolling brings in two more and fades them all out, in 3D
+// hero popups: all four pop in (in 3D) once the phone is on screen, then fade out one by one as you scroll
 (() => {
   const hero = document.querySelector('.hero'), fl = [...document.querySelectorAll('.hero .float')];
-  if (!hero || !fl.length || reduce) return;
-  // per popup: pop in on load after `load` ms, or over a scroll window `in`; fade out over a scroll window `out` (fractions of the scroll range)
-  const plan = [{ load: 300, out: [.25, .50] }, { load: 650, out: [.32, .58] }, { in: [.05, .22], out: [.60, .85] }, { in: [.12, .30], out: [.70, .95] }];
+  if (!hero || !fl.length) return;
+  if (reduce) { fl.forEach(el => el.style.setProperty('--in', 1)); return; }
+  // all four pop in on load, top to bottom (DOM order is Coffee, On track, Rent, Needs vs wants); on scroll each fades out in its own
+  // window, nudged a little at random on every visit so they don't leave together
+  const jit = () => (Math.random() - .5) * .12;
+  const plan = [[250, .10], [850, .30], [450, .02], [650, .20]].map(([load, a]) => { const s = Math.max(0, a + jit()); return { load, out: [s, s + .26] }; });
   const clamp = v => Math.min(1, Math.max(0, v)), win = (p, [a, b]) => clamp((p - a) / (b - a));
   const back = t => { const c = 1.6; return t <= 0 ? 0 : t >= 1 ? 1 : 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };   // ease out with a small overshoot: the "pop"
   const inEase = t => t * t * t;
-  const cur = fl.map(() => ({ i: 0, o: 0 })), t0 = performance.now();
+  const stage = fl[0].parentElement, cur = fl.map(() => ({ i: 0, o: 0 }));
+  let t0 = null;   // the pop-in starts once the phone is on screen (on phones it sits below the headline)
+  new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { t0 = performance.now(); ob.disconnect(); kick(); } }, { threshold: .35 }).observe(stage);
   let raf = 0;
   const frame = now => {
     raf = 0;
-    const p = clamp(scrollY / (hero.offsetHeight * .6));
+    // fading starts once the top of the phone has scrolled up to 15% from the top of the screen
+    const r = stage.getBoundingClientRect(), s0 = Math.max(0, r.top + scrollY - innerHeight * .15);
+    const p = clamp((scrollY - s0) / (r.height * .8));
     let moving = false;
     fl.forEach((el, k) => {
       const s = plan[k] || plan[plan.length - 1];
-      const ti = s.load != null ? clamp((now - t0 - s.load) / 650) : win(p, s.in);
+      const ti = t0 == null ? 0 : clamp((now - t0 - s.load) / 650);
       const tgtI = back(ti), tgtO = inEase(win(p, s.out)), c = cur[k];
       // follow the target smoothly, so wheel steps don't make the popups jump
-      c.i += (tgtI - c.i) * (s.load != null && ti < 1 ? 1 : .18); c.o += (tgtO - c.o) * .18;
-      if (Math.abs(tgtI - c.i) > .001 || Math.abs(tgtO - c.o) > .001 || (s.load != null && ti < 1)) moving = true;
+      c.i += (tgtI - c.i) * (ti < 1 ? 1 : .18); c.o += (tgtO - c.o) * .18;
+      if (Math.abs(tgtI - c.i) > .001 || Math.abs(tgtO - c.o) > .001 || (t0 != null && ti < 1)) moving = true;
       el.style.setProperty('--in', c.i.toFixed(4)); el.style.setProperty('--out', c.o.toFixed(4));
     });
     if (moving) raf = requestAnimationFrame(frame);
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
   addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick);
-  fl.slice(0, 2).forEach(el => el.style.setProperty('--in', 0));
+  
   kick();
 })();

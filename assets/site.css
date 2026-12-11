@@ -93,16 +93,17 @@ p{margin:0}
 .float{--in:1;--out:0;--rx:-38deg;--ry:22deg;opacity:calc(var(--in) * (1 - var(--out)));
   transform:translate3d(0,calc((1 - var(--in)) * 36px - var(--out) * 28px),calc((1 - var(--in)) * -160px + var(--out) * 60px)) rotateX(calc((1 - var(--in)) * var(--rx) + var(--out) * 24deg)) rotateY(calc((1 - var(--in)) * var(--ry))) scale(calc(.82 + var(--in) * .18 - var(--out) * .08));
   transform-origin:50% 100%;will-change:transform,opacity;z-index:2}
-.float.f1{left:-14%;top:30%;--ry:28deg;animation:bob 7s ease-in-out infinite}
-.float.f3{right:-16%;top:20%;--ry:-28deg;animation:bob 9s ease-in-out -5s infinite}
-.float.f4{left:-18%;top:64%;--ry:28deg;animation:bob 8.5s ease-in-out -2s infinite}
+.float.f1{left:-30%;top:13%;--ry:28deg;animation:bob 7s ease-in-out infinite}
+.float.f3{right:-26%;top:33%;--ry:-28deg;animation:bob 9s ease-in-out -5s infinite}
+.float.f4{left:-32%;top:55%;--ry:28deg;animation:bob 8.5s ease-in-out -2s infinite}
 .float .split{display:block;width:150px;height:6px;margin:6px 0 5px;border-radius:3px;background:var(--sav);overflow:hidden;opacity:.9}
 .float .split i{display:block;height:100%;background:var(--accent)}
-.float.f3,.float.f4{--in:0}
-.float.f2{right:-12%;top:60%;--ry:-28deg;animation:bob 8s ease-in-out -3s infinite}
+html:not(.no-js) .float{--in:0}
+.float.f2{right:-24%;top:76%;--ry:-28deg;animation:bob 8s ease-in-out -3s infinite}
 .float .amt{font:700 18px/1 var(--display);color:var(--ink);margin-left:6px}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
-@media (max-width:520px){.float.f1{left:-4px;top:26%}.float.f2{right:-4px}.float.f3{right:-4px;top:6%}.float.f4{left:-4px;top:70%}}
+@media (max-width:979px){.float{scale:.86}.float.f1{left:-16%;top:9%}.float.f3{right:-16%;top:31%}.float.f4{left:-18%;top:53%}.float.f2{right:-16%;top:75%}}
+@media (max-width:520px){.float{scale:.78}.float.f1{left:-24%}.float.f3{right:-22%}.float.f4{left:-26%}.float.f2{right:-22%}}
 
 /* ---------- ticker ---------- */
 .ticker{position:relative;padding:14px 0;display:grid;gap:8px;overflow:hidden;
