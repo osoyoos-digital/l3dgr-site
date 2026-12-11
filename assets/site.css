@@ -131,7 +131,7 @@ p{margin:0}
 .float .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
 /* the popups: placed around the phone; site.js drives the 3D pop-in / fade-out from scroll through --in (0..1) and --out (0..1) */
 .hero .stage{perspective:1100px;isolation:isolate}
-.float{--in:1;--out:0;--rx:-38deg;--ry:22deg;--dx:0px;--dy:0px;--rz:0deg;opacity:calc(var(--in) * (1 - var(--out) * var(--out)));
+.float{--in:1;--out:0;--rx:-38deg;--ry:22deg;--dx:0px;--dy:0px;--rz:0deg;opacity:calc(var(--in) * (1 - var(--out) * var(--out)) * var(--a,1));
   /* --in: pop in (tips up from a tilt, from behind); --out: drifts away from the phone's centre (--dx/--dy, set by site.js) and towards you, a perspective zoom, no tilt */
   transform:translate3d(calc(var(--out) * var(--dx)),calc((1 - var(--in)) * 36px + var(--out) * var(--dy)),calc((1 - var(--in)) * -160px + var(--out) * 140px)) rotateX(calc((1 - var(--in)) * var(--rx))) rotateY(calc((1 - var(--in)) * var(--ry))) scale(calc(.82 + var(--in) * .18 + var(--out) * .02));
   transform-origin:50% 100%;will-change:transform,opacity;z-index:2}
@@ -150,7 +150,7 @@ html:not(.no-js) .float{--in:0}
 .hero .float{width:252px;height:68px;box-sizing:border-box}
 /* six popups: three spending (green), three savings (purple); the .back ones sit behind the phone, partly hidden by it */
 .hero h1 .plus{background:linear-gradient(135deg,var(--accent) 20%,var(--sav) 80%);-webkit-background-clip:text;background-clip:text;color:transparent}.hero h1 .sv{color:var(--sav)}
-.hero .hero-phone{z-index:1}.hero .float.back{z-index:0}
+.hero .hero-phone{z-index:1}.hero .float.back{z-index:0;--a:.6;background:rgba(23,30,27,.6)}
 .float.f1{right:calc(83% - 140px);top:7%;--ry:28deg}     /* behind: tucked well under the phone's edge */
 .float.f2{right:calc(84% - 79px);top:30.9%;--ry:28deg}
 .float.f3{left:calc(96% - 104px);top:24.6%;--ry:-28deg}      /* behind */
