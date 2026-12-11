@@ -447,3 +447,5 @@ footer.site .tm{margin-top:18px;font-size:11px;opacity:.5}
 .nf p{color:var(--ink-2);margin:16px 0 32px}
 .final .sub{margin-left:auto;margin-right:auto}
 footer.site a.brand{color:var(--ink)}
+
+.nav-web .gtx{background:linear-gradient(90deg,#69B8A9,var(--sav));-webkit-background-clip:text;background-clip:text;color:transparent}   /* the Web app link: icon and text are one green-to-purple gradient */
