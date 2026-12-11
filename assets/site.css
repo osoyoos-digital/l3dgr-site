@@ -133,26 +133,30 @@ p{margin:0}
   /* --in: pop in (tips up from a tilt, from behind); --out: drifts away from the phone's centre (--dx/--dy, set by site.js) and towards you, a perspective zoom, no tilt */
   transform:translate3d(calc(var(--out) * var(--dx)),calc((1 - var(--in)) * 36px + var(--out) * var(--dy)),calc((1 - var(--in)) * -160px + var(--out) * 140px)) rotateX(calc((1 - var(--in)) * var(--rx))) rotateY(calc((1 - var(--in)) * var(--ry))) scale(calc(.82 + var(--in) * .18 + var(--out) * .02));
   transform-origin:50% 100%;will-change:transform,opacity;z-index:2}
-.float.f1{left:-30%;top:40%;--ry:28deg}
-.float.f3{right:-26%;top:54%;--ry:-28deg}
-.float.f4{right:-24%;top:82%;--ry:-28deg}
 .float .nw{flex:1;min-width:0}
 .float .nwtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .float .nwtop small{font-size:11px;white-space:nowrap}
 /* the needs / wants split: a rounded bar with a light top edge and darker underside, so it reads as a little 3D tube */
 .float .split{position:relative;display:block;width:100%;height:7px;margin-top:7px;border-radius:4px;background:var(--want-bar);overflow:hidden;box-shadow:inset 0 -1px 1px rgba(0,0,0,.2),0 1px 0 rgba(255,255,255,.04)}
-.float .split i{display:block;height:100%;background:var(--accent);box-shadow:2px 0 0 #18201c}   /* needs: green; wants: muted green, as in the app (purple is savings only) */
+.float .split i{display:block;height:100%;background:var(--accent);box-shadow:2px 0 0 #18201c}
+.float.sav .split{background:rgba(183,163,236,.16)}.float.sav .split i{background:var(--sav);box-shadow:none}   /* needs: green; wants: muted green, as in the app (purple is savings only) */
 .float .split::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,.05) 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.14))}
 html:not(.no-js) .float{--in:0}
-.float.f2{left:-32%;top:68%;--ry:28deg}
 .float .amt{font:700 18px/1 var(--display);color:var(--ink);margin-left:auto;padding-left:6px}
 /* idle drift: every popup gets its own path, speed and start point from site.js, so they never move together */
-.float{--b1x:0px;--b1y:-8px;--b2x:0px;--b2y:-3px;margin-top:-75px;animation:bob var(--bt,8s) ease-in-out var(--bd,0s) infinite}
-.float.f2,.float.f4{margin-top:-93px}
-.hero .float{width:252px;height:68px;box-sizing:border-box}   /* all four the same width */   /* the lower two sit a little closer to the upper two */
+.float{--b1x:0px;--b1y:-8px;--b2x:0px;--b2y:-3px;animation:bob var(--bt,8s) ease-in-out var(--bd,0s) infinite}
+.hero .float{width:252px;height:68px;box-sizing:border-box}
+/* six popups: three spending (green), three savings (purple); the .back ones sit behind the phone, partly hidden by it */
+.hero .hero-phone{z-index:1}.hero .float.back{z-index:0}
+.float.f1{right:calc(83% - 10px);top:1.5%;--ry:28deg}     /* behind: only 14px tucked under the phone's edge */
+.float.f2{right:calc(84% - 79px);top:30.9%;--ry:28deg}
+.float.f3{left:calc(96% - 14px);top:24.6%;--ry:-28deg}      /* behind */
+.float.f4{left:calc(90.5% - 118px);top:48.5%;--ry:-28deg}
+.float.f5{right:calc(93.5% - 105px);top:67.7%;--ry:28deg}
+.float.f6{left:calc(82.4% - 14px);top:70.8%;--ry:-28deg}    /* behind */
+@media (max-width:979px){.float{scale:.86}}
+@media (max-width:520px){.float{scale:.78}.hero .float.back{display:none}}   /* phones: no room beside the phone, so only the three in front */
 @keyframes bob{0%,100%{translate:0 0}33%{translate:var(--b1x) var(--b1y)}66%{translate:var(--b2x) var(--b2y)}}
-@media (max-width:979px){.float{scale:.86}.float.f1{left:-16%;top:38%}.float.f3{right:-16%;top:52%}.float.f2{left:-18%;top:66%}.float.f4{right:-16%;top:80%}}
-@media (max-width:520px){.float{scale:.78}.float.f1{left:-24%}.float.f3{right:-22%}.float.f2{left:-26%}.float.f4{right:-22%}}
 
 /* ---------- ticker ---------- */
 .ticker{position:relative;padding:14px 0;display:grid;gap:8px;overflow:hidden;

@@ -77,10 +77,10 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
   const hero = document.querySelector('.hero'), fl = [...document.querySelectorAll('.hero .float')];
   if (!hero || !fl.length) return;
   if (reduce) { fl.forEach(el => el.style.setProperty('--in', 1)); return; }
-  // all four pop in on load, top to bottom (DOM order is Coffee, On track, Rent, Needs vs wants); on scroll each fades out in its own
+  // all six pop in on load, roughly top to bottom (DOM order: Trip fund, Groceries, Rent, Emergency fund, New laptop, On track); on scroll each fades out in its own
   // window, nudged a little at random on every visit so they don't leave together
   const jit = () => (Math.random() - .5) * .12;
-  const plan = [[250, .06], [650, .11], [450, .02], [850, .16]].map(([load, a]) => { const s = Math.max(0, a + jit()); return { load, out: [s, s + .4] }; });
+  const plan = [[200, .04], [550, .1], [400, .0], [700, .14], [850, .08], [1000, .18]].map(([load, a]) => { const s = Math.max(0, a + jit()); return { load, out: [s, s + .4] }; });
   const rnd = (a, b) => a + Math.random() * (b - a), px = v => v.toFixed(1) + 'px', deg = v => v.toFixed(1) + 'deg';
   // idle drift: a random loop per popup (path, speed, start point)
   fl.forEach(el => {
@@ -88,6 +88,18 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
     set('--b1x', px(rnd(-6, 6))); set('--b1y', px(rnd(-13, -5))); set('--b2x', px(rnd(-6, 6))); set('--b2y', px(rnd(-6, 3)));
     const t = rnd(6.5, 10.5); set('--bt', t.toFixed(2) + 's'); set('--bd', (-rnd(0, t)).toFixed(2) + 's');
   });
+  // keep every popup on screen: nudge it in with a margin when the window is narrower than the layout
+  // popups placed with right: are moved with margin-right, those placed with left: with margin-left
+  fl.forEach(el => { const l0 = el.offsetLeft; el.style.marginLeft = '10px'; el.dataset.side = el.offsetLeft !== l0 ? 'l' : 'r'; el.style.marginLeft = ''; });
+  const fit = () => {
+    const sx = stage.getBoundingClientRect().left, vw = document.documentElement.clientWidth, pad = 12;
+    fl.forEach(el => {
+      el.style.margin = '';
+      const sc = parseFloat(getComputedStyle(el).scale) || 1, w = el.offsetWidth * sc, c = sx + el.offsetLeft + el.offsetWidth / 2;
+      const l = c - w / 2, r = c + w / 2, d = r > vw - pad ? vw - pad - r : l < pad ? pad - l : 0;
+      if (d) { if (el.dataset.side === 'l') el.style.marginLeft = px(d); else el.style.marginRight = px(-d); }
+    });
+  };
   // the fly-out: each popup moves straight away from the phone's centre (a random distance) while it zooms towards you
   const aim = () => fl.forEach(el => {
     const W = stage.offsetWidth, H = stage.offsetHeight;
@@ -120,8 +132,8 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
     if (moving) raf = requestAnimationFrame(frame);
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { aim(); kick(); });
-  aim(); kick();
+  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { fit(); aim(); kick(); });
+  fit(); aim(); kick();
 })();
 
 
