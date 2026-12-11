@@ -177,8 +177,8 @@ section{position:relative}
 .flow.anim .tick{transform:scale(calc(.4 + var(--tp, 1) * .6)) rotate(calc((1 - var(--tp, 1)) * -90deg))}
 .steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-auto-rows:1fr;gap:4px}
 .steps li{position:relative;display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0}
-/* quiet dividers between the steps only, under the text column */
-.steps li+li::before{content:"";position:absolute;top:0;left:60px;right:0;height:1px;background:var(--line-2)}
+/* quiet dividers between the steps only */
+.steps li+li::before{content:"";position:absolute;top:var(--sep,0px);left:0;right:0;height:1px;background:var(--line-2)}   /* site.js sets --sep: halfway between the text above and below */
 .steps .n{font:700 15px/1 var(--display);color:var(--accent);width:36px;height:36px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center}
 .steps h3{font-size:20px;letter-spacing:-.01em;margin:6px 0 4px}
 .steps p{color:var(--ink-2);font-size:16px}

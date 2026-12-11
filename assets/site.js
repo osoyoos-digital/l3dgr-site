@@ -124,3 +124,15 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
   aim(); kick();
 })();
 
+
+// "How it works" steps: put each divider exactly halfway between the text above it (the description) and the text below (the next title)
+(() => {
+  const lis = [...document.querySelectorAll('.steps li')];
+  if (lis.length < 2) return;
+  const place = () => lis.forEach((li, i) => {
+    if (!i) return;
+    const a = lis[i - 1].querySelector('p').getBoundingClientRect(), b = li.querySelector('h3').getBoundingClientRect(), top = li.getBoundingClientRect().top;
+    li.style.setProperty('--sep', ((a.bottom + b.top) / 2 - top - .5).toFixed(1) + 'px');
+  });
+  place(); addEventListener('resize', place); document.fonts && document.fonts.ready.then(place);
+})();
