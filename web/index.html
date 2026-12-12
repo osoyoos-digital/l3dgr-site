@@ -2057,11 +2057,14 @@ const Store = {
       // lifetime is a one-time product, kept (never consumed); a subscription it replaces is canceled by the user in Google Play
       const o = per === 'l' ? { productIdentifier: STORE_LIFE[t], productType:'inapp', quantity:1, isConsumable:false, autoAcknowledgePurchases:true }
         : { productIdentifier: STORE_SKU[t], planIdentifier: STORE_PLAN[per === 'y' ? 'y' : 'm'], productType:'subs', quantity:1, autoAcknowledgePurchases:true };
+      // ask Play for the current subscriptions first: one bought moments ago (Plus, then straight to Pro) isn't in Store.owned yet
+      if (per !== 'l') { const r = await Store.api().getPurchases({ productType:'subs' }).catch(() => null); if (Array.isArray(r?.purchases)) Store.owned = r.purchases.filter(Store.bought); }
       const old = per !== 'l' && Store.owned.find(x => x.productIdentifier !== o.productIdentifier && x.purchaseToken);   // Plus to Pro: what's left of Plus counts toward Pro
       if (old) Object.assign(o, { oldPurchaseToken: old.purchaseToken, oldProductIdentifier: old.productIdentifier, replacementMode:'WITH_TIME_PRORATION' });
       const x = await Store.api().purchaseProduct(o);
       if (x?.purchaseState != null && !Store.bought(x)) { toast('Payment pending. Your plan starts once Google confirms it.'); return false; }
       if (per === 'l') Store.life = [...Store.life, { productIdentifier: o.productIdentifier, purchaseToken: x?.purchaseToken }];
+      else Store.owned = [...Store.owned.filter(y => y.purchaseToken !== o.oldPurchaseToken && y.productIdentifier !== o.productIdentifier), { productIdentifier: o.productIdentifier, purchaseToken: x?.purchaseToken }];   // known at once, so an upgrade right after replaces it
       Store.boughtAt = Date.now(); lsSet('plan', t); lsSet('pro', null);
       return true;
     } catch(e){
