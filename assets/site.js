@@ -46,16 +46,7 @@ if (flow && !reduce) {
       s.style.setProperty('--p', ease(t).toFixed(3));
       if (i === steps.length - 1 && tick) tick.style.setProperty('--tp', ease(Math.min(1, Math.max(0, (t - .5) / .5))).toFixed(3));
     });
-    // once the line is complete, the 1-2-3 steps below light up in turn, like an echo; scrolling back up re-arms it
-    if (q >= 1 && !echoed) { echoed = true; echo(); }
-    else if (q < .3) echoed = false;
   };
-  const items = [...document.querySelectorAll('.steps li')];
-  let echoed = false;
-  const echo = () => items.forEach((li, i) => {
-    setTimeout(() => li.classList.add('lit'), 250 + i * 650);
-    setTimeout(() => li.classList.remove('lit'), 250 + i * 650 + 1000);
-  });
   const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
   addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick); kick();
 } else if (flow) flow.classList.remove('anim');

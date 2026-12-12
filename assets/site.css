@@ -218,11 +218,6 @@ section{position:relative}
 .steps .n{font:700 15px/1 var(--display);color:var(--accent);width:36px;height:36px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center}
 .steps h3{font-size:19px;letter-spacing:-.01em;margin:5px 0 3px}
 .steps p{color:var(--ink-2);font-size:16px}
-/* the echo: each step's number and title turn green for a moment, fading in and out (site.js adds .lit) */
-.steps .n{transition:background .6s ease,color .6s ease,box-shadow .6s ease}
-.steps h3{transition:color .6s ease}
-.steps li.lit .n{background:var(--accent);color:var(--accent-ink);box-shadow:0 0 18px -2px rgba(79,191,147,.7)}
-.steps li.lit h3{color:var(--accent)}
 .how-visual{position:relative;display:flex;justify-content:center}
 /* rendered phone (transparent, with its own glow and shadow); wider than its box so the phone itself is 330px */
 .add-phone{width:min(76%,330px)}
@@ -260,7 +255,7 @@ section{position:relative}
 .pair-head h3{margin:0;font:700 clamp(26px,3.2vw,40px)/1.12 var(--display);letter-spacing:-.03em;color:var(--ink)}
 .pair-head h3 span{color:var(--muted)}
 .pair .when{text-align:center;color:var(--ink-2);font-size:15px;margin:18px 0 0}
-.pair .when span{display:inline-block;margin-right:10px;padding:5px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line-2);font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.pair .when b{color:var(--ink);font-weight:600}
 .pg{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .pc{border-radius:var(--r);padding:24px 26px 10px}
 .pc.them{background:repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 10px,transparent 10px 20px),var(--bg);border:1px dashed rgba(255,255,255,.12)}
@@ -279,7 +274,7 @@ section{position:relative}
 .pc dt{color:var(--muted);white-space:nowrap}
 .pc dd{margin:0;display:flex;align-items:center;gap:10px;text-align:right}
 .pc.them dd{color:var(--muted)}.pc.us dd{color:var(--ink);font-weight:600}
-.pc .tag{font:700 12.5px/1 var(--body);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.pc .tag{display:inline-flex;align-items:center;gap:5px;font:700 12.5px/1 var(--body);padding:6px 10px;border-radius:999px;white-space:nowrap}
 .pc .tag.bad{color:#d9776c;background:rgba(232,110,98,.1);box-shadow:inset 0 0 0 1px rgba(232,110,98,.22)}
 .pc .tag.ok{color:var(--accent);background:rgba(79,191,147,.14);box-shadow:inset 0 0 0 1px rgba(79,191,147,.3)}
 @media (max-width:759px){
