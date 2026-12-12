@@ -50,7 +50,7 @@ p{margin:0}
 .btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 1px rgba(79,191,147,.4),0 10px 30px -8px rgba(79,191,147,.55)}
 .btn-primary:hover{background:#63CBA2;box-shadow:0 0 0 1px rgba(79,191,147,.6),0 14px 40px -8px rgba(79,191,147,.7)}
 /* "Get the app" in the menu: spending green into savings purple */
-.nav .btn-primary{background:linear-gradient(100deg,var(--accent) 15%,var(--sav));box-shadow:0 0 0 1px rgba(160,180,220,.35),-10px 10px 26px -10px rgba(79,191,147,.5),10px 10px 26px -10px rgba(183,163,236,.5);transition:box-shadow .6s ease,filter .6s ease,transform .2s}
+.nav .btn-primary{background:linear-gradient(100deg,var(--accent) 15%,var(--sav) 78%);box-shadow:0 0 0 1px rgba(160,180,220,.35),-10px 10px 26px -10px rgba(79,191,147,.5),10px 10px 26px -10px rgba(183,163,236,.5);transition:box-shadow .6s ease,filter .6s ease,transform .2s}
 .nav .btn-primary:hover{filter:brightness(1.07);box-shadow:0 0 0 1px rgba(160,180,220,.5),-14px 8px 34px -6px rgba(79,191,147,.64),14px 8px 34px -6px rgba(183,163,236,.64);transition-duration:.25s}   /* the glow takes the button's own green and purple; it fades out slower than it comes in */
 .btn-ghost{color:var(--ink);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .btn-ghost:hover{background:rgba(255,255,255,.1)}
