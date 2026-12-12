@@ -352,30 +352,32 @@ section{position:relative}
 .plan{position:relative;border-radius:26px;background:var(--surface);border:1px solid var(--line-2);display:flex;flex-direction:column;transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1),border-color .5s ease}
 .pl-hero{position:relative;isolation:isolate;overflow:hidden;padding:24px 26px 22px;border-radius:25px 25px 0 0}   /* clips its own art now that the card lets its hover glow spill out */
 /* Plus and Pro: on hover a soft glow in the plan's color, with slowly turning rays like the How it works phone */
-@property --pa{syntax:'<angle>';inherits:false;initial-value:0deg}
-@property --pb{syntax:'<angle>';inherits:false;initial-value:40deg}
-@property --pc{syntax:'<angle>';inherits:false;initial-value:0deg}
-@property --pi{syntax:'<number>';inherits:false;initial-value:1}
 .plans{position:relative;isolation:isolate}
-/* each glow sits above all the cards but has its own card cut out of it, so it washes over the neighbors and always looks like it is behind its own card, even while fading */
+/* Plus/Pro hover glow: the How it works phone glow (same image, same turning ray masks, same breathing), tinted in the plan's color.
+   The phone in that image sits at x 27.6-71.5%, y 13.4-85.9%, so the glow box is sized to put that spot exactly on the card.
+   The box sits above all three cards with its own card cut out, so it washes over the neighbors but always stays behind its own card. */
 .plan.plus:hover{border-color:rgba(242,211,94,.5)}.plan.pro:hover{border-color:rgba(245,162,90,.55)}
+.pgl{display:none}
 @media (min-width:960px){
-  /* two sets of rays at different widths and spacings drift against each other, over a softly uneven halo, so the pattern slowly changes instead of just spinning; the whole glow breathes too */
-  .plans::before,.plans::after{content:"";position:absolute;top:-120px;bottom:-120px;width:calc((100% - 32px) / 3 + 240px);z-index:3;pointer-events:none;opacity:0;transition:opacity .9s ease;
-    background:
-      repeating-conic-gradient(from var(--pa),rgba(var(--gc),0) 0deg,rgba(var(--gc),calc(.17 * var(--pi))) 4deg,rgba(var(--gc),0) 9deg,rgba(var(--gc),0) 17deg),
-      repeating-conic-gradient(from var(--pb),rgba(var(--gc),0) 0deg,rgba(var(--gc),calc(.14 * var(--pi))) 7deg,rgba(var(--gc),0) 15deg,rgba(var(--gc),0) 29deg),
-      conic-gradient(from var(--pc),rgba(var(--gc),.05) 0deg,rgba(var(--gc),.16) 50deg,rgba(var(--gc),.04) 110deg,rgba(var(--gc),.13) 170deg,rgba(var(--gc),.06) 235deg,rgba(var(--gc),.17) 300deg,rgba(var(--gc),.05) 360deg),
-      radial-gradient(farthest-side,rgba(var(--gc),calc(.24 * var(--pi))),rgba(var(--gc),.1) 75%,transparent);
-    -webkit-mask:radial-gradient(farthest-side,#000 64%,transparent),linear-gradient(#000 0 0) 120px 120px/calc(100% - 240px) calc(100% - 240px) no-repeat;-webkit-mask-composite:source-out;
-    mask:radial-gradient(farthest-side,#000 64%,transparent),linear-gradient(#000 0 0) 120px 120px/calc(100% - 240px) calc(100% - 240px) no-repeat;mask-composite:subtract;
-    filter:blur(8px);animation:plRay 140s linear infinite,plBreathe 9s ease-in-out infinite alternate;animation-play-state:paused}
-  .plans::before{--gc:242,211,94;left:calc((100% - 32px) / 3 + 16px - 120px)}   /* Plus, middle column */
-  .plans::after{--gc:245,162,90;left:calc((100% - 32px) / 3 * 2 + 32px - 120px)}   /* Pro, right column */
-  .plans:has(.plan.plus:hover)::before,.plans:has(.plan.pro:hover)::after{opacity:1;animation-play-state:running;transition-duration:.4s}
+  .pgl{display:block;position:absolute;z-index:3;pointer-events:none;opacity:0;transition:opacity .9s ease;
+    top:-18.48%;height:137.93%;width:calc((100% - 32px) / 3 * 2.2805);
+    -webkit-mask:linear-gradient(#000 0 0),linear-gradient(#000 0 0) 49.15% 48.73%/43.85% 72.5% no-repeat;-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0),linear-gradient(#000 0 0) 49.15% 48.73%/43.85% 72.5% no-repeat;mask-composite:exclude}
+  .pgl.plus{--gc:#F2D35E;left:calc((100% - 32px) / 3 + 16px - (100% - 32px) / 3 * .6294)}
+  .pgl.pro{--gc:#F5A25A;left:calc((100% - 32px) / 3 * 2 + 32px - (100% - 32px) / 3 * .6294)}
+  .pgl i{position:absolute;inset:0;background:var(--gc);--cx:49.5%;--cy:49.7%;transform-origin:var(--cx) var(--cy);
+    -webkit-mask:url(/assets/img/add-phone-glow.webp?v=2) 0 0/100% 100% no-repeat;mask:url(/assets/img/add-phone-glow.webp?v=2) 0 0/100% 100% no-repeat;
+    animation:glowbreathe2 11s ease-in-out infinite alternate;animation-play-state:paused}
+  .pgl i.l2,.pgl i.l3{animation:rayA 34s linear infinite;animation-play-state:paused;opacity:.9;
+    -webkit-mask:url(/assets/img/add-phone-glow.webp?v=2) 0 0/100% 100% no-repeat,conic-gradient(from var(--ga) at var(--cx) var(--cy),#000 0deg,transparent 30deg,transparent 60deg,#000 95deg,transparent 135deg,transparent 160deg,#000 200deg,transparent 235deg,transparent 265deg,#000 305deg,transparent 340deg,#000 360deg);-webkit-mask-composite:source-in;
+    mask:url(/assets/img/add-phone-glow.webp?v=2) 0 0/100% 100% no-repeat,conic-gradient(from var(--ga) at var(--cx) var(--cy),#000 0deg,transparent 30deg,transparent 60deg,#000 95deg,transparent 135deg,transparent 160deg,#000 200deg,transparent 235deg,transparent 265deg,#000 305deg,transparent 340deg,#000 360deg);mask-composite:intersect}
+  .pgl i.l3{animation:rayB 47s linear infinite;animation-play-state:paused;opacity:.75;transform:rotate(7deg) scale(1.03);
+    -webkit-mask:url(/assets/img/add-phone-glow.webp?v=2) 0 0/100% 100% no-repeat,conic-gradient(from var(--gb) at var(--cx) var(--cy),transparent 0deg,#000 40deg,transparent 85deg,transparent 120deg,#000 165deg,transparent 205deg,transparent 230deg,#000 280deg,transparent 320deg,transparent 360deg);-webkit-mask-composite:source-in;
+    mask:url(/assets/img/add-phone-glow.webp?v=2) 0 0/100% 100% no-repeat,conic-gradient(from var(--gb) at var(--cx) var(--cy),transparent 0deg,#000 40deg,transparent 85deg,transparent 120deg,#000 165deg,transparent 205deg,transparent 230deg,#000 280deg,transparent 320deg,transparent 360deg);mask-composite:intersect}
+  .pgl.plus i.l2{animation-delay:-9s}.pgl.plus i.l3{animation-delay:-20s}.pgl.pro i.l2{animation-delay:-22s}.pgl.pro i.l3{animation-delay:-6s}
+  .plans:has(.plan.plus:hover) .pgl.plus,.plans:has(.plan.pro:hover) .pgl.pro{opacity:1;transition-duration:.4s}
+  .plans:has(.plan.plus:hover) .pgl.plus i,.plans:has(.plan.pro:hover) .pgl.pro i{animation-play-state:running}
 }
-@keyframes plRay{to{--pa:360deg;--pb:-200deg;--pc:120deg}}
-@keyframes plBreathe{from{--pi:.7}to{--pi:1.15}}
 .pl-hero::before,.pl-hero::after{content:"";position:absolute;z-index:-1;pointer-events:none}
 .pl-hero::before{left:0;top:0;width:480px;height:340px}
 .pl-name{display:inline-block;margin:0 0 0 -7px;padding:3px 9px 5px;border-radius:12px;font:800 28px/1.05 var(--display);letter-spacing:-.02em}
@@ -456,7 +458,7 @@ footer.site .tm{margin-top:18px;font-size:11px;opacity:.5}
 @media (prefers-reduced-motion:reduce){
   .hero-phone .pglow,.add-phone .pglow{animation:none}
   .pglow.l2,.pglow.l3{display:none}
-  .plans::before,.plans::after{animation:none}
+  .pgl i{animation:none!important}
   .hero-phone .pbody,.hero-phone .pshadow,.hero-phone .pglows{animation:none}
   .pglow:not(.l2):not(.l3){opacity:1}
   .pair.rv .pc dl div,.pair.rv .pc .tx{opacity:1;transform:none;transition:none}
