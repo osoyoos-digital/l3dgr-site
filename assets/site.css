@@ -129,7 +129,8 @@ p{margin:0}
 .pglow.l2{opacity:.75;-webkit-mask:conic-gradient(from var(--ga) at var(--cx) var(--cy),#000 0deg,transparent 30deg,transparent 60deg,#000 95deg,transparent 135deg,transparent 160deg,#000 200deg,transparent 235deg,transparent 265deg,#000 305deg,transparent 340deg,#000 360deg);mask:conic-gradient(from var(--ga) at var(--cx) var(--cy),#000 0deg,transparent 30deg,transparent 60deg,#000 95deg,transparent 135deg,transparent 160deg,#000 200deg,transparent 235deg,transparent 265deg,#000 305deg,transparent 340deg,#000 360deg);animation:rayA 34s linear infinite}
 .pglow.l3{opacity:.6;transform:rotate(7deg) scale(1.03);-webkit-mask:conic-gradient(from var(--gb) at var(--cx) var(--cy),transparent 0deg,#000 40deg,transparent 85deg,transparent 120deg,#000 165deg,transparent 205deg,transparent 230deg,#000 280deg,transparent 320deg,transparent 360deg);mask:conic-gradient(from var(--gb) at var(--cx) var(--cy),transparent 0deg,#000 40deg,transparent 85deg,transparent 120deg,#000 165deg,transparent 205deg,transparent 230deg,#000 280deg,transparent 320deg,transparent 360deg);animation:rayB 47s linear infinite}
 .add-phone .pglow.l2{animation-delay:-9s}.add-phone .pglow.l3{animation-delay:-20s}
-.add-phone .pglow.l2{opacity:.9}.add-phone .pglow.l3{opacity:.75}.add-phone .pglow:not(.l2):not(.l3){animation-name:glowbreathe2}   /* a touch stronger on the How it works phone */
+.hero-phone .pglow.l2{animation-delay:-3s}.hero-phone .pglow.l3{animation-delay:-14s}
+.pglow.l2{opacity:.9}.pglow.l3{opacity:.75}.pglow:not(.l2):not(.l3){animation-name:glowbreathe2}   /* the hero phone glows as strongly as the How it works phone */   /* a touch stronger on the How it works phone */
 @keyframes glowbreathe2{from{opacity:.45}to{opacity:.7}}
 @keyframes rayA{to{--ga:360deg}}
 @keyframes rayB{from{--gb:360deg}to{--gb:0deg}}
