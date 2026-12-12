@@ -83,7 +83,7 @@ p{margin:0}
 .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
 .hero h1{font-size:clamp(38px,5vw,68px);margin:0 0 22px}
 .hero h1 .l3{white-space:nowrap}   /* three lines: "spending + savings." never breaks */
-.hero .wrap>div:first-child{container-type:inline-size}.hero h1{font-size:min(clamp(38px,5vw,68px),10.1cqi)}   /* the headline scales with its column so that line always fits */
+.hero .wrap>div:first-child{container-type:inline-size}.hero h1{font-size:min(clamp(38px,5vw,68px),10cqi)}   /* the headline scales with its column so that line always fits */
 .hero h1 em{font-style:normal;color:var(--accent)}
 .lede{font-size:clamp(18px,2vw,21px);color:var(--ink-2);max-width:34em}
 .lede b{color:var(--ink);font-weight:600}
@@ -149,7 +149,7 @@ html:not(.no-js) .float{--in:0}
 .float{--b1x:0px;--b1y:-8px;--b2x:0px;--b2y:-3px;animation:bob var(--bt,8s) ease-in-out var(--bd,0s) infinite}
 .hero .float{width:252px;height:68px;box-sizing:border-box}
 /* six popups: three spending (green), three savings (purple); the .back ones sit behind the phone, partly hidden by it */
-.hero h1 .plus{background:linear-gradient(135deg,var(--accent) 20%,var(--sav) 80%);-webkit-background-clip:text;background-clip:text;color:transparent}.hero h1 .sv{color:var(--sav)}
+.hero h1 .plus{background:linear-gradient(90deg,var(--accent),var(--sav));-webkit-background-clip:text;background-clip:text;color:transparent}.hero h1 .sv{color:var(--sav)}
 .hero .hero-phone{z-index:1}.hero .float.back{z-index:0;--a:.6;background:rgba(23,30,27,.6)}
 .float.f1{right:calc(83% - 140px);top:7%;--ry:28deg}     /* behind: tucked well under the phone's edge */
 .float.f2{right:calc(84% - 79px);top:30.9%;--ry:28deg}
