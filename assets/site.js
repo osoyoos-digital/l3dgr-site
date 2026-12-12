@@ -80,7 +80,7 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
   // all four pop in once the phone has landed, roughly top to bottom (DOM order: Groceries, Emergency fund, Rent, Trip fund); on scroll each fades out in its own
   // window, nudged a little at random on every visit so they don't leave together
   const jit = () => (Math.random() - .5) * .12;
-  const plan = [[900, .04], [1050, .12], [1250, .0], [1450, .16]].map(([load, a]) => { const s = Math.max(0, a + jit()); return { load, out: [s, s + .4] }; });
+  const plan = [[550, .04], [700, .12], [900, .0], [1100, .16]].map(([load, a]) => { const s = Math.max(0, a + jit()); return { load, out: [s, s + .4] }; });
   const rnd = (a, b) => a + Math.random() * (b - a), px = v => v.toFixed(1) + 'px', deg = v => v.toFixed(1) + 'deg';
   // idle drift: a random loop per popup (path, speed, start point)
   fl.forEach(el => {
