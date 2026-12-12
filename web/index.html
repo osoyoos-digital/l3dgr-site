@@ -2360,9 +2360,9 @@ function webGate(msg, busy){
   if (g && msg === undefined && busy === undefined) return;
   if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.append(g); document.documentElement.classList.add('gated'); }
   g.innerHTML = `<div class="gbox"><img src="icon-192.png" width="72" height="72" alt=""><h1>L3dgr on the web</h1>
-    ${busy ? '<p>Opening your budget…</p>' : `<p>${esc(msg || 'Your budget on a bigger screen, in step with your phone. Comes with L3dgr Pro.')}</p>
+    ${busy ? '<p>Opening your budget…</p>' : `<p>${esc(msg || 'Your budget on a bigger screen, synced with your phone. Comes with L3dgr Pro.')}</p>
     <button type="button" class="btn" id="g-in">${ICON_G}Continue with Google</button>
-    <p class="fine">Use the Google account you sync with on your phone (Profile, in the app)</p>`}
+    <p class="fine">Sign in with the same Google account you use for sync in the Android app. You can check which one in Profile.</p>`}
     <p class="fine glinks"><a href="/">About L3dgr</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></p></div>`;
   g.querySelector('#g-in')?.addEventListener('click', () => Sync.connect());
 }
