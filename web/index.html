@@ -1539,15 +1539,16 @@ html.booting.booted #boot::before,html.booting.booted #boot::after{opacity:0}
     requestAnimationFrame(function(){ r.classList.add('vid'); }); };
   var vidReady = function(){ vidOk = true; showVid(); };
   var frames = 0, onFrame = function(){ if (++frames >= 6) vidReady(); else v.requestVideoFrameCallback(onFrame); };
-  var play = function(src){ v.src = src; var p = v.play(); if (p && p.catch) p.catch(function(){});
+  // if the app has already moved on to another video (v.dataset.v changed), a late-loading start-up video mustn't replace it
+  var play = function(src){ if (v.dataset.v === bootSrc) v.src = src; var p = v.play(); if (p && p.catch) p.catch(function(){});
     if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame); else v.addEventListener('playing', function(){ setTimeout(vidReady, 150); }, { once:true }); };
   // The start-up plays the animated background you've picked, if your plan includes it and it has its own video; otherwise
   // Flow (no pick, a still, a stand-in, or the Free plan). Keep in step with BGV_FILES / BGS and bgChoice() further down.
   var src = 'bg.mp4';
   try { var BOOTV = { circuit:['bg-circuit.mp4', 1], glass:['bg-glass.mp4', 1], silk:['bg-silk.mp4', 1], nebula:['bg-nebula.mp4', 2] }, ls = function(k){ return JSON.parse(localStorage.getItem('l3dgr:' + k)); },
-    pl = ls('plan'), rank = pl === 'pro' ? 2 : pl === 'plus' ? 1 : ls('pro') ? 2 : 0, pk = BOOTV[ls('bgpick')];
+    pl = ls('plan'), rv = ls('review'), rank = pl === 'pro' || rv === 'pro' ? 2 : pl === 'plus' || rv ? 1 : ls('pro') ? 2 : 0, pk = BOOTV[ls('bgpick')];   // same plan rules as Billing.tier(), review/tester codes included
     if (pk && rank >= pk[1]) { src = pk[0]; if (pk === BOOTV.circuit) r.dataset.bgv = 'circuit'; } } catch(e){}
-  v.dataset.v = src;   // so the app script sees this video is already the right one, and doesn't swap it mid start-up
+  v.dataset.v = src; var bootSrc = src;   // so the app script sees this video is already the right one, and doesn't swap it mid start-up
   try { fetch(src).then(function(res){ if (!res.ok) throw 0; return res.blob(); })
     .then(function(b){ play(URL.createObjectURL(b)); }, function(){ play(src); }); } catch(e){ play(src); }
   setTimeout(vidReady, 7000);   // never wait longer than this: the app comes in without the video
@@ -5508,13 +5509,13 @@ function armBin(btn, err, doIt){
 }
 function openGroup(g){
   const isNew = !g;
-  const used = new Set(groups().map(x => x.slot));
+  // color slots belong to expense groups only (savings groups are all purple)
+  const used = new Set(groups().filter(x => !x.savings && x.id !== g?.id).map(x => x.slot));
   g = g || { id: newId(), name:'', slot: [1,2,3,4,5,6,7,8].find(n => !used.has(n)), savings: SAV() };
   const inUse = cats().some(c => c.groupId === g.id);
   openSheet(`<form id="gf" novalidate>
     <h2>${isNew ? 'New group' : 'Edit group'}<button type="button" class="x" data-close>Cancel</button></h2>
     <div class="fields"><label class="f wide">Name<input id="g-name" type="text" value="${esc(g.name)}" maxlength="30"></label></div>
-    <label class="toggle"><input type="checkbox" id="g-sav" ${g.savings?'checked':''}><span>Savings group<small>Money put away, kept out of spending</small></span></label>
     <p class="err" id="g-err"></p>
     <div class="actions">${isNew ? '' : '<button type="button" class="btn danger" id="g-del">Delete</button>'}<span class="grow1"></span><button class="btn primary" type="submit">${isNew?'Add group':'Save'}</button></div>
   </form>`, p => {
@@ -5530,8 +5531,9 @@ function openGroup(g){
       ev.preventDefault();
       const name = p.querySelector('#g-name').value.trim();
       if (!name) { p.querySelector('#g-err').textContent = 'Give it a name'; return; }
-      const savings = p.querySelector('#g-sav').checked;
-      if (isNew) S.config.groups.push({ ...g, name, savings }); else Object.assign(groupById(g.id), { name, savings });
+      // a group belongs to the side it was made on (Expenses or Savings), so there's no switch for it
+      const savings = !!g.savings, slot = g.slot;
+      if (isNew) S.config.groups.push({ ...g, name, savings, slot }); else Object.assign(groupById(g.id), { name, savings, slot });
       saveConfig(); closeSheet();
     });
   });
@@ -5610,7 +5612,7 @@ $('#main').addEventListener('click', e => {
   else if ((b = t.closest('[data-editcat]'))) openCategory(catById(b.dataset.editcat));
   else if ((b = t.closest('[data-addcat]'))) openCategory(null, b.dataset.addcat);
   else if ((b = t.closest('[data-editgroup]'))) openGroup(groupById(b.dataset.editgroup));
-  else if (t.closest('#addGroup')) { if (groups().length >= 8) toast('8 groups is the most the charts can show clearly'); else openGroup(null); }
+  else if (t.closest('#addGroup')) { const sav = SAV(); if (groups().filter(g => !!g.savings === sav).length >= 8) toast('8 groups is the most the charts can show clearly'); else openGroup(null); }   // the limit is per side: expense groups and savings groups are charted separately
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet();
