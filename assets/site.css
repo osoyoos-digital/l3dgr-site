@@ -34,7 +34,7 @@ p{margin:0}
 .nav ul a:hover{color:var(--ink)}
 .nav .nav-end{grid-column:3;justify-self:end;display:flex;align-items:center;gap:18px}
 .nav-web{display:none;align-items:center;gap:6px;color:var(--ink-2);text-decoration:none;font-size:15px;font-weight:600;filter:drop-shadow(-4px 0 8px rgba(183,163,236,0)) drop-shadow(4px 0 8px rgba(79,191,147,0));transition:color .2s,filter .6s ease}
-.nav-web:hover{filter:drop-shadow(-4px 0 8px rgba(183,163,236,.7)) drop-shadow(4px 0 8px rgba(79,191,147,.7));transition-duration:.2s,.25s}   /* a glow in its own purple and green */
+.nav-web:hover{filter:drop-shadow(-4px 0 8px rgba(183,163,236,.6)) drop-shadow(4px 0 8px rgba(79,191,147,.6));transition-duration:.2s,.25s}   /* a glow in its own purple and green */
 .nav-web:hover{color:var(--ink)}
 @media (min-width:720px){.nav-web{display:inline-flex}}
 /* hero: a quiet link to the web app, at the foot of the hero on desktop, with what it needs */
@@ -51,7 +51,7 @@ p{margin:0}
 .btn-primary:hover{background:#63CBA2;box-shadow:0 0 0 1px rgba(79,191,147,.6),0 14px 40px -8px rgba(79,191,147,.7)}
 /* "Get the app" in the menu: spending green into savings purple */
 .nav .btn-primary{background:linear-gradient(100deg,var(--accent) 15%,var(--sav));box-shadow:0 0 0 1px rgba(160,180,220,.35),-10px 10px 26px -10px rgba(79,191,147,.5),10px 10px 26px -10px rgba(183,163,236,.5);transition:box-shadow .6s ease,filter .6s ease,transform .2s}
-.nav .btn-primary:hover{filter:brightness(1.07);box-shadow:0 0 0 1px rgba(160,180,220,.5),-14px 8px 34px -6px rgba(79,191,147,.75),14px 8px 34px -6px rgba(183,163,236,.75);transition-duration:.25s}   /* the glow takes the button's own green and purple; it fades out slower than it comes in */
+.nav .btn-primary:hover{filter:brightness(1.07);box-shadow:0 0 0 1px rgba(160,180,220,.5),-14px 8px 34px -6px rgba(79,191,147,.64),14px 8px 34px -6px rgba(183,163,236,.64);transition-duration:.25s}   /* the glow takes the button's own green and purple; it fades out slower than it comes in */
 .btn-ghost{color:var(--ink);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .btn-ghost:hover{background:rgba(255,255,255,.1)}
 .btn-grad{position:relative;box-shadow:none}
@@ -148,7 +148,7 @@ html:not(.no-js) .float{--in:0}
 .float .amt{font:700 18px/1 var(--display);color:var(--accent);margin-left:auto;padding-left:6px}
 /* idle drift: every popup gets its own path, speed and start point from site.js, so they never move together */
 .float{--b1x:0px;--b1y:-8px;--b2x:0px;--b2y:-3px;animation:bob var(--bt,8s) ease-in-out var(--bd,0s) infinite}
-.hero .float{width:252px;height:68px;box-sizing:border-box}
+.hero .float{width:252px;height:68px;box-sizing:border-box;margin-top:20px}
 /* six popups: three spending (green), three savings (purple); the .back ones sit behind the phone, partly hidden by it */
 .hero h1 .plus{background:linear-gradient(90deg,var(--accent),var(--sav));-webkit-background-clip:text;background-clip:text;color:transparent}.hero h1 .sv{color:var(--sav)}
 .hero .hero-phone{z-index:1}.hero .float.back{z-index:0;--a:.6;background:rgba(23,30,27,.6)}
