@@ -3047,7 +3047,7 @@ const Feedback = {
     return id; }
 };
 // only the code's fingerprint is kept here, so the code can't be read out of the app
-const REVIEW_HASH = { '8dec03b6872b0aa4984413ad35381b5e300341edf12ef900f154d9684db73e40':'pro', '08987681e4cdaf5c83f82b1901b203e52bb616595122a8ac9e1d85d50bb2ea7f':'pro' };
+const REVIEW_HASH = { '8dec03b6872b0aa4984413ad35381b5e300341edf12ef900f154d9684db73e40':'pro' };
 async function reviewCode(s){
   s = s.trim().toUpperCase(); if (!/^L3DGR(-[A-Z0-9]{4}){4}$/.test(s)) return null;
   try { return REVIEW_HASH[[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('')] || null; } catch(e){ return null; }
