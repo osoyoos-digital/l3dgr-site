@@ -242,14 +242,19 @@ section{position:relative}
 .why-head .entry.done .e-want,.why-head .entry:not(.typing) .e-want{transform:none}
 .why-head .entry.done .e-caret{opacity:0;width:0;margin-left:-12px;animation:none;transition:opacity .3s,width .5s,margin-left .5s}
 .why-head .lede{margin:22px 0 0;max-width:30em;color:var(--ink-2)}
+.why-head .e-note{white-space:nowrap}
+@media (max-width:479px){.why-head .entry{gap:8px;padding:10px 10px 10px 16px;font-size:16px}.why-head .e-tail{gap:8px}.why-head .e-want{padding:7px 11px;gap:5px}.why-head .entry.done .e-tail{max-width:120px}}   /* "Concert merch" plus Want on one line at 390px */
 .why .copy{max-width:640px}
 .why .big{font-size:clamp(36px,5.4vw,64px)}   /* same size as the other section headlines */
 .why .big span{color:var(--accent)}
 .why .copy p{color:var(--ink-2);font-size:19px;margin-bottom:18px}
 .why .copy p b{color:var(--ink);font-weight:600}
 /* manual vs automatic: the same pizza order as a bank feed sees it and as you log it in L3dgr */
-.pair{max-width:900px;margin:56px auto 0}
-.pair .when{text-align:center;color:var(--ink-2);font-size:15px;margin:0 0 22px}
+.pair{max-width:900px;margin:120px auto 0;padding-top:96px;border-top:1px solid var(--line-2)}   /* its own beat, set apart from the impulse point above */
+.pair-head{text-align:center;margin-bottom:34px}
+.pair-head h3{margin:0;font:700 clamp(26px,3.2vw,40px)/1.12 var(--display);letter-spacing:-.03em;color:var(--ink)}
+.pair-head h3 span{color:var(--muted)}
+.pair .when{text-align:center;color:var(--ink-2);font-size:15px;margin:18px 0 0}
 .pair .when span{display:inline-block;margin-right:10px;padding:5px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line-2);font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 .pg{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .pc{border-radius:var(--r);padding:24px 26px 10px}
@@ -273,6 +278,7 @@ section{position:relative}
 .pc .tag.bad{color:#d9776c;background:rgba(232,110,98,.1);box-shadow:inset 0 0 0 1px rgba(232,110,98,.22)}
 .pc .tag.ok{color:var(--accent);background:rgba(79,191,147,.14);box-shadow:inset 0 0 0 1px rgba(79,191,147,.3)}
 @media (max-width:759px){
+  .pair{margin-top:80px;padding-top:64px}
   .pg{grid-template-columns:1fr;gap:14px}
   .pc{padding:22px 20px 8px}
   .pc .tx{height:auto;margin:18px 0 8px;font-size:17px;white-space:nowrap}
