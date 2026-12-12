@@ -225,6 +225,7 @@ html.gated .app,html.gated .nav{visibility:hidden}
 #gate:has(.gbox) #g-in{margin-top:22px;height:50px}
 #gate:has(.gbox) #g-in+.fine{margin-top:-2px;font-size:12.5px;max-width:320px;color:rgba(232,238,234,.45)}
 #gate:has(.gbox) .glinks{margin-top:34px}
+#gate .ghome{margin-top:-2px;font-size:14px;font-weight:600;color:rgba(232,238,234,.85);text-decoration:none}#gate .ghome:hover{text-decoration:underline}
 #gate .gbox{width:100%;max-width:400px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 #gate img{border-radius:18px}
 #gate h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:-.02em;margin:4px 0 -4px}
@@ -2375,7 +2376,7 @@ function webGate(msg, busy){
     ${busy ? '<p>Opening your budget…</p>' : `<p>${esc(msg || 'Your budget on a bigger screen, synced with your phone. Comes with L3dgr Pro.')}</p>
     <button type="button" class="btn" id="g-in">${ICON_G}Continue with Google</button>
     <p class="fine">Sign in with the same Google account you use for sync in the Android app. You can check which one in Profile.</p>`}
-    <p class="fine glinks"><a href="/">About L3dgr</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></p></div>`;
+    <p class="fine glinks"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></p><a class="ghome" href="/">← Back to l3dgr.app</a></div>`;
   g.querySelector('#g-in')?.addEventListener('click', () => Sync.connect());
 }
 // Name, and sync (Pro). Coming back here from Pro's page keeps the name being typed.
