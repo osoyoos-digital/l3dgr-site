@@ -353,13 +353,17 @@ section{position:relative}
 .pl-hero{position:relative;isolation:isolate;overflow:hidden;padding:24px 26px 22px;border-radius:25px 25px 0 0}   /* clips its own art now that the card lets its hover glow spill out */
 /* Plus and Pro: on hover a soft glow in the plan's color, with slowly turning rays like the How it works phone */
 @property --pa{syntax:'<angle>';inherits:false;initial-value:0deg}
-.plans{isolation:isolate}   /* the glows sit behind all the cards */
-.plan.plus{--gc:242,211,94}.plan.pro{--gc:245,162,90}
-.plan.plus::before,.plan.pro::before{content:"";position:absolute;inset:-34px;z-index:-1;border-radius:56px;pointer-events:none;
-  background:conic-gradient(from var(--pa),rgba(var(--gc),.08) 0deg,rgba(var(--gc),.55) 35deg,rgba(var(--gc),.1) 80deg,rgba(var(--gc),.45) 140deg,rgba(var(--gc),.08) 200deg,rgba(var(--gc),.55) 265deg,rgba(var(--gc),.12) 320deg,rgba(var(--gc),.08) 360deg);
-  filter:blur(28px);opacity:0;transition:opacity .7s ease;animation:plRay 16s linear infinite;animation-play-state:paused}
-.plan.plus:hover::before,.plan.pro:hover::before{opacity:.75;animation-play-state:running;transition-duration:.35s}
-.plan.plus:hover::before{opacity:.95}.plan.plus:hover{border-color:rgba(242,211,94,.5)}.plan.pro:hover{border-color:rgba(245,162,90,.55)}
+.plans{position:relative;isolation:isolate}   /* the hover glows live on the grid itself, behind every card, so they never cover a neighbor */
+.plan.plus:hover{border-color:rgba(242,211,94,.5)}.plan.pro:hover{border-color:rgba(245,162,90,.55)}
+@media (min-width:960px){
+  .plans::before,.plans::after{content:"";position:absolute;top:-80px;bottom:-80px;width:calc((100% - 32px) / 3 + 160px);z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s ease;
+    background:repeating-conic-gradient(from var(--pa),rgba(var(--gc),0) 0deg,rgba(var(--gc),.22) 1.5deg,rgba(var(--gc),0) 3.5deg,rgba(var(--gc),0) 7deg),radial-gradient(farthest-side,rgba(var(--gc),.34),rgba(var(--gc),.16) 75%,transparent);
+    -webkit-mask:radial-gradient(farthest-side,#000 66%,transparent);mask:radial-gradient(farthest-side,#000 66%,transparent);
+    filter:blur(5px);animation:plRay 60s linear infinite;animation-play-state:paused}
+  .plans::before{--gc:242,211,94;left:calc((100% - 32px) / 3 + 16px - 80px)}   /* Plus, middle column */
+  .plans::after{--gc:245,162,90;left:calc((100% - 32px) / 3 * 2 + 32px - 80px)}   /* Pro, right column */
+  .plans:has(.plan.plus:hover)::before,.plans:has(.plan.pro:hover)::after{opacity:1;animation-play-state:running;transition-duration:.4s}
+}
 @keyframes plRay{to{--pa:360deg}}
 .pl-hero::before,.pl-hero::after{content:"";position:absolute;z-index:-1;pointer-events:none}
 .pl-hero::before{left:0;top:0;width:480px;height:340px}
@@ -401,7 +405,7 @@ section{position:relative}
 .plan.free li svg{color:var(--ink-2)}
 .plan.plus li svg{color:#F2D35E}
 .plan.pro li svg{color:#F5A25A}
-.fine{margin-top:28px;text-align:center;color:var(--muted);font-size:14px;max-width:46em;margin-left:auto;margin-right:auto}
+.fine{margin-top:28px;text-align:center;color:var(--muted);font-size:11px;font-weight:500;opacity:.38;max-width:46em;margin-left:auto;margin-right:auto}
 
 /* faq */
 .faq{max-width:820px;margin:56px auto 0}
@@ -441,7 +445,7 @@ footer.site .tm{margin-top:18px;font-size:11px;opacity:.5}
 @media (prefers-reduced-motion:reduce){
   .hero-phone .pglow,.add-phone .pglow{animation:none}
   .pglow.l2,.pglow.l3{display:none}
-  .plan.plus::before,.plan.pro::before{animation:none}
+  .plans::before,.plans::after{animation:none}
   .hero-phone .pbody,.hero-phone .pshadow,.hero-phone .pglows{animation:none}
   .pglow:not(.l2):not(.l3){opacity:1}
   .pair.rv .pc dl div,.pair.rv .pc .tx{opacity:1;transform:none;transition:none}
