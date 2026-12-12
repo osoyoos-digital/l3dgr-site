@@ -38,7 +38,7 @@
    },
    {
     "id": "savings",
-    "name": "Savings",
+    "name": "Accounts",
     "slot": 7,
     "savings": true
    }
@@ -291,7 +291,14 @@
    },
    {
     "id": "savings-ad-hoc-deposits",
-    "name": "Deposits",
+    "name": "Checking",
+    "groupId": "savings",
+    "defaultAmount": null,
+    "archived": false
+   },
+   {
+    "id": "savings-retirement",
+    "name": "Retirement",
     "groupId": "savings",
     "defaultAmount": null,
     "archived": false

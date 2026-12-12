@@ -301,6 +301,8 @@ html.gated .app,html.gated .nav{visibility:hidden}
 .catrow .nm{flex:1;font-weight:500}
 .badge{font-size:12px;font-weight:600;color:var(--ink-2);background:var(--surface-2);border-radius:6px;padding:2px 8px}
 .linkbtn{color:var(--accent);font-weight:600;font-size:14px;padding:10px 0 0}
+.addrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.addrow .hint{padding-top:10px;font-size:12.5px;font-weight:600;color:var(--muted);opacity:.4;text-align:right}
 
 /* buttons */
 .btn{border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;background:var(--surface-2);border:1px solid var(--line)}
@@ -1592,7 +1594,7 @@ const FLAG = {
   TRY: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="14" fill="#E30A17"/><circle cx="7.2" cy="7" r="3.4" fill="#fff"/><circle cx="8.1" cy="7" r="2.7" fill="#E30A17"/><path d="M10.30 7.00L11.45 6.60L11.47 5.38L12.21 6.35L13.38 6.00L12.68 7.00L13.38 8.00L12.21 7.65L11.47 8.62L11.45 7.40z" fill="#fff"/></svg>',
   ZAR: '<svg class="flag" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0" y="0" width="20" height="7" fill="#E03C31"/><rect x="0" y="7" width="20" height="7" fill="#001489"/><path d="M0 0l10 7h10M0 14l10-7" stroke="#fff" stroke-width="4.6" fill="none"/><path d="M0 0l8 7-8 7z" fill="#000"/><path d="M0 1.2L7.6 7 0 12.8" fill="#000" stroke="#FFB81C" stroke-width="1"/><path d="M0 0l10 7h10M0 14l10-7" stroke="#007749" stroke-width="2.6" fill="none"/></svg>'
 };
-const curCode = () => { const c = S.config?.currency; return CURRENCIES.some(x => x[0] === c) ? c : 'CAD'; };
+const curCode = () => { const c = S.config?.currency; return CURRENCIES.some(x => x[0] === c) ? c : 'USD'; };
 // The currency to start with, from the phone's own settings (nothing is asked for): where its time zone is, or failing that its
 // region (the US in "English (United States)"). Only used on a brand-new install; from then on it's whatever Settings says.
 function localCurrency(){
@@ -1617,16 +1619,18 @@ function localCurrency(){
   } catch(e){}
   return 'USD';
 }
+// The language the app is written and formatted in. Localized builds (en-CA, fr-CA, ...) will set this from the device.
+const LOCALE = 'en-US';
 const fmtCache = {};
-const FMT = () => fmtCache[curCode()] ||= new Intl.NumberFormat('en-CA', {style:'currency', currency:curCode(), currencyDisplay:'narrowSymbol'});
+const FMT = () => fmtCache[curCode()] ||= new Intl.NumberFormat(LOCALE, {style:'currency', currency:curCode(), currencyDisplay:'narrowSymbol'});
 const curSym = () => FMT().formatToParts(1).find(p => p.type === 'currency')?.value || '$';
 const money = c => FMT().format((c||0)/100);
 const pad = n => String(n).padStart(2,'0');
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
 const ymOf = ds => ds.slice(0,7);
 const shiftYM = (ym,k) => { let [y,m] = ym.split('-').map(Number); m += k; while(m<1){m+=12;y--;} while(m>12){m-=12;y++;} return `${y}-${pad(m)}`; };
-const monthName = (ym, opt={month:'long',year:'numeric'}) => { const [y,m] = ym.split('-').map(Number); return new Date(y,m-1,1).toLocaleDateString('en-CA',opt); };
-const dayName = ds => { const [y,m,d] = ds.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}); };
+const monthName = (ym, opt={month:'long',year:'numeric'}) => { const [y,m] = ym.split('-').map(Number); return new Date(y,m-1,1).toLocaleDateString(LOCALE,opt); };
+const dayName = ds => { const [y,m,d] = ds.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString(LOCALE,{weekday:'short',month:'short',day:'numeric'}); };
 const newId = () => Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-5);
 const sum = es => es.reduce((a,e) => a + (e.amount||0), 0);
 // "12.50", "12,50", "1,234.50" or "1.234,50": whichever separator comes last is the decimal point, unless exactly three digits
@@ -1700,7 +1704,7 @@ function persistConfig(){ scheduleSave(); }
    presets.json is the template a brand-new install starts from; after that the user owns everything.
    Bump SCHEMA and add a step to UPGRADES whenever the stored shape changes, so existing users' data
    is upgraded in place on their next launch. Steps must be safe to run on any user's data. */
-const SCHEMA = 4;
+const SCHEMA = 6;
 const UPGRADES = {
   // 2: the preset savings category "Ad-hoc deposits" is now just "Deposits"
   2: (config) => { const sg = new Set((config.groups || []).filter(g => g.savings).map(g => g.id));
@@ -1721,6 +1725,11 @@ const UPGRADES = {
     });
     config.sections = out;
   },
+  // 5: the preset savings category "Deposits" is now "Checking"
+  5: (config) => { const sg = new Set((config.groups || []).filter(g => g.savings).map(g => g.id));
+    (config.categories || []).forEach(c => { if (sg.has(c.groupId) && c.name === 'Deposits') c.name = 'Checking'; }); },
+  // 6: the preset savings group "Savings" is now "Accounts" (Goals sits next to it)
+  6: (config) => { (config.groups || []).forEach(g => { if (g.savings && !g.goals && g.name === 'Savings') g.name = 'Accounts'; }); },
 };
 function upgradeData(config, months){
   let v = config.schema || 0;
@@ -1913,7 +1922,7 @@ function openDataSheet(){
       let d; try { d = JSON.parse(txt); } catch(e){ d = null; }
       if (!d || !d.config || !d.months){ conf.hidden = false; conf.innerHTML = 'That file isn’t an L3dgr backup.'; lastFile = null; return; }
       pending = d;
-      const when = d.exportedAt ? ` Saved ${new Date(d.exportedAt).toLocaleDateString('en-CA', {month:'short', day:'numeric', year:'numeric'})}.` : '';
+      const when = d.exportedAt ? ` Saved ${new Date(d.exportedAt).toLocaleDateString(LOCALE, {month:'short', day:'numeric', year:'numeric'})}.` : '';
       conf.hidden = false;
       conf.innerHTML = `<b>Replace everything with this backup?</b><ul class="dsum num" style="margin:8px 0">${dataSummary(d).map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="fine" style="margin:0">${esc(when.trim())} Your current data will be overwritten.</div>
         <div class="btn-row"><button type="button" class="btn small danger armed" id="dYes">Replace my data</button><button type="button" class="btn small" id="dNo">Cancel</button></div>`;
@@ -3242,6 +3251,12 @@ const Tut = (() => {
       'Snacks'.split('').forEach((_, i) => s.move('k' + i, { o:0 }, [2.05 + i * .13, .01, { o:1 }], ...(i < 5 ? [[2.18 + i * .13, .01, { o:0 }]] : []))); s.move('hl', { o:0 }, [1.4, .3, { o:1 }], [3.3, .4, { o:0 }]);
       return s.rect(32, 13, 256, 120, 13, 'var(--surface)', { st:'var(--line)', k:'cd' }) + '<circle cx="50" cy="35" r="5" fill="var(--s2)"/>' + s.txt(62, 40, 'Food', { z:14, w:700 }) + row('x', 65, 'Groceries') + row('x', 96, 'Eating out') + s.g('nr', s.rect(44, 114, 232, 26, 8, 'var(--surface-2)') + s.txt(56, 131.5, 'New category', { f:'var(--muted)', k:'ph' }) + 'Snacks'.split('').map((_, i) => s.txt(56, 131.5, 'Snacks'.slice(0, i + 1), { k:'k' + i })).join('')) + `<rect class="hl" x="44" y="114" width="232" height="26" rx="8" fill="none" stroke="var(--accent)" stroke-width="1.8"/>` + s.g('ad', s.txt(46, 123, '+ Add category', { z:12.5, w:700, f:'var(--accent)' }))
         + s.finger(240, 165, ['to', .3, .6, 92, 120], ['tap', 1.1]); }),
+    catdel: () => scene(5.4, s => { const row = (k, y, n) => s.g(k, s.rect(44, y - 13, 232, 26, 8, 'var(--surface-2)') + s.txt(56, y + 4.5, n));
+      s.move('tfabbg', { fill:'var(--accent)' }, [1.3, .25, { fill:'var(--bin-bg)' }], [3.6, .3, { fill:'var(--accent)' }]); s.move('tplus', { s:1, r:0, o:1 }, [1.3, .25, { s:.4, r:90, o:0 }], [3.6, .3, { s:1, r:0, o:1 }]); s.move('tbin', { s:.4, o:0 }, [1.35, .3, { s:1, o:1 }], [3.55, .25, { s:.4, o:0 }]);
+      s.move('tfab', { s:1 }, [2.35, .25, { s:1.14 }], [2.95, .12, { s:.88 }], [3.08, .3, { s:1 }]);
+      s.move('k1', { x:0, y:0, s:1, sh:0, o:1 }, [1.2, .3, { s:1.04, sh:1 }], [1.7, .85, { x:117, y:-95, s:.3 }, 'cubic-bezier(.5,0,.2,1)'], [2.85, .25, { s:.05, o:0 }]); s.move('k2', { y:0 }, [1.95, .35, { y:-28 }]);
+      return s.fab() + s.rect(32, 62, 256, 116, 13, 'var(--surface)', { st:'var(--line)' }) + '<circle cx="50" cy="82" r="5" fill="var(--s2)"/>' + s.txt(62, 87, 'Food', { z:14, w:700 })
+        + row('k0', 108, 'Groceries') + row('k2', 164, 'Eating out') + row('k1', 136, 'Snacks') + s.finger(230, 178, ['to', .2, .5, 160, 136], ['down', .8], ['to', 1.7, .85, 277, 39], ['up', 2.85]); }),
     catmove: () => scene(4.8, s => { const blk = (k, y, c, t, a) => s.g(k, s.rect(44, y, 232, 66, 11, 'var(--surface)', { st:'var(--line)' }) + `<circle cx="61" cy="${y + 16}" r="5" fill="${c}"/>` + s.txt(72, y + 20.5, t, { z:13, w:700 }) + a.map((n, i) => s.rect(56 + i * 70, y + 33, 64, 22, 7, 'var(--surface-2)') + s.txt(88 + i * 70, y + 48, n, { a:'middle', z:10 })).join(''));
       s.move('b1', { y:0, s:1, sh:0 }, [1.2, .3, { s:1.04, sh:1 }], [1.7, .9, { y:-76 }, 'cubic-bezier(.4,0,.2,1)'], [3.1, .3, { s:1, sh:0 }]); s.move('b0', { y:0 }, [2.0, .45, { y:76 }]);
       return blk('b0', 18, 'var(--s1)', 'Home', ['Rent', 'Utilities', 'Repairs']) + blk('b1', 94, 'var(--s2)', 'Food', ['Groceries', 'Eating out', 'Snacks']) + s.finger(250, 170, ['to', .2, .5, 90, 112], ['down', .8], ['to', 1.7, .9, 90, 36], ['up', 3.1]); }),
@@ -3326,6 +3341,7 @@ const TUTORIALS = [
     { anim:'charts', cap:'Analytics shows where your money went, and how this month compares with your usual' } ] },
   { id:'cats', t:'Categories', ico:TI('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'), steps:[
     { anim:'catadd', cap:'In Categories, add your own, or tap one to rename it' },
+    { anim:'catdel', cap:'To delete one, hold it until it lifts, then drop it on the bin. + turns into the bin while you hold' },
     { anim:'catmove', cap:'Hold a group’s name to move the whole group' },
     { anim:'catnw', cap:'Mark a category as a need or a want, and its purchases follow' } ] },
   { id:'history', t:'History', ico:TI('<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'), steps:[
@@ -3986,7 +4002,7 @@ function recurringCard(es, kind){
     return `<div class="rsec ${closed ? 'shut' : ''}${n ? '' : ' empty'}" data-sec="${esc(b.s.id)}"><button type="button" class="rsec-h" ${act} aria-expanded="${!closed}" aria-label="${esc(lbl)}"><span class="rsec-t"><span class="rsec-nm">${esc(b.s.name)}</span>${n ? `<svg class="rchev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>` : ''}${closed ? `<span class="rsec-n">${n}</span>` : ''}</span>${secTotal ? `<span class="num">${money(secTotal)}</span>` : ''}</button>${rows}</div>`;
   }).join('');
   return `<section class="card ${cc('rec')}"><h2>Recurring${cb('rec', 'Recurring')} ${its.length ? `<span class="aside num" title="${doneN} of ${its.length} logged this month">${doneN}/${its.length}</span>` : '<span class="aside"></span>'}<button class="hbtn" id="editSections" data-kind="${kind === 'sav' ? 'sav' : 'exp'}">Edit sections</button></h2>
-    ${body || `<p class="empty">${kind === 'sav' ? 'Tap + and turn on Recurring for transfers you make regularly, like a monthly TFSA contribution.' : 'Tap + and turn on Recurring for bills and subscriptions you pay regularly, then tick them off each month.'}</p>`}</section>`;
+    ${body || `<p class="empty">${kind === 'sav' ? 'Tap + and turn on Recurring for transfers you make regularly, like a monthly retirement contribution.' : 'Tap + and turn on Recurring for bills and subscriptions you pay regularly, then tick them off each month.'}</p>`}</section>`;
 }
 
 function savingsCard(){
@@ -4052,8 +4068,8 @@ function ensureSavings(){
     const used = new Set(groups().map(g => g.slot));
     const slot = !used.has(6) ? 6 : [1,2,3,4,5,6,7,8].find(n => !used.has(n)) || 6;
     const gid = 'savings';
-    S.config.groups.push({ id:gid, name:'Savings', slot, savings:true });
-    [['sav','Savings'],['invest','Investments'],['emerg','Emergency fund']].forEach(([id, name]) =>
+    S.config.groups.push({ id:gid, name:'Accounts', slot, savings:true });
+    [['checking','Checking'],['retirement','Retirement'],['invest','Investments'],['emerg','Emergency fund']].forEach(([id, name]) =>
       S.config.categories.push({ id:'c-' + id, name, groupId:gid, defaultAmount:null, archived:false }));
   }
   persistConfig();
@@ -4246,7 +4262,9 @@ function drawSavings(){
   const W = Math.max(260, box.clientWidth), H = 180, pl = 48, pr = 12, pt = 16, pb = 26;
   const max = Math.max(...vals, goalV || 0, 1), step = niceStep(max/3), top = Math.ceil(max/step)*step;
   const ph = H - pt - pb, pw = W - pl - pr, n = ms.length;
-  const x = i => pl + (n === 1 ? pw/2 : pw * i/(n-1)), y = v => pt + (1 - v/top)*ph;
+  // Total saved is a line (it builds up); Per month is bars (each month on its own)
+  const bars = mode === 'monthly', slot = pw / n, bw = Math.min(30, slot * .56);
+  const x = i => bars ? pl + slot * (i + .5) : pl + (n === 1 ? pw/2 : pw * i/(n-1)), y = v => pt + (1 - v/top)*ph;
   let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${mode==='total' ? 'Total saved over the last 6 months' : 'Saved per month over the last 6 months'}">`;
   for (let v = 0; v <= top + 1e-9; v += step){
     s += `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'var(--base)':'var(--grid)'}" stroke-width="1"/>`;
@@ -4255,14 +4273,19 @@ function drawSavings(){
   if (goalV){ s += `<line x1="${pl}" x2="${W-pr}" y1="${y(goalV)}" y2="${y(goalV)}" stroke="var(--st-good)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>`;
     s += `<text x="${pl+6}" y="${y(goalV)-6}" text-anchor="start" class="goallab">Goal ${shortD(goalV)}</text>`; }
   const pts = vals.map((v,i) => [x(i), y(v)]);
-  const line = pts.map((q,i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
-  s += `<path d="${line}L${pts[n-1][0].toFixed(1)} ${pt+ph}L${pts[0][0].toFixed(1)} ${pt+ph}Z" fill="var(--st-good)" opacity=".13"/>`;
-  s += `<path d="${line}" fill="none" stroke="var(--st-good)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-  pts.forEach((q,i) => { const last = i === n-1;
-    s += `<circle cx="${q[0]}" cy="${q[1]}" r="${last ? 5 : 3.5}" fill="${last ? 'var(--st-good)' : 'var(--surface)'}" stroke="var(--st-good)" stroke-width="2"/>`;
-    s += `<text x="${q[0]}" y="${H-7}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" class="mlab ${ms[i]===S.month?'sel':''}">${esc(n > 6 ? monthName(ms[i],{month:'short'}).slice(0,1) : monthName(ms[i],{month:'short'}))}</text>`; });
-  if (vals[n-1] > 0) s += `<text x="${pts[n-1][0]-8}" y="${pts[n-1][1]-10}" text-anchor="end" class="vlab num">${shortD(vals[n-1])}</text>`;
-  const colW = pw/(n-1 || 1);
+  if (bars) pts.forEach((q,i) => { const h = pt + ph - q[1], r = Math.min(6, h / 2, bw / 2), l = q[0] - bw/2;
+    if (h > .5) s += `<path d="M${l} ${pt+ph}V${q[1]+r}Q${l} ${q[1]} ${l+r} ${q[1]}H${l+bw-r}Q${l+bw} ${q[1]} ${l+bw} ${q[1]+r}V${pt+ph}Z" fill="var(--st-good)" opacity="${i === n-1 ? 1 : .55}"/>`; });
+  else {
+    const line = pts.map((q,i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
+    s += `<path d="${line}L${pts[n-1][0].toFixed(1)} ${pt+ph}L${pts[0][0].toFixed(1)} ${pt+ph}Z" fill="var(--st-good)" opacity=".13"/>`;
+    s += `<path d="${line}" fill="none" stroke="var(--st-good)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach((q,i) => { const last = i === n-1;
+      s += `<circle cx="${q[0]}" cy="${q[1]}" r="${last ? 5 : 3.5}" fill="${last ? 'var(--st-good)' : 'var(--surface)'}" stroke="var(--st-good)" stroke-width="2"/>`; });
+  }
+  pts.forEach((q,i) => { s += `<text x="${q[0]}" y="${H-7}" text-anchor="${bars ? 'middle' : i===0?'start':i===n-1?'end':'middle'}" class="mlab ${ms[i]===S.month?'sel':''}">${esc(n > 6 ? monthName(ms[i],{month:'short'}).slice(0,1) : monthName(ms[i],{month:'short'}))}</text>`; });
+  if (vals[n-1] > 0) s += bars ? `<text x="${pts[n-1][0]}" y="${pts[n-1][1]-7}" text-anchor="middle" class="vlab num">${shortD(vals[n-1])}</text>`
+    : `<text x="${pts[n-1][0]-8}" y="${pts[n-1][1]-10}" text-anchor="end" class="vlab num">${shortD(vals[n-1])}</text>`;
+  const colW = bars ? slot : pw/(n-1 || 1);
   ms.forEach((m,i) => { s += `<rect x="${Math.max(pl, x(i)-colW/2)}" y="${pt}" width="${colW}" height="${ph+pb}" fill="transparent" data-i="${i}" style="cursor:pointer"/>`; });
   box.innerHTML = s + '</svg><div class="tip multi" hidden></div>';
   const tip = box.querySelector('.tip');
@@ -4574,13 +4597,16 @@ function dailyCard(){
     <div class="dleg" aria-hidden="true">Less ${[1, 2, 3, 4, 5].map(k => `<span class="dl${k}"></span>`).join('')} More</div>
     ${pick ? `<div class="dcday"><span>${esc(dayName(pick))}</span><span class="num">${money(by[pick])}</span></div><div class="mlist">${es.filter(e => e.date === pick).sort((a, b) => b.amount - a.amount).map(miniRow).join('')}</div>` : vals.length ? '<p class="fine">Tap a day to see what you bought.</p>' : ''}</section>`;
 }
-// Savings goals: targets kept in S.config.targets: { id, name, amount, catId (null = all savings), start, by }
-const targets = () => S.config?.targets || [];
+// Savings goals. A goal is a category with a target: category.target = { amount, by }. The first goal makes a savings group,
+// Goals (group.goals), and new goals are categories in it, so you pick them from the category menu like any other.
+// Goals made before this (S.config.targets: { id, name, amount, catId (null = all savings), start, by }) are still shown and counted.
+const catGoals = () => cats().filter(c => c.target && !c.archived).map(c => ({ id: c.id, name: c.name, amount: c.target.amount, by: c.target.by || null, start: c.target.start || 0, catId: c.id, cat: true }));
+const targets = () => [...catGoals(), ...(S.config?.targets || [])];
 const targetSaved = t => (t.start || 0) + Object.keys(S.months).filter(k => k <= S.month).reduce((a, k) => a + sum(savedOf(k).filter(e => !t.catId || e.catId === t.catId)), 0);
 function targetsCard(){
   const cur = ymOf(todayStr()), mo = s => +s.slice(0, 4) * 12 + +s.slice(5, 7);
   const row = t => { const got = targetSaved(t), left = t.amount - got, p = Math.min(100, Math.floor(got / t.amount * 100));
-    let sub = left <= 0 ? `${GIC_WIN}Reached${left < 0 ? ` · ${money(-left)} extra` : ''}` : `${p}% · ${money(left)} to go`;
+    let sub = left <= 0 ? `${GIC_WIN}Reached${left < 0 ? ` · ${money(-left)} extra` : ''}` : `${p}%`;
     if (left > 0 && t.by && S.month === cur) { const by = monthName(ymOf(t.by), { month:'short', year:'numeric' });
       sub += t.by < todayStr() ? ` · was due ${by}` : ` · about ${money(Math.ceil(left / Math.max(1, mo(t.by) - mo(cur)) / 100) * 100).replace(/\.00$/, '')} a month to make it by ${by}`; }
     return `<button type="button" class="tgrow" data-target="${esc(t.id)}" aria-label="Edit ${esc(t.name)}"><b>${esc(t.name)}</b><span class="num">${money(got)} of ${money(t.amount)}</span><span class="track"><span class="fill" style="display:block;width:${p}%"></span></span><small class="num">${sub}</small></button>`; };
@@ -4588,30 +4614,38 @@ function targetsCard(){
     ${targets().length ? `<div>${targets().map(row).join('')}</div>` : '<p class="empty">Saving for something? Add a goal and watch it fill up as you put money away.</p>'}</section>`;
 }
 function openTarget(t){
-  const isNew = !t, sc = cats().filter(c => isSavingsCat(c.id) && (!c.archived || c.id === t?.catId)), cat = t?.catId || 'all';
+  const isNew = !t;
   openSheet(`<form id="tf" novalidate>
     <h2>${isNew ? 'New savings goal' : 'Savings goal'}<button type="button" class="x" data-close>Cancel</button></h2>
     <div class="amtwrap"><span>${esc(curSym())}</span><input id="t-amt" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(centsToInput(t?.amount))}" aria-label="Target in ${curCode()}"><small>${curCode()}</small></div>
     <div class="fields">
       <label class="f wide">Name<input id="t-name" type="text" maxlength="40" value="${esc(t?.name || '')}" placeholder="e.g. Trip to Japan"></label>
-      <label class="f wide">Counts deposits to<select id="t-cat"><option value="all" ${cat === 'all' ? 'selected' : ''}>All savings</option>${sc.map(c => `<option value="${esc(c.id)}" ${cat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
-      <label class="f">Already saved<input id="t-start" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(t?.start ? centsToInput(t.start) : '')}"></label>
-      <label class="f">Target date<input id="t-by" type="date" value="${esc(t?.by || '')}"></label>
+      <label class="f wide">Target date<input id="t-by" type="date" value="${esc(t?.by || '')}"></label>
     </div>
-    <p class="fine" style="margin:-8px 0 10px">Past deposits count too. Already saved is for money that isn't in L3dgr, and the date is optional.</p>
+    <p class="fine" style="margin:-8px 0 10px">${t && !t.cat ? 'The date is optional.' : 'It\'s a category in your Goals group: pick it when you add to savings. The date is optional.'}</p>
     <p class="err" id="t-err"></p>
     <div class="actions">${isNew ? '' : '<button type="button" class="btn danger" id="t-del">Remove</button>'}<span class="grow1"></span><button class="btn primary" type="submit">${isNew ? 'Add goal' : 'Save'}</button></div>
   </form>`, p => {
     const q = s => p.querySelector(s), err = q('#t-err');
-    if (!isNew) armDelete(q('#t-del'), 'Tap again to remove', () => { closeSheet(); binDelete('Goal removed', () => { S.config.targets = targets().filter(x => x.id !== t.id); }); });
+    // Removing a goal: its category goes too, unless it has deposits (then it stays, as a plain category)
+    if (!isNew) armDelete(q('#t-del'), 'Tap again to remove', () => { closeSheet(); binDelete('Goal removed', () => {
+      if (!t.cat) { S.config.targets = (S.config.targets || []).filter(x => x.id !== t.id); return; }
+      const c = catById(t.id), used = Object.values(S.months).some(list => list.some(e => e.catId === t.id)) || rules().some(r => r.catId === t.id);
+      if (used) delete c.target; else S.config.categories = cats().filter(x => x.id !== t.id);
+    }); });
     q('#tf').addEventListener('submit', ev => {
       ev.preventDefault();
-      const amount = toCents(q('#t-amt').value), name = q('#t-name').value.trim(), raw = q('#t-start').value.trim(), start = raw ? toCents(raw) : 0, c = q('#t-cat').value;
+      const amount = toCents(q('#t-amt').value), name = q('#t-name').value.trim(), by = q('#t-by').value || null;
       if (!(amount > 0)) { err.textContent = `Enter a target above ${curSym()}0`; q('#t-amt').focus(); return; }
       if (!name) { err.textContent = 'Give it a name'; q('#t-name').focus(); return; }
-      if (!(start >= 0)) { err.textContent = 'Already saved should be a number, like 500'; q('#t-start').focus(); return; }
-      const next = { id: t?.id || newId(), name, amount, catId: c === 'all' ? null : c, start, by: q('#t-by').value || null };
-      S.config.targets = isNew ? [...targets(), next] : targets().map(x => x.id === next.id ? next : x);
+      if (t && !t.cat) S.config.targets = S.config.targets.map(x => x.id === t.id ? { ...x, name, amount, by } : x);   // a goal from before
+      else if (t) { const c = catById(t.id); c.name = name; c.target = { ...c.target, amount, by }; }
+      else {
+        // the first goal makes the Goals group (a savings group); each goal is a category in it
+        let g = groups().find(x => x.goals);
+        if (!g) { const used = new Set(groups().map(x => x.slot)); g = { id: newId(), name: 'Goals', slot: [1,2,3,4,5,6,7,8].find(n => !used.has(n)) || 1, savings: true, goals: true }; S.config.groups.push(g); }
+        S.config.categories.push({ id: newId(), name, groupId: g.id, defaultAmount: null, archived: false, target: { amount, by } });
+      }
       saveConfig(); closeSheet(); toast(isNew ? 'Goal added' : 'Saved');
     });
   });
@@ -4953,6 +4987,8 @@ function viewActivity(){
     <div class="list">${days[d].map(purchaseRow).join('')}</div></div>`).join('');
 }
 
+// Once you've moved or deleted a category by holding it, the hint beside + Add category goes away
+function catHeld(){ if (lsGet('catHeld')) return; lsSet('catHeld', 1); document.querySelectorAll('.addrow .hint').forEach(h => h.remove()); }
 function viewCategories(){
   // Each mode only manages its own groups: savings groups on the Savings side, everything else on Expenses.
   const sav = SAV(), mine = g => sav ? !!g.savings : !g.savings;
@@ -4961,7 +4997,7 @@ function viewCategories(){
     const key = 'g-' + g.id;
     return `<section class="card gsec ${cc(key)}" data-card="${esc(key)}" style="--c:${gColor(g)}"><h2 class="gh"><span class="dot"></span>${esc(g.name)}${cb(key, g.name)}<button class="edit" data-editgroup="${esc(g.id)}">Edit group</button></h2>
       <div class="catlist" style="margin-top:8px">${cs.map(c => `<button class="catrow" data-editcat="${esc(c.id)}"><span class="nm">${esc(c.name)}</span>${c.nw ? `<span class="nwtag">${NW_ICON[c.nw]}${NW[c.nw]}</span>` : ''}</button>`).join('') || '<p class="empty">No categories yet.</p>'}</div>
-      <button class="linkbtn" data-addcat="${esc(g.id)}">+ Add category</button></section>`;
+      <div class="addrow"><button class="linkbtn" data-addcat="${esc(g.id)}">+ Add category</button>${cs.length > 1 && !lsGet('catHeld') ? '<span class="hint">Hold category to move or delete</span>' : ''}</div></section>`;
   }).join('');
   return `<div class="stack"><div class="stack" data-order="groups">${secs}</div>
     <div class="cardsfoot"><button type="button" class="linkbtn" id="addGroup"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><mask id="addgm"><rect width="24" height="24" fill="#fff"/><path d="M12 7.6v8.8M7.6 12h8.8" stroke="#000" stroke-width="2.4" stroke-linecap="round"/></mask><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="4.6" fill="currentColor" mask="url(#addgm)"/></svg>Add ${sav ? 'savings ' : ''}group</button></div>
@@ -5117,9 +5153,9 @@ function openEntry(pre = {}, opts = {}){   // opts.item: opened from that item o
     <h2>${saving ? (editing ? 'Edit saving' : 'Add to savings') : (editing ? 'Edit purchase' : 'New purchase')}<button type="button" class="x" data-close>Cancel</button></h2>
     ${saving ? '<p class="sheet-sub">Money you put away. It isn\'t counted as spending.</p>' : ''}
     <div class="amtwrap"><span>${esc(curSym())}</span><input id="e-amt" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(centsToInput(pre.amount))}" aria-label="Amount in ${curCode()}"><small>${curCode()}</small></div>
-    ${shownGroups.some(g => cats().some(c => c.groupId === g.id && !c.archived)) ? '' : `<p class="empty">${saving ? 'Add a category to your Savings group first, in the Categories tab.' : 'Add a category first in the Categories tab.'}</p>`}
+    ${shownGroups.some(g => cats().some(c => c.groupId === g.id && !c.archived)) ? '' : `<p class="empty">${saving ? 'Add a category to your Accounts group first, in the Categories tab.' : 'Add a category first in the Categories tab.'}</p>`}
     <div class="fields">
-      <label class="f wide">Note<input id="e-note" type="text" placeholder="${saving ? 'e.g. TFSA' : 'What was it?'}" value="${esc(pre.note || (item ? (item.note || item.name || '') : ''))}" maxlength="80"></label>
+      <label class="f wide">Note<input id="e-note" type="text" placeholder="${saving ? 'e.g. Monthly transfer' : 'What was it?'}" value="${esc(pre.note || (item ? (item.note || item.name || '') : ''))}" maxlength="80"></label>
       <label class="f">Category<select id="e-cat">${catOptions(sel, g => saving ? !!g.savings : !g.savings, recent)}</select></label>
       <label class="f">Date<input id="e-date" type="date" value="${esc(pre.date || defaultDate(S.month))}"></label>
     </div>
@@ -5234,7 +5270,7 @@ function openItem(r){
     <h2>${isNew ? 'New recurring item' : 'Recurring item'}<button type="button" class="x" data-close>Cancel</button></h2>
     <div class="amtwrap"><span>${esc(curSym())}</span><input id="i-amt" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(centsToInput(r.amount))}" aria-label="Usual amount in ${curCode()}"><small>${curCode()}</small></div>
     <div class="fields">
-      <label class="f wide">Note<input id="i-name" type="text" maxlength="80" value="${esc(r.note || r.name || '')}" placeholder="${esc(itemSav ? 'e.g. RRSP deduction' : (catById(r.catId)?.name || 'e.g. Netflix'))}"></label>
+      <label class="f wide">Note<input id="i-name" type="text" maxlength="80" value="${esc(r.note || r.name || '')}" placeholder="${esc(itemSav ? 'e.g. Pension plan' : (catById(r.catId)?.name || 'e.g. Netflix'))}"></label>
       <label class="f">Category<select id="i-cat">${catOptions(r.catId)}</select></label>
       <label class="f">Section<select id="i-sec">${secOptions(r.section, itemSav ? 'sav' : 'exp')}</select></label>
       <label class="f wide" id="i-newsec-l" hidden>New section name<input id="i-newsec" type="text" maxlength="30" placeholder="e.g. Insurance"></label>
@@ -5540,7 +5576,7 @@ $('#main').addEventListener('click', e => {
   else if ((b = t.closest('[data-upitem]'))) { const r = ruleById(b.dataset.upitem); if (r) openItem(r); }
   else if ((b = t.closest('[data-daymode]'))) { S.dayMode = b.dataset.daymode; render({ top:false }); }
   else if ((b = t.closest('[data-dcell]'))) { S.dayPick = S.dayPick === b.dataset.dcell ? null : b.dataset.dcell; render({ top:false }); }
-  else if ((b = t.closest('[data-target]'))) openTarget(targets().find(x => x.id === b.dataset.target));
+  else if ((b = t.closest('[data-target]'))) openTarget(targets().find(x => x.id === b.dataset.target));   // '' (Add goal) finds none: a new goal
   else if (t.closest('[data-savstart]')) openSavStart();
   else if ((b = t.closest('[data-budget]'))) openBudgets(b.dataset.budget);
   else if ((b = t.closest('[data-col]'))) { const [k, ym] = b.dataset.col.split(':'); S.colPick = { ...(S.colPick || {}), [k]: S.colPick?.[k] === ym ? null : ym }; render({ top:false }); }
@@ -5943,9 +5979,9 @@ sortable.register({
     const ids = [...list.querySelectorAll(':scope > .catrow')].map(r => r.dataset.editcat), set = new Set(ids);
     const all = S.config.categories, byId = new Map(all.map(c => [c.id, c])), slots = all.map((c, i) => set.has(c.id) ? i : -1).filter(i => i >= 0);
     ids.forEach((id, k) => { if (byId.has(id)) all[slots[k]] = byId.get(id); });
-    persistConfig();
+    persistConfig(); catHeld();
   },
-  onBin: r => { const id = r.dataset.editcat; binDelete('Category deleted', () => { S.config.categories = cats().filter(x => x.id !== id); }); },
+  onBin: r => { const id = r.dataset.editcat; catHeld(); binDelete('Category deleted', () => { S.config.categories = cats().filter(x => x.id !== id); }); },
 });
 // Purchases and deposits (Discretionary on Overview, and History): hold one and drop it on the bin to delete it. They
 // can't be rearranged (their order is by date). The gap it leaves closes up, then the list redraws.
