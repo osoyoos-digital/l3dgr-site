@@ -87,7 +87,7 @@ p{margin:0}
 .hero .wrap>div:first-child{container-type:inline-size}   /* the column keeps its share of the width, whatever is in it */
 @media (max-width:979px){.hero h1{font-size:min(clamp(36px,5.4vw,64px),10cqi)}}   /* phones: the headline also shrinks with its column, so neither line breaks; on desktop it's the same size as every section headline */
 .hero h1 em{font-style:normal;color:var(--accent)}
-.lede{font-size:clamp(18px,2vw,21px);color:var(--ink-2);max-width:34em}
+.lede{font-size:clamp(18px,1.6vw,20px);color:var(--ink-2);max-width:34em}   /* the line under a headline: 20px on desktop, 18px on phones, everywhere */
 .lede b{color:var(--ink);font-weight:600}
 .lede-b{margin-top:14px;color:var(--ink);font-weight:600}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -186,7 +186,7 @@ section{position:relative}
 .kicker{font:700 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
 .h2{font-size:clamp(36px,5.4vw,64px)}
 .h2 .dim{color:var(--muted)}
-.sub{color:var(--ink-2);font-size:clamp(17px,1.6vw,19px);max-width:36em;margin-top:20px}
+.sub{color:var(--ink-2);font-size:clamp(18px,1.6vw,20px);max-width:36em;margin-top:20px}
 .center{text-align:center}
 .center .sub{margin-left:auto;margin-right:auto}
 
@@ -233,7 +233,7 @@ section{position:relative}
 .why-head .entry.done .e-tail{max-width:220px;opacity:1;transition:max-width .7s cubic-bezier(.4,0,.2,1),margin-left .7s cubic-bezier(.4,0,.2,1),opacity .5s .2s}
 .why-head .entry.done .e-want,.why-head .entry:not(.typing) .e-want{transform:none}
 .why-head .entry.done .e-caret{opacity:0;width:0;margin-left:-12px;animation:none;transition:opacity .3s,width .5s,margin-left .5s}
-.why-head .lede{margin:22px 0 0;max-width:30em;color:var(--ink-2);font-size:19px}
+.why-head .lede{margin:22px 0 0;max-width:30em;color:var(--ink-2)}
 .why .copy{max-width:640px}
 .why .big{font-size:clamp(36px,5.4vw,64px)}   /* same size as the other section headlines */
 .why .big span{color:var(--accent)}
