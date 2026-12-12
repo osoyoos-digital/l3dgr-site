@@ -213,6 +213,11 @@ select[data-tapped]:focus-visible{outline:none}
 }
 html.gated .app,html.gated .nav{visibility:hidden}
 #gate{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:24px;overflow:auto}
+/* the web sign-in screen: on the Facet picture, always light text */
+#gate:has(.gbox){background:linear-gradient(rgba(6,12,10,.45),rgba(6,12,10,.6)),url('bg-facet.jpg') center/cover;color:#E8EEEA}
+#gate:has(.gbox) p,#gate:has(.gbox) .fine{color:rgba(232,238,234,.78)}
+#gate:has(.gbox) .glinks a{color:rgba(232,238,234,.6)}
+#gate:has(.gbox) .btn{background:rgba(255,255,255,.94);color:#141a17}
 #gate .gbox{width:100%;max-width:400px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 #gate img{border-radius:18px}
 #gate h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:-.02em;margin:4px 0 -4px}
@@ -2758,6 +2763,7 @@ const StillBg = (() => {
   const cache = {};
   const draw = (W, H, k) => { const c = document.createElement('canvas'); c.width = W; c.height = H; paintStill(c.getContext('2d'), W, H, k); return c.toDataURL('image/jpeg', .92); };
   return { get(k){
+    if (k === 'facet') return Promise.resolve('bg-facet.jpg');   // Facet is a picture now, not drawn
     const d = Math.min(1.5, devicePixelRatio || 1), W = Math.round(innerWidth * d), H = Math.round(innerHeight * d), key = `${k}:${W}x${H}`;
     return cache[key] ||= new Promise(res => {
       try {
