@@ -77,10 +77,10 @@ document.querySelectorAll('[data-year]').forEach(s => { s.textContent = new Date
   const hero = document.querySelector('.hero'), fl = [...document.querySelectorAll('.hero .float')];
   if (!hero || !fl.length) return;
   if (reduce) { fl.forEach(el => el.style.setProperty('--in', 1)); return; }
-  // all six pop in on load, roughly top to bottom (DOM order: Groceries, Emergency fund, Rent, Trip fund); on scroll each fades out in its own
+  // all four pop in once the phone has landed, roughly top to bottom (DOM order: Groceries, Emergency fund, Rent, Trip fund); on scroll each fades out in its own
   // window, nudged a little at random on every visit so they don't leave together
   const jit = () => (Math.random() - .5) * .12;
-  const plan = [[250, .04], [400, .12], [600, .0], [800, .16]].map(([load, a]) => { const s = Math.max(0, a + jit()); return { load, out: [s, s + .4] }; });
+  const plan = [[900, .04], [1050, .12], [1250, .0], [1450, .16]].map(([load, a]) => { const s = Math.max(0, a + jit()); return { load, out: [s, s + .4] }; });
   const rnd = (a, b) => a + Math.random() * (b - a), px = v => v.toFixed(1) + 'px', deg = v => v.toFixed(1) + 'deg';
   // idle drift: a random loop per popup (path, speed, start point)
   fl.forEach(el => {
