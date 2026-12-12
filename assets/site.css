@@ -453,3 +453,4 @@ footer.site a.brand{color:var(--ink)}
 .nav-web .gtx{background:linear-gradient(90deg,#9DAAD6,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}   /* the Web app link: icon and text are one purple-to-green gradient */
 
 .dbr{display:none}@media (min-width:980px){.dbr{display:inline}}   /* a line break on desktop only; phones wrap on their own */
+.c-g{color:var(--accent)}.c-p{color:var(--sav)}.c-a{background:linear-gradient(90deg,var(--accent),var(--sav));-webkit-background-clip:text;background-clip:text;color:transparent}   /* green, purple, and the gradient between them, for headline words */
