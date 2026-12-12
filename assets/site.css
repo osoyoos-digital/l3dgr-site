@@ -91,11 +91,11 @@ p{margin:0}
 .lede b{color:var(--ink);font-weight:600}
 .lede-b{margin-top:14px;color:var(--ink);font-weight:600}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.proof{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:14px;color:var(--muted);font-weight:600}
+.proof{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:28px;font-size:14px;color:var(--muted);font-weight:600}
 .proof span{display:inline-flex;align-items:center;gap:7px}
 .proof svg{color:var(--accent)}
 .proof .ast{color:var(--muted);font-size:13px;margin-left:-6px;vertical-align:top;position:relative;top:-2px}
-.proof-note{margin:10px 0 0;font-size:11px;font-weight:500;color:var(--muted);opacity:.38}
+.proof-note{margin:4px 0 0;font-size:11px;font-weight:500;color:var(--muted);opacity:.38}
 @media (min-width:980px){.hero .wrap>div:first-child{align-self:stretch;display:flex;flex-direction:column}.weblink{margin-top:auto;padding-top:24px;margin-bottom:6px}}   /* desktop: down at the bottom of the hero, level with the foot of the phone */
 
 /* phone */
