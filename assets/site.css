@@ -353,18 +353,29 @@ section{position:relative}
 .pl-hero{position:relative;isolation:isolate;overflow:hidden;padding:24px 26px 22px;border-radius:25px 25px 0 0}   /* clips its own art now that the card lets its hover glow spill out */
 /* Plus and Pro: on hover a soft glow in the plan's color, with slowly turning rays like the How it works phone */
 @property --pa{syntax:'<angle>';inherits:false;initial-value:0deg}
-.plans{position:relative;isolation:isolate}   /* the hover glows live on the grid itself, behind every card, so they never cover a neighbor */
+@property --pb{syntax:'<angle>';inherits:false;initial-value:40deg}
+@property --pc{syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --pi{syntax:'<number>';inherits:false;initial-value:1}
+.plans{position:relative;isolation:isolate}
+/* stacking: other cards (0) < the glow (1) < the hovered card (2), so the glow sits behind its own card but washes over its neighbors */
+.plans>.plan{z-index:0}.plans>.plan:hover{z-index:2}
 .plan.plus:hover{border-color:rgba(242,211,94,.5)}.plan.pro:hover{border-color:rgba(245,162,90,.55)}
 @media (min-width:960px){
-  .plans::before,.plans::after{content:"";position:absolute;top:-80px;bottom:-80px;width:calc((100% - 32px) / 3 + 160px);z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s ease;
-    background:repeating-conic-gradient(from var(--pa),rgba(var(--gc),0) 0deg,rgba(var(--gc),.22) 1.5deg,rgba(var(--gc),0) 3.5deg,rgba(var(--gc),0) 7deg),radial-gradient(farthest-side,rgba(var(--gc),.34),rgba(var(--gc),.16) 75%,transparent);
-    -webkit-mask:radial-gradient(farthest-side,#000 66%,transparent);mask:radial-gradient(farthest-side,#000 66%,transparent);
-    filter:blur(5px);animation:plRay 60s linear infinite;animation-play-state:paused}
+  /* two sets of rays at different widths and spacings drift against each other, over a softly uneven halo, so the pattern slowly changes instead of just spinning; the whole glow breathes too */
+  .plans::before,.plans::after{content:"";position:absolute;top:-80px;bottom:-80px;width:calc((100% - 32px) / 3 + 160px);z-index:1;pointer-events:none;opacity:0;transition:opacity .9s ease;
+    background:
+      repeating-conic-gradient(from var(--pa),rgba(var(--gc),0) 0deg,rgba(var(--gc),calc(.17 * var(--pi))) 4deg,rgba(var(--gc),0) 9deg,rgba(var(--gc),0) 17deg),
+      repeating-conic-gradient(from var(--pb),rgba(var(--gc),0) 0deg,rgba(var(--gc),calc(.14 * var(--pi))) 7deg,rgba(var(--gc),0) 15deg,rgba(var(--gc),0) 29deg),
+      conic-gradient(from var(--pc),rgba(var(--gc),.05) 0deg,rgba(var(--gc),.16) 50deg,rgba(var(--gc),.04) 110deg,rgba(var(--gc),.13) 170deg,rgba(var(--gc),.06) 235deg,rgba(var(--gc),.17) 300deg,rgba(var(--gc),.05) 360deg),
+      radial-gradient(farthest-side,rgba(var(--gc),calc(.24 * var(--pi))),rgba(var(--gc),.1) 75%,transparent);
+    -webkit-mask:radial-gradient(farthest-side,#000 64%,transparent);mask:radial-gradient(farthest-side,#000 64%,transparent);
+    filter:blur(8px);animation:plRay 140s linear infinite,plBreathe 9s ease-in-out infinite alternate;animation-play-state:paused}
   .plans::before{--gc:242,211,94;left:calc((100% - 32px) / 3 + 16px - 80px)}   /* Plus, middle column */
   .plans::after{--gc:245,162,90;left:calc((100% - 32px) / 3 * 2 + 32px - 80px)}   /* Pro, right column */
   .plans:has(.plan.plus:hover)::before,.plans:has(.plan.pro:hover)::after{opacity:1;animation-play-state:running;transition-duration:.4s}
 }
-@keyframes plRay{to{--pa:360deg}}
+@keyframes plRay{to{--pa:360deg;--pb:-200deg;--pc:120deg}}
+@keyframes plBreathe{from{--pi:.7}to{--pi:1.15}}
 .pl-hero::before,.pl-hero::after{content:"";position:absolute;z-index:-1;pointer-events:none}
 .pl-hero::before{left:0;top:0;width:480px;height:340px}
 .pl-name{display:inline-block;margin:0 0 0 -7px;padding:3px 9px 5px;border-radius:12px;font:800 28px/1.05 var(--display);letter-spacing:-.02em}
