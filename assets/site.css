@@ -448,4 +448,6 @@ footer.site .tm{margin-top:18px;font-size:11px;opacity:.5}
 .final .sub{margin-left:auto;margin-right:auto}
 footer.site a.brand{color:var(--ink)}
 
-.nav-web .gtx{color:var(--ink)}   /* the Web app link: white text, gradient icon */
+.nav-web .gtx{background:linear-gradient(90deg,#9DAAD6,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}   /* the Web app link: icon and text are one purple-to-green gradient */
+
+.dbr{display:none}@media (min-width:980px){.dbr{display:inline}}   /* a line break on desktop only; phones wrap on their own */
