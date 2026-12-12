@@ -84,7 +84,8 @@ p{margin:0}
 .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
 .hero h1{font-size:clamp(36px,5.4vw,64px);margin:0 0 22px}   /* the same size as the other section headlines */
 .hero h1 .l3{white-space:nowrap}   /* two lines: neither one breaks */
-.hero .wrap>div:first-child{container-type:inline-size}.hero h1{font-size:min(clamp(36px,5.4vw,64px),10cqi)}   /* the headline scales with its column so that line always fits */
+.hero .wrap>div:first-child{container-type:inline-size}   /* the column keeps its share of the width, whatever is in it */
+@media (max-width:979px){.hero h1{font-size:min(clamp(36px,5.4vw,64px),10cqi)}}   /* phones: the headline also shrinks with its column, so neither line breaks; on desktop it's the same size as every section headline */
 .hero h1 em{font-style:normal;color:var(--accent)}
 .lede{font-size:clamp(18px,2vw,21px);color:var(--ink-2);max-width:34em}
 .lede b{color:var(--ink);font-weight:600}
