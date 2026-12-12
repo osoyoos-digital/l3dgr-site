@@ -33,7 +33,7 @@ p{margin:0}
 .nav ul a{color:var(--ink-2);text-decoration:none;transition:color .2s}
 .nav ul a:hover{color:var(--ink)}
 .nav .nav-end{grid-column:3;justify-self:end;display:flex;align-items:center;gap:18px}
-.nav-web{display:none;align-items:center;gap:6px;color:var(--ink-2);text-decoration:none;font-size:15px;font-weight:600;filter:drop-shadow(-4px 0 8px rgba(183,163,236,0)) drop-shadow(4px 0 8px rgba(79,191,147,0));transition:color .2s,filter .6s ease}
+.nav-web{display:none;align-items:center;gap:6px;white-space:nowrap;color:var(--ink-2);text-decoration:none;font-size:15px;font-weight:600;filter:drop-shadow(-4px 0 8px rgba(183,163,236,0)) drop-shadow(4px 0 8px rgba(79,191,147,0));transition:color .2s,filter .6s ease}
 .nav-web:hover{filter:drop-shadow(-4px 0 8px rgba(183,163,236,.6)) drop-shadow(4px 0 8px rgba(79,191,147,.6));transition-duration:.2s,.25s}   /* a glow in its own purple and green */
 .nav-web:hover{color:var(--ink)}
 @media (min-width:720px){.nav-web{display:inline-flex}}
