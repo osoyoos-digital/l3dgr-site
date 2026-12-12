@@ -357,18 +357,18 @@ section{position:relative}
 @property --pc{syntax:'<angle>';inherits:false;initial-value:0deg}
 @property --pi{syntax:'<number>';inherits:false;initial-value:1}
 .plans{position:relative;isolation:isolate}
-/* stacking: other cards (0) < the glow (1) < the hovered card (2), so the glow sits behind its own card but washes over its neighbors */
-.plans>.plan{z-index:0}.plans>.plan.lift{z-index:2}   /* site.js keeps the last hovered Plus/Pro card on top, so its glow stays behind it while fading out */
+/* each glow sits above all the cards but has its own card cut out of it, so it washes over the neighbors and always looks like it is behind its own card, even while fading */
 .plan.plus:hover{border-color:rgba(242,211,94,.5)}.plan.pro:hover{border-color:rgba(245,162,90,.55)}
 @media (min-width:960px){
   /* two sets of rays at different widths and spacings drift against each other, over a softly uneven halo, so the pattern slowly changes instead of just spinning; the whole glow breathes too */
-  .plans::before,.plans::after{content:"";position:absolute;top:-120px;bottom:-120px;width:calc((100% - 32px) / 3 + 240px);z-index:1;pointer-events:none;opacity:0;transition:opacity .9s ease;
+  .plans::before,.plans::after{content:"";position:absolute;top:-120px;bottom:-120px;width:calc((100% - 32px) / 3 + 240px);z-index:3;pointer-events:none;opacity:0;transition:opacity .9s ease;
     background:
       repeating-conic-gradient(from var(--pa),rgba(var(--gc),0) 0deg,rgba(var(--gc),calc(.17 * var(--pi))) 4deg,rgba(var(--gc),0) 9deg,rgba(var(--gc),0) 17deg),
       repeating-conic-gradient(from var(--pb),rgba(var(--gc),0) 0deg,rgba(var(--gc),calc(.14 * var(--pi))) 7deg,rgba(var(--gc),0) 15deg,rgba(var(--gc),0) 29deg),
       conic-gradient(from var(--pc),rgba(var(--gc),.05) 0deg,rgba(var(--gc),.16) 50deg,rgba(var(--gc),.04) 110deg,rgba(var(--gc),.13) 170deg,rgba(var(--gc),.06) 235deg,rgba(var(--gc),.17) 300deg,rgba(var(--gc),.05) 360deg),
       radial-gradient(farthest-side,rgba(var(--gc),calc(.24 * var(--pi))),rgba(var(--gc),.1) 75%,transparent);
-    -webkit-mask:radial-gradient(farthest-side,#000 64%,transparent);mask:radial-gradient(farthest-side,#000 64%,transparent);
+    -webkit-mask:radial-gradient(farthest-side,#000 64%,transparent),linear-gradient(#000 0 0) 120px 120px/calc(100% - 240px) calc(100% - 240px) no-repeat;-webkit-mask-composite:source-out;
+    mask:radial-gradient(farthest-side,#000 64%,transparent),linear-gradient(#000 0 0) 120px 120px/calc(100% - 240px) calc(100% - 240px) no-repeat;mask-composite:subtract;
     filter:blur(8px);animation:plRay 140s linear infinite,plBreathe 9s ease-in-out infinite alternate;animation-play-state:paused}
   .plans::before{--gc:242,211,94;left:calc((100% - 32px) / 3 + 16px - 120px)}   /* Plus, middle column */
   .plans::after{--gc:245,162,90;left:calc((100% - 32px) / 3 * 2 + 32px - 120px)}   /* Pro, right column */

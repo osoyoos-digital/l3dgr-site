@@ -51,10 +51,6 @@ if (flow && !reduce) {
   addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick); kick();
 } else if (flow) flow.classList.remove('anim');
 
-// ---- plans: the last hovered Plus/Pro card stays on top, so its glow fades out behind it ----
-const paid = [...document.querySelectorAll('.plan.plus, .plan.pro')];
-paid.forEach(c => c.addEventListener('mouseenter', () => paid.forEach(o => o.classList.toggle('lift', o === c))));
-
 // ---- monthly / yearly prices ------------------------------------------------
 document.querySelectorAll('.toggle button').forEach(b => b.addEventListener('click', () => {
   const p = b.dataset.period;   // m, y or l (lifetime)
