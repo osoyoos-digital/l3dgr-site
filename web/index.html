@@ -1996,12 +1996,16 @@ const Billing = {
   isPro: () => Billing.tier() === 'pro',
   has: t => PLAN_RANK[Billing.tier()] >= PLAN_RANK[t],
   // true once the plan is yours; false when canceled or not finished (the reason is toasted)
-  async purchase(t, per = billPer()){ if (Store.on()) return Store.buy(t, per); lsSet('plan', t); lsSet('pro', null); if (per === 'l') lsSet('life', t); return true; },
+  async purchase(t, per = billPer()){ if (Store.on()) return Store.buy(t, per); lsSet('plan', t); lsSet('pro', null); if (per === 'l') lsSet('life', t); else setSubPer(t, per); return true; },
   async restore(){ await Store.sync(); return Billing.tier() !== 'free'; },
-  async reset(){ lsSet('plan', null); lsSet('pro', null); lsSet('life', null); if (WEB?.preview) { lsSet('webpro', 0); lsSet('weblife', null); webGate(); } }   // the web preview: as if the phone had no Pro
+  async reset(){ lsSet('plan', null); lsSet('pro', null); lsSet('life', null); lsSet('subper', null); if (WEB?.preview) { lsSet('webpro', 0); lsSet('weblife', null); webGate(); } }   // the web preview: as if the phone had no Pro
 };
 // What the Plans switch is on: 'm' monthly, 'y' yearly, 'l' lifetime (a one-time purchase)
 const billPer = () => S.billLife ? 'l' : S.billYearly ? 'y' : 'm';
+// Which period (m or y) each plan's subscription is on. Play's purchase list doesn't say, so the app notes it when you buy or
+// switch; it's what lets the plan page offer monthly <-> yearly. Unknown (bought before this was kept): no switch offered.
+const subPer = t => lsGet('subper')?.[t] || null;
+const setSubPer = (t, per) => lsSet('subper', { ...(lsGet('subper') || {}), [t]: per });
 const PER_LABEL = { m:'/month', y:'/year', l:'once' };
 // Google Play: one subscription per plan, each with a monthly and a yearly base plan (the ids set up in Play Console),
 // and a one-time product per plan for lifetime. A plan Play doesn't offer shows as coming soon. Only the Android app
@@ -2065,10 +2069,14 @@ const Store = {
         : { productIdentifier: STORE_SKU[t], planIdentifier: STORE_PLAN[per === 'y' ? 'y' : 'm'], productType:'subs', quantity:1, autoAcknowledgePurchases:true };
       // ask Play for the current subscriptions first: one bought moments ago (Plus, then straight to Pro) isn't in Store.owned yet
       if (per !== 'l') { const r = await Store.api().getPurchases({ productType:'subs' }).catch(() => null); if (Array.isArray(r?.purchases)) Store.owned = r.purchases.filter(Store.bought); }
-      const old = per !== 'l' && Store.owned.find(x => x.productIdentifier !== o.productIdentifier && x.purchaseToken);   // Plus to Pro: what's left of Plus counts toward Pro
-      if (old) Object.assign(o, { oldPurchaseToken: old.purchaseToken, oldProductIdentifier: old.productIdentifier, replacementMode:'WITH_TIME_PRORATION' });
+      // monthly <-> yearly on the same plan: Play switches the base plan in place. To yearly at once (what's left of the month
+      // counts toward the year); to monthly when the paid year ends, so nothing already paid for is lost
+      const same = per !== 'l' && Billing.tier() === t && subPer(t) && subPer(t) !== per && Store.owned.find(x => x.productIdentifier === o.productIdentifier && x.purchaseToken);
+      const old = same || (per !== 'l' && Store.owned.find(x => x.productIdentifier !== o.productIdentifier && x.purchaseToken));   // Plus to Pro: what's left of Plus counts toward Pro
+      if (old) Object.assign(o, { oldPurchaseToken: old.purchaseToken, oldProductIdentifier: old.productIdentifier, replacementMode: same && per === 'm' ? 'DEFERRED' : 'WITH_TIME_PRORATION' });
       const x = await Store.api().purchaseProduct(o);
       if (x?.purchaseState != null && !Store.bought(x)) { toast('Payment pending. Your plan starts once Google confirms it.'); return false; }
+      if (per !== 'l') setSubPer(t, per);
       if (per === 'l') Store.life = [...Store.life, { productIdentifier: o.productIdentifier, purchaseToken: x?.purchaseToken }];
       else Store.owned = [...Store.owned.filter(y => y.purchaseToken !== o.oldPurchaseToken && y.productIdentifier !== o.productIdentifier), { productIdentifier: o.productIdentifier, purchaseToken: x?.purchaseToken }];   // known at once, so an upgrade right after replaces it
       Store.boughtAt = Date.now(); lsSet('plan', t); lsSet('pro', null);
@@ -2478,7 +2486,9 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
   const c = PLAN_COPY[t]; if (!c) return;
   const per = billPer(), cur = Billing.tier(), forever = Store.forever(t);
   // a subscriber can still switch to lifetime; otherwise the plan you have (or a bigger one) can't be bought again
-  const toLife = per === 'l' && cur === t && !forever, mine = cur === t && !toLife, covered = PLAN_RANK[cur] > PLAN_RANK[t];
+  // a subscriber can also switch monthly <-> yearly (when the app knows which one they're on)
+  const toPer = per !== 'l' && cur === t && !forever && !!subPer(t) && subPer(t) !== per;
+  const toLife = per === 'l' && cur === t && !forever, mine = cur === t && !toLife && !toPer, covered = PLAN_RANK[cur] > PLAN_RANK[t];
   const pr = Store.price(t, per), soon = !pr && Store.ready;   // no price: Play isn't selling it yet (soon), or hasn't answered
   // the pay-once choice under the main button: to buy, or (a subscriber) to switch to lifetime
   const life = per !== 'l' && !forever && !covered && Store.price(t, 'l'), switchLife = life && cur === t;
@@ -2490,10 +2500,10 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
     <div class="planhero"><button type="button" class="x" id="plClose">Close</button>
       <span class="eyebrow">${c.eyebrow}</span><h2>${c.title}</h2><p>${c.sub}</p></div>
     <ul class="pfeat">${c.feats.map(([ic, h, sm, soon, cls]) => `<li class="${cls || ''}"><span class="bub">${ic}</span><span><b>${h}${soon ? '<span class="soon">Coming soon</span>' : ''}</b><small>${sm}</small></span></li>`).join('')}</ul>
-    <button type="button" class="btn plancta" id="plBuy" ${mine || covered || soon ? 'disabled' : ''}>${mine ? `You have ${PLAN_NAME[t]}${forever ? ' for life' : ''}` : covered ? 'Included in your Pro plan' : soon ? 'Coming soon' : !pr ? 'Connect to Google Play' : `${toLife ? 'Switch to lifetime' : cur === 'plus' && t === 'pro' ? 'Upgrade to Pro' : c.cta}<span class="ctap"> · ${pr}${per === 'l' ? ' once' : PER_LABEL[per]}</span>`}</button>
+    <button type="button" class="btn plancta" id="plBuy" ${mine || covered || soon ? 'disabled' : ''}>${mine ? `You have ${PLAN_NAME[t]}${forever ? ' for life' : ''}` : covered ? 'Included in your Pro plan' : soon ? 'Coming soon' : !pr ? 'Connect to Google Play' : `${toLife ? 'Switch to lifetime' : toPer ? (per === 'y' ? 'Switch to yearly' : 'Switch to monthly') : cur === 'plus' && t === 'pro' ? 'Upgrade to Pro' : c.cta}<span class="ctap"> · ${pr}${per === 'l' ? ' once' : PER_LABEL[per]}</span>`}</button>
     ${life ? `<button type="button" class="plifebtn" id="plLife">${switchLife ? `Switch to ${PLAN_NAME[t]} Lifetime · <b>${life}</b> once` : `Or pay once <b>${life}</b> · ${PLAN_NAME[t]} Lifetime`}</button>` : ''}
     ${Store.on() && (both || (t === 'pro' && !forever && plusToo())) ? `<div class="subwarn">${warnIcon(16)}<b>${both ? 'A subscription is still renewing' : 'Your Plus subscription is still renewing'}</b><span>${both ? 'You own this plan for life, so cancel the subscription in Google Play to stop being charged.' : 'Pro already includes Plus, so cancel Plus in Google Play to stop paying for both.'}</span><button type="button" class="btn" id="plCancel">Cancel in Google Play</button></div>` : ''}
-    <p class="fine">${mine || covered || !pr ? '' : per === 'l' ? 'Paid once, yours for good on this Google account. No subscription. ' : `${per === 'y' ? 'Billed yearly. ' : 'Billed monthly. '}Renews automatically until you cancel, anytime in Google Play. `}${Store.on() ? '' : 'Test purchase, no charge. '}Works offline, no account needed</p>
+    <p class="fine">${toPer && pr ? (per === 'y' ? 'Switches now, and what\'s left of this month counts toward the year. ' : 'Switches when your current year ends. Nothing changes until then. ') : mine || covered || !pr ? '' : per === 'l' ? 'Paid once, yours for good on this Google account. No subscription. ' : `${per === 'y' ? 'Billed yearly. ' : 'Billed monthly. '}Renews automatically until you cancel, anytime in Google Play. `}${Store.on() ? '' : 'Test purchase, no charge. '}Works offline, no account needed</p>
     <p class="plegal">${legalLinks()}</p>
     ${Store.on() ? (cur === 'free' ? '<button type="button" class="linkbtn" id="plRestore">Restore purchase</button>' : Store.owned.length ? '<button type="button" class="linkbtn" id="plManage">Manage in Google Play</button>' : '') : cur === t && (!WEB || WEB.preview) ? '<button type="button" class="linkbtn" id="plReset">Back to Free (test)</button>' : ''}${Store.on() && !Store.forever('pro') ? '<button type="button" class="linkbtn" id="plRedeem">Redeem a code</button>' : ''}
   </div>`, p => {
@@ -2506,7 +2516,7 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
     buy.addEventListener('click', async () => {
       buy.disabled = true;
       if (!pr) { await Store.sync(); if (!p.isConnected) return; if (Store.ready) openPlan(t, back, then); else { buy.disabled = false; toast('Couldn\'t reach Google Play. Check your connection and try again.'); } return; }
-      if (await Billing.purchase(t, per)) bought(per);
+      if (await Billing.purchase(t, per)) { if (toPer) after(per === 'y' ? 'Switched to yearly' : 'You\'ll switch to monthly when this year ends'); else bought(per); }
       else buy.disabled = false; });
     // after lifetime, a subscription still renewing is the user's to cancel (Google Play doesn't do it for them)
     const bought = async per => { applyTheme(); render(); try { then?.(); } catch(e){}
