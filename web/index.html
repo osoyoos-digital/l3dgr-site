@@ -1255,6 +1255,7 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 .planhero{position:relative;margin:-20px -16px 18px;padding:22px 20px 20px;border-radius:19px 19px 0 0;overflow:hidden;
   background:radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--pc) 28%, transparent), transparent 62%), linear-gradient(165deg, var(--ps), color-mix(in srgb, var(--ps) 35%, var(--surface)))}
 .planhero .x{position:absolute;top:12px;right:10px;font-size:14px;font-weight:600;color:var(--ink-2);padding:6px 8px}
+.planhero .pactive{display:inline-flex;align-items:center;gap:4px;vertical-align:baseline;margin-left:6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--surface);background:var(--pc);border-radius:999px;padding:3px 10px 3px 8px}   /* the plan you're on */
 .planhero .eyebrow{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pc);background:var(--surface);border-radius:999px;padding:3px 10px}
 .planhero h2{font-family:var(--display);font-weight:700;font-size:30px;line-height:1.05;letter-spacing:-.01em;margin:12px 0 6px;color:var(--ink);text-wrap:balance}
 .planhero p{margin:0;font-size:14px;color:var(--ink-2);max-width:30ch}
@@ -2499,9 +2500,12 @@ function openPlans(){
 const PLAN_PRICE = { plus:'$3.99', pro:'$5.99' };
 const PLAN_PRICE_Y = { plus:'$29.99', pro:'$45.99' };   // yearly (about a third off)
 const PLAN_PRICE_L = { plus:'$45.99', pro:'$65.99' };   // lifetime, paid once
+const CHECK_SM = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function openPlan(t, back, then){   // then: what the purchase was for (done once it goes through)
   const c = PLAN_COPY[t]; if (!c) return;
-  const per = billPer(), cur = Billing.tier(), forever = Store.forever(t);
+  const cur = Billing.tier(), forever = Store.forever(t), sp = subPer(t);
+  // a subscriber looking at the period they're already on gets the other one (their plan shows as Active up top)
+  let per = billPer(); if (cur === t && !forever && per !== 'l' && sp === per) per = per === 'y' ? 'm' : 'y';
   // a subscriber can still switch to lifetime; otherwise the plan you have (or a bigger one) can't be bought again
   // a subscriber can also switch monthly <-> yearly (when the app knows which one they're on)
   // Play doesn't tell the app which period a subscription is on, so after a reinstall (or a purchase from an older build) it isn't
@@ -2509,8 +2513,6 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
   const toPer = per !== 'l' && cur === t && !forever && subPer(t) !== per && (!!subPer(t) || Store.owned.some(x => x.productIdentifier === STORE_SKU[t]));
   const toLife = per === 'l' && cur === t && !forever, mine = cur === t && !toLife && !toPer, covered = PLAN_RANK[cur] > PLAN_RANK[t];
   const pr = Store.price(t, per), soon = !pr && Store.ready;   // no price: Play isn't selling it yet (soon), or hasn't answered
-  // a subscriber already on this period: the other period is offered under the main button (the Plans toggle isn't on this screen)
-  const alt = mine && !forever && per !== 'l' ? (per === 'y' ? 'm' : 'y') : null, altPr = alt && Store.price(t, alt);
   // the pay-once choice under the main button: to buy, or (a subscriber) to switch to lifetime
   const life = per !== 'l' && !forever && !covered && Store.price(t, 'l'), switchLife = life && cur === t;
   const both = forever && Store.on() && Store.owned.length;   // lifetime bought, but a subscription is still renewing
@@ -2519,10 +2521,9 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
   const close = () => { if (back) back(); else closeSheet(); };
   openSheet(`<div class="plansheet ${t}">
     <div class="planhero"><button type="button" class="x" id="plClose">Close</button>
-      <span class="eyebrow">${c.eyebrow}</span><h2>${c.title}</h2><p>${c.sub}</p></div>
+      <span class="eyebrow">${c.eyebrow}</span>${cur === t ? `<span class="pactive">${CHECK_SM}Active${forever ? ' · Lifetime' : sp === 'y' ? ' · Yearly' : sp === 'm' ? ' · Monthly' : ''}</span>` : ''}<h2>${c.title}</h2><p>${c.sub}</p></div>
     <ul class="pfeat">${c.feats.map(([ic, h, sm, soon, cls]) => `<li class="${cls || ''}"><span class="bub">${ic}</span><span><b>${h}${soon ? '<span class="soon">Coming soon</span>' : ''}</b><small>${sm}</small></span></li>`).join('')}</ul>
     <button type="button" class="btn plancta" id="plBuy" ${mine || covered || soon ? 'disabled' : ''}>${mine ? `You have ${PLAN_NAME[t]}${forever ? ' for life' : ''}` : covered ? 'Included in your Pro plan' : soon ? 'Coming soon' : !pr ? 'Connect to Google Play' : `${toLife ? 'Switch to lifetime' : toPer ? (per === 'y' ? 'Switch to yearly' : 'Switch to monthly') : cur === 'plus' && t === 'pro' ? 'Upgrade to Pro' : c.cta}<span class="ctap"> · ${pr}${per === 'l' ? ' once' : PER_LABEL[per]}</span>`}</button>
-    ${altPr ? `<button type="button" class="plifebtn" id="plPer">Switch to ${alt === 'y' ? 'yearly' : 'monthly'} · <b>${altPr}</b>${PER_LABEL[alt]}</button>` : ''}
     ${life ? `<button type="button" class="plifebtn" id="plLife">${switchLife ? `Switch to ${PLAN_NAME[t]} Lifetime · <b>${life}</b> once` : `Or pay once <b>${life}</b> · ${PLAN_NAME[t]} Lifetime`}</button>` : ''}
     ${Store.on() && (both || (t === 'pro' && !forever && plusToo())) ? `<div class="subwarn">${warnIcon(16)}<b>${both ? 'A subscription is still renewing' : 'Your Plus subscription is still renewing'}</b><span>${both ? 'You own this plan for life, so cancel the subscription in Google Play to stop being charged.' : 'Pro already includes Plus, so cancel Plus in Google Play to stop paying for both.'}</span><button type="button" class="btn" id="plCancel">Cancel in Google Play</button></div>` : ''}
     <p class="fine">${toPer && pr ? 'Google Play shows when the switch happens and how it\'s billed before you confirm. ' : mine || covered || !pr ? '' : per === 'l' ? 'Paid once, yours for good on this Google account. No subscription. ' : `${per === 'y' ? 'Billed yearly. ' : 'Billed monthly. '}Renews automatically until you cancel, anytime in Google Play. `}${Store.on() ? '' : 'Test purchase, no charge. '}Works offline, no account needed</p>
@@ -2545,8 +2546,6 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
       if (Store.on() && (per === 'l' || t === 'pro')) { Store.at = 0; await Store.sync(); }   // is a subscription still renewing (after lifetime), or did Google Play replace Plus?
       const left = !Store.on() ? '' : per === 'l' && Store.owned.length ? 'life' : per !== 'l' && t === 'pro' && plusToo() ? 'plus' : '';
       openPlanWelcome(t, '', left ? () => openCancelSub(left, t) : null); };
-    const pb = p.querySelector('#plPer');
-    pb?.addEventListener('click', async () => { pb.disabled = true; if (await Billing.purchase(t, alt)) after(alt === 'y' ? 'Switched to yearly' : 'Switched to monthly'); else pb.disabled = false; });
     const lb = p.querySelector('#plLife');
     lb?.addEventListener('click', async () => { lb.disabled = buy.disabled = true; if (await Billing.purchase(t, 'l')) bought('l'); else lb.disabled = buy.disabled = false; });
     p.querySelector('#plRestore')?.addEventListener('click', async () => { if (await Billing.restore()) after(`Welcome back to ${PLAN_NAME[Billing.tier()]}`); else toast('No purchase found on this Google account'); });
@@ -5657,7 +5656,7 @@ $('#top').addEventListener('click', e => {
   else if (e.target.closest('#openPrefs')) openPrefs();
   else if (e.target.closest('#openHelp')) openHelp();
   else if (e.target.closest('#openData')) openDataSheet();
-  else if ((b0 = e.target.closest('#openPlan'))) Billing.isPro() ? openPlan('pro') : openPlans();
+  else if ((b0 = e.target.closest('#openPlan'))) openPlans();   // the plan badge opens Plans (each plan's details from there)
   else if (e.target.closest('#fab')) { buzz('tap'); SAV() ? openSaving() : openEntry(); }
   else if ((b0 = e.target.closest('#paceTap'))) {
     tipShow(b0.querySelector('.pacetip'));
