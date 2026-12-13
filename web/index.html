@@ -343,6 +343,10 @@ html:has(#gate .gbox){overflow:hidden;scrollbar-gutter:auto}   /* nothing to scr
 .fab > svg{grid-area:1/1}
 /* switching animated backgrounds: the old video fades out, the new one fades in once it's playing */
 #bgv.swapping{opacity:0!important;transition:opacity .35s ease}
+#bgx{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:0;filter:var(--vfilter);transition:opacity 1.5s cubic-bezier(.4,0,.2,1)}   /* the start-up crossfade's incoming video */
+#bgx.in{opacity:var(--bgv)}
+#bgx.out{transition:opacity .35s ease;opacity:0}
+html.bgstill #bgx{opacity:0}
 /* one icon shrinks away (quickly), then the other grows in, both from the center: never both at once, same motion both ways */
 .fab > svg{transform-origin:50% 50%}
 .fab > svg,html.binmode .fab > svg.fplus{transition:scale .14s ease-in,opacity .12s ease-in}
@@ -1552,13 +1556,10 @@ html.booting.booted #boot::before,html.booting.booted #boot::after{opacity:0}
   // if the app has already moved on to another video (v.dataset.v changed), a late-loading start-up video mustn't replace it
   var play = function(src){ if (v.dataset.v === bootSrc) v.src = src; var p = v.play(); if (p && p.catch) p.catch(function(){});
     if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame); else v.addEventListener('playing', function(){ setTimeout(vidReady, 150); }, { once:true }); };
-  // The start-up plays the animated background you've picked, if your plan includes it (stand-ins without their own video
-  // play Flow); otherwise Silk (no pick, a still, or the Free plan). Keep in step with BGV_FILES / BGS and bgVideoFor() further down.
+  // The start-up always plays Silk, whatever background is picked; the app crossfades to the picked one as it comes in
+  // (see xfadeBgVideo further down). Keep in step with BGV_FILES.silk.
   var src = 'bg-silk.mp4';
-  try { var BOOTV = { flow:['bg.mp4', 1], ripple:['bg.mp4', 2], dunes:['bg.mp4', 2], prism:['bg.mp4', 2], circuit:['bg-circuit.mp4', 1], glass:['bg-glass.mp4', 1], silk:['bg-silk.mp4', 1], nebula:['bg-nebula.mp4', 2] }, ls = function(k){ return JSON.parse(localStorage.getItem('l3dgr:' + k)); },
-    pl = ls('plan'), rv = ls('review'), rank = pl === 'pro' || rv === 'pro' ? 2 : pl === 'plus' || rv ? 1 : ls('pro') ? 2 : 0, pk = BOOTV[ls('bgpick')];   // same plan rules as Billing.tier(), review/tester codes included
-    if (pk && rank >= pk[1]) { src = pk[0]; if (pk === BOOTV.circuit) r.dataset.bgv = 'circuit'; } } catch(e){}
-  v.dataset.v = src; var bootSrc = src;   // so the app script sees this video is already the right one, and doesn't swap it mid start-up
+  v.dataset.v = src; var bootSrc = src;   // so a late-loading start-up video doesn't replace one the app has already moved on to
   try { fetch(src).then(function(res){ if (!res.ok) throw 0; return res.blob(); })
     .then(function(b){ play(URL.createObjectURL(b)); }, function(){ play(src); }); } catch(e){ play(src); }
   setTimeout(vidReady, 7000);   // never wait longer than this: the app comes in without the video
@@ -2884,10 +2885,10 @@ function syncBgVideo(){
   const on = (isDark() || booting) && !still;
   // the picked animated background's own video (stand-ins without one yet, and stills, show Flow); the start-up plays
   // the same one, so nothing swaps as the app comes in
-  const want = bgVideoFor(pick);
+  const want = handoff ? bgVideoFor(pick) : BGV_FILES.silk;   // the start-up is always Silk
   if (on && want === BGV_FILES.circuit) r.dataset.bgv = 'circuit'; else delete r.dataset.bgv;
   if (on && !v.getAttribute('src')) { v.poster = want[1]; v.src = want[0]; v.dataset.v = want[0]; }
-  else if (on && (v.dataset.v || BGV_SRC) !== want[0]) swapBgVideo(v, want);
+  else if (on && (v.dataset.v || BGV_SRC) !== want[0]) (booting ? xfadeBgVideo : swapBgVideo)(v, want);   // at the hand-off, Silk crossfades into the picked one
   clearTimeout(syncBgVideo.pt);
   if (on && document.visibilityState === 'visible' && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const pr = v.play(); if (pr) pr.catch(() => {}); }
   else if (still && !v.paused) syncBgVideo.pt = setTimeout(() => { if (r.classList.contains('bgstill')) v.pause(); }, 1300);   // keeps moving while it fades out
@@ -2906,6 +2907,23 @@ function swapBgVideo(v, [src, poster]){
   v.classList.add('swapping');
   swapBgVideo.t = setTimeout(() => { v.poster = poster; v.src = src; const pr = v.play(); if (pr) pr.catch(() => {});
     const show = () => v.classList.remove('swapping'); v.addEventListener('playing', show, { once:true }); setTimeout(show, 1500); }, 350);
+}
+// Crossfade (the start-up hand-off): the new video plays in a second layer that fades in over the old one; then the
+// main video takes it over from the same point and the layer goes. Falls back to the plain swap without motion.
+function xfadeBgVideo(v, [src, poster]){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return swapBgVideo(v, [src, poster]);
+  v.dataset.v = src; document.getElementById('bgx')?.remove();
+  const x = document.createElement('video'); x.id = 'bgx'; x.muted = true; x.loop = true; x.playsInline = true; x.setAttribute('aria-hidden', 'true');
+  x.poster = poster; x.src = src; v.after(x);
+  let shown = false;
+  const show = () => { if (shown) return; shown = true; requestAnimationFrame(() => x.classList.add('in')); setTimeout(take, 1700); };
+  x.addEventListener('playing', () => setTimeout(show, 120), { once:true }); setTimeout(show, 2500);
+  const pr = x.play(); if (pr) pr.catch(() => {});
+  const take = () => { if (!x.isConnected || v.dataset.v !== src) return x.remove();
+    const done = () => { x.classList.add('out'); setTimeout(() => x.remove(), 400); };
+    v.addEventListener('loadedmetadata', () => { try { v.currentTime = (x.currentTime + .25) % (v.duration || 1e9); } catch(e){} const p = v.play(); if (p) p.catch(() => {}); }, { once:true });
+    v.addEventListener('playing', () => setTimeout(done, 300), { once:true }); setTimeout(done, 3000);
+    v.poster = poster; v.src = src; };
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => syncBgVideo());
 document.addEventListener('visibilitychange', () => syncBgVideo());
@@ -2950,6 +2968,10 @@ const topBackdrop = (() => {
       const VH = innerHeight, s = Math.max(W / v.videoWidth, VH / v.videoHeight), dw = v.videoWidth * s, dh = v.videoHeight * s;
       ctx.globalAlpha = alpha; ctx.drawImage(v, (W - dw) / 2, (VH - dh) / 2, dw, dh);
     }
+    const x = document.getElementById('bgx');   // the start-up crossfade's incoming video
+    if (x && x.videoWidth) { const xa = +getComputedStyle(x).opacity || 0; if (xa) {
+      const VH = innerHeight, s = Math.max(W / x.videoWidth, VH / x.videoHeight), dw = x.videoWidth * s, dh = x.videoHeight * s;
+      ctx.globalAlpha = xa; ctx.drawImage(x, (W - dw) / 2, (VH - dh) / 2, dw, dh); } }
     if (im && im.naturalWidth && ialpha) {
       const VH = innerHeight, s = Math.max(W / im.naturalWidth, VH / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
       ctx.globalAlpha = ialpha; ctx.drawImage(im, (W - dw) / 2, (VH - dh) / 2, dw, dh);
