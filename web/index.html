@@ -2057,7 +2057,7 @@ const Store = {
         for (const x of [...Store.owned, ...Store.life]) if (x.isAcknowledged === false && x.purchaseToken) await Store.api().acknowledgePurchase({ purchaseToken: x.purchaseToken }).catch(() => {});   // unacknowledged ones are refunded after 3 days
         if (t === was || (PLAN_RANK[t] < PLAN_RANK[was] && (!Store.ready || Date.now() - Store.boughtAt < 6e4))) return;
         lsSet('plan', t === 'free' ? null : t); lsSet('pro', null);
-        if (S.config) { applyTheme(); render(); }
+        if (S.config) { applyTheme(); render(); } Sync.planEnded();
       } catch(e){} finally { Store.run = null; }
     })();
   },
@@ -2184,23 +2184,33 @@ const Sync = (() => {
   // Deleting the Drive copy leaves wiped.json behind: a device that joined before it was last written stops syncing, rather than putting its data back
   const MARK = 'wiped.json', markOf = fs => fs.find(f => f.name === MARK)?.modifiedTime || '';
   const read = async id => { const d = await (await call(`${FILES}/${id}?alt=media`)).json(); if (d.v > FILE_V || d.schema > SCHEMA) throw Object.assign(new Error('newer'), { newer:true });
-    if (WEB && d.pro) lsSet('webpro', Math.max(lsGet('webpro') || 0, Math.min(d.pro, Date.now())));
-    if (WEB && d.pro && d.life) lsSet('weblife', Math.max(lsGet('weblife') || 0, Math.min(d.pro, Date.now())));   // Pro bought for life on that phone
+    // a phone whose Pro ended says so (proEnd); unless another phone noted Pro after that, the web app locks
+    if (WEB && d.proEnd && (lsGet('webpro') || 0) <= d.proEnd) { lsSet('webpro', 0); lsSet('weblife', null); setTimeout(() => { webGate(); render(); }); }
+    // the reset code used on the web app: Pro noted before it no longer counts
+    if (WEB && d.pro && d.pro > (lsGet('webEndAt') || 0)) lsSet('webpro', Math.max(lsGet('webpro') || 0, Math.min(d.pro, Date.now())));
+    if (WEB && d.pro > (lsGet('webEndAt') || 0) && d.life) lsSet('weblife', Math.max(lsGet('weblife') || 0, Math.min(d.pro, Date.now())));   // Pro bought for life on that phone
     if (d.name && d.nameAt > nameAt()) { lsSet('profile', { mode:'offline', ...(profile() || {}), name:String(d.name).slice(0, 40) }); lsSet('nameAt', d.nameAt); renamed = true; }
     return d.recs || {}; };
   const nameAt = () => firstName() ? lsGet('nameAt') || 1 : 0;   // when the name was set; it travels beside the records, the newest wins
   const life = () => native && Store.forever('pro');
   const upFp = () => hash(firstName() + nameAt() + (life() ? 'L' : '') + JSON.stringify(Object.entries(m.recs).sort((a, b) => a[0] < b[0] ? -1 : 1)));
-  async function upload(files){
+  async function upload(files, ended = false){
     const cur = flat(), recs = {}, mark = upFp(), name = `device-${m.dev}.json`;
     for (const k in m.recs) recs[k] = [m.recs[k][0], m.recs[k][1] ? cur.get(k) ?? null : null];
-    const body = JSON.stringify({ app:'l3dgr', v:FILE_V, schema:SCHEMA, at:Date.now(), ...(firstName() ? { name:firstName(), nameAt:nameAt() } : {}), ...(native ? { pro:Date.now(), ...(life() ? { life:1 } : {}) } : {}), recs }), json = { 'Content-Type':'application/json' };
+    const body = JSON.stringify({ app:'l3dgr', v:FILE_V, schema:SCHEMA, at:Date.now(), ...(firstName() ? { name:firstName(), nameAt:nameAt() } : {}), ...(native ? (ended ? { pro:0, proEnd:Date.now() } : { pro:Date.now(), ...(life() ? { life:1 } : {}) }) : {}), recs }), json = { 'Content-Type':'application/json' };
     const id = files.find(f => f.name === name)?.id;
     const url = p => `${UP}${p}&fields=id,md5Checksum`; let r;
     if (id) r = await call(url(`/${id}?uploadType=media`), { method:'PATCH', headers:json, body });
     else { const b = 'l3dgr' + Date.now(); r = await call(url('?uploadType=multipart'), { method:'POST', headers:{ 'Content-Type':`multipart/related; boundary=${b}` },
       body:`--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({ name, parents:['appDataFolder'] })}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--` }); }
-    const f = await r.json(); m.seen[f.id] = f.md5Checksum; m.up = mark; if (native) m.pro = Date.now();
+    const f = await r.json(); m.seen[f.id] = f.md5Checksum; m.up = mark; if (native && !ended) { m.pro = Date.now(); m.ended = 0; }
+  }
+  // The phone's Pro ended (subscription over, lifetime refunded, reset code): its Drive file says so right away, so the web
+  // app locks now instead of after the 35 days it otherwise allows between the phone's check-ins. Pro coming back clears it.
+  async function planEnded(){
+    if (WEB || !m?.on || !plug() || !S.config || Billing.has('pro') || !m.pro || m.ended) return;
+    m.ended = Date.now(); await save();
+    try { await upload(await list(), true); await save(); } catch(e){ m.ended = 0; await save(); }
   }
 
   /* running */
@@ -2342,12 +2352,12 @@ const Sync = (() => {
   load().then(async () => { while (WEB && !S.config) await new Promise(r => setTimeout(r, 50));
     if (WEB && WEB.back === 'ok') { await connect(true); return; }
     if (WEB) { webGate(); if (m?.on && !Billing.has('pro') && WEB.back === 'quiet') { await connect(true); return; } }
-    if (!m?.on) return; if (S.config) render(); setTimeout(run, WEB ? 300 : 4000); });
+    if (!m?.on) return; if (S.config) render(); setTimeout(run, WEB ? 300 : 4000); setTimeout(planEnded, 5000); });
   addEventListener('pointerdown', () => { down = true; }, true); ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { down = false; }, true));
-  document.addEventListener('visibilitychange', () => { down = false; if (document.visibilityState === 'visible') run().then(() => renew(true)); else if (on() && S.config && !capture()) keep(); });
+  document.addEventListener('visibilitychange', () => { down = false; if (document.visibilityState === 'visible') run().then(() => { renew(true); planEnded(); }); else if (on() && S.config && !capture()) keep(); });
   addEventListener('online', () => run());
   setInterval(() => { if (document.visibilityState === 'visible') run().then(() => renew()); }, 6e4);
-  return { on, connect, ready: () => !!m?.on, note, run, off, wipe, html, wire };
+  return { on, connect, ready: () => !!m?.on, note, run, off, wipe, html, wire, planEnded };
 })();
 const ICON_PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c1.2-3.6 4-5.4 7.2-5.4s6 1.8 7.2 5.4"/></svg>';
 const ICON_HELP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/></svg>';
@@ -3092,7 +3102,8 @@ async function resetPurchases(){
     }
   } catch(e){ err = e?.message || String(e); }
   ['review', 'life', 'subper', 'plan', 'pro'].forEach(k => lsSet(k, null));
-  await within(Store.sync()).catch(() => {}); applyTheme(); render();
+  if (WEB) { lsSet('webpro', 0); lsSet('weblife', null); lsSet('webEndAt', Date.now()); webGate(); }   // the web app goes back to locked until a phone notes Pro again
+  await within(Store.sync()).catch(() => {}); applyTheme(); render(); Sync.planEnded();
   if (err) toast(`Couldn't remove everything: ${err}`);
   else if (subs) { toast(`${gone ? 'Lifetime removed. ' : ''}End the subscription in Google Play`); openPlaySubs(); }
   else toast(gone ? 'Test purchases removed' : 'Back to Free');
@@ -3548,7 +3559,7 @@ function openHelp(kind){
       // Google Play's reviewers can't buy a plan: their access code, sent from here, unlocks Pro, which includes Plus (and again locks it)
       const unlock = await reviewCode(text);
       if (unlock === 'reset') { openHelp.draft = ''; await resetPurchases(); return; }
-      if (unlock) { const on = !lsGet('review'); lsSet('review', on ? unlock : null); openHelp.draft = ''; applyTheme(); render(); closeSheet(); toast(on ? `${PLAN_NAME[unlock]} unlocked for review` : 'Review access off'); return; }
+      if (unlock) { const on = !lsGet('review'); lsSet('review', on ? unlock : null); openHelp.draft = ''; Sync.planEnded(); applyTheme(); render(); closeSheet(); toast(on ? `${PLAN_NAME[unlock]} unlocked for review` : 'Review access off'); return; }
       if (text.length < 5) { p.querySelector('#h-err').textContent = 'Tell us a little more'; txt.focus(); return; }
       const id = await Feedback.send({ kind, text, device: p.querySelector('#h-dev').checked ? await deviceInfo() : null });
       openHelp.draft = ''; closeSheet(); toast(Store.on() || WEB ? 'Finish sending it in your email app' : `Ticket #${id} saved (preview, not sent)`);
