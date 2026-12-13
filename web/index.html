@@ -215,8 +215,8 @@ select[data-tapped]:focus-visible{outline:none}
 html.gated .app,html.gated .nav{visibility:hidden}
 #gate{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:24px;overflow:auto}
 /* the web sign-in screen: on the Facet picture, always light text */
-#gate:has(.gbox){background:linear-gradient(rgba(6,12,10,.45),rgba(6,12,10,.6)),url('bg-facet.jpg') center/cover;color:#E8EEEA}
-@media (orientation:landscape){#gate:has(.gbox){background-image:linear-gradient(rgba(6,12,10,.45),rgba(6,12,10,.6)),url('bg-facet-wide.jpg')}}
+#gate:has(.gbox){background:linear-gradient(rgba(6,12,10,.59),rgba(6,12,10,.7)),url('bg-facet.jpg') center/cover;color:#E8EEEA}
+@media (orientation:landscape){#gate:has(.gbox){background-image:linear-gradient(rgba(6,12,10,.59),rgba(6,12,10,.7)),url('bg-facet-wide.jpg')}}
 #gate:has(.gbox) p,#gate:has(.gbox) .fine{color:rgba(232,238,234,.78)}
 #gate:has(.gbox) .glinks a{color:rgba(232,238,234,.6)}
 #gate:has(.gbox) .btn{background:rgba(255,255,255,.94);color:#141a17}
@@ -941,6 +941,7 @@ body.sorting{-webkit-user-select:none;user-select:none}
 @keyframes popin{from{opacity:.4;transform:translateY(-50%) scale(.96)}}
 /* popups: a broad, soft shadow so they lift clearly off the dimmed screen */
 .panel{border:1px solid color-mix(in srgb, var(--ink) 9%, transparent);box-shadow:var(--popshadow)}
+.panel{will-change:transform}   /* a window keeps its own layer: over a playing background, Android sometimes showed a stale, glitching patch of it */
 @media (min-width:700px){.panel.center{left:50%;right:auto;width:460px;transform:translate(-50%,-50%);animation:none}}
 .panel.center .actions{bottom:-20px;margin-bottom:-20px;padding-bottom:12px}
 .mlist{display:flex;flex-direction:column;margin-top:-4px}
@@ -1129,6 +1130,7 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 .bgt.solid i{background:#0E1311}
 .bgt i.still{opacity:0;transition:opacity .3s}
 .bgt i.still.in{opacity:1}
+.bgt[data-bg="facet"] i.still.in{opacity:.75}   /* Facet a quarter dimmer, as the background itself */
 .bgt.off{background:var(--bg)}
 .bgt.off .nm{color:var(--ink);background:none}
 .bgt.off i{background:linear-gradient(135deg, var(--bg) 50%, var(--surface) 50%)}
