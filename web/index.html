@@ -168,6 +168,7 @@ body.mode-sav{--vfilter:var(--vfilter-sav)}
 #bgi{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:0;filter:var(--vfilter);transition:opacity .9s cubic-bezier(.4,0,.2,1),filter .8s ease}
 /* a still background: the picture fades in over the video, which fades out and stops */
 html.bgstill #bgi.ready{opacity:var(--bgv)}
+html.bgstill #bgi.ready[data-k="facet"]{opacity:calc(var(--bgv) * .75)}   /* the Facet picture a quarter dimmer, so it sits further back */
 html.bgstill:not(.booting) #bgv{opacity:0;transition:opacity .9s cubic-bezier(.4,0,.2,1),filter .8s ease}
 @media (prefers-reduced-motion:reduce){#bgv,#bgi{transition:none}}
 html{overflow-y:scroll;scrollbar-gutter:stable}
