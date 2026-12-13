@@ -3072,7 +3072,25 @@ const Feedback = {
     return id; }
 };
 // only the code's fingerprint is kept here, so the code can't be read out of the app
-const REVIEW_HASH = { '8dec03b6872b0aa4984413ad35381b5e300341edf12ef900f154d9684db73e40':'pro' };
+// 'reset' is the developer's code for testing: it removes lifetime purchases from the Google account (see resetPurchases)
+const REVIEW_HASH = { '8dec03b6872b0aa4984413ad35381b5e300341edf12ef900f154d9684db73e40':'pro', 'b159ae5095db96ed858fb1536988206fef1e66813cb66341bef616196f6dd865':'reset' };
+// For testing purchases: a refunded test lifetime purchase stays owned unless the refund also removed it, and Play Console
+// can't remove it afterwards. Consuming it does (the account can then buy it again). Subscriptions can't be ended from the
+// app, so Play's subscriptions page opens for those. Plan, lifetime and review flags kept on this device are cleared too.
+async function resetPurchases(){
+  let gone = 0, subs = 0;
+  if (Store.on()) {
+    const l = await Store.api().getPurchases({ productType:'inapp' }).catch(() => null);
+    for (const x of l?.purchases || []) if (x.purchaseToken && Object.values(STORE_LIFE).includes(x.productIdentifier)) {
+      try { await Store.api().consumePurchase({ purchaseToken: x.purchaseToken }); gone++; } catch(e){} }
+    const r = await Store.api().getPurchases({ productType:'subs' }).catch(() => null);
+    subs = (r?.purchases || []).filter(Store.bought).length; Store.life = []; Store.boughtAt = 0;
+  }
+  ['review', 'life', 'subper', 'plan', 'pro'].forEach(k => lsSet(k, null));
+  await Store.sync(); applyTheme(); render(); closeSheet();
+  if (subs) { toast(`${gone ? 'Lifetime removed. ' : ''}End the subscription in Google Play`); openPlaySubs(); }
+  else toast(gone ? 'Test purchases removed' : 'Back to Free');
+}
 async function reviewCode(s){
   s = s.trim().toUpperCase(); if (!/^L3DGR(-[A-Z0-9]{4}){4}$/.test(s)) return null;
   try { return REVIEW_HASH[[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('')] || null; } catch(e){ return null; }
@@ -3523,6 +3541,7 @@ function openHelp(kind){
       const text = txt.value.trim();
       // Google Play's reviewers can't buy a plan: their access code, sent from here, unlocks Pro, which includes Plus (and again locks it)
       const unlock = await reviewCode(text);
+      if (unlock === 'reset') { openHelp.draft = ''; await resetPurchases(); return; }
       if (unlock) { const on = !lsGet('review'); lsSet('review', on ? unlock : null); openHelp.draft = ''; applyTheme(); render(); closeSheet(); toast(on ? `${PLAN_NAME[unlock]} unlocked for review` : 'Review access off'); return; }
       if (text.length < 5) { p.querySelector('#h-err').textContent = 'Tell us a little more'; txt.focus(); return; }
       const id = await Feedback.send({ kind, text, device: p.querySelector('#h-dev').checked ? await deviceInfo() : null });
