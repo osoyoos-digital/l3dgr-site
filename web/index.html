@@ -1298,6 +1298,7 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 .planhero > *{position:relative}
 .plansheet .fine{text-align:center}
 .plansheet .linkbtn{display:block;margin:6px auto 0;font-size:13px}
+.plansheet .linkbtn+.linkbtn{margin-top:0;padding-top:4px}   /* Manage in Google Play and Redeem a code sit closer together */
 /* Need / Want: the picked side lights up in the accent color, bold, with a solid icon and a thin accent ring */
 /* the picked one: a fainter outline, and two inner glows (the tight one, plus a broad soft one mixed in) */
 .seg.nwseg button[aria-pressed="true"]{color:var(--accent);font-weight:800;box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent),inset 0 0 10px 2px color-mix(in srgb, var(--accent) 55%, transparent),inset 0 0 22px 4px color-mix(in srgb, var(--accent) 15%, transparent),0 1px 3px rgba(0,0,0,.14)}   /* the green ring with a soft glow just inside it */
@@ -2070,11 +2071,11 @@ const Store = {
         : { productIdentifier: STORE_SKU[t], planIdentifier: STORE_PLAN[per === 'y' ? 'y' : 'm'], productType:'subs', quantity:1, autoAcknowledgePurchases:true };
       // ask Play for the current subscriptions first: one bought moments ago (Plus, then straight to Pro) isn't in Store.owned yet
       if (per !== 'l') { const r = await Store.api().getPurchases({ productType:'subs' }).catch(() => null); if (Array.isArray(r?.purchases)) Store.owned = r.purchases.filter(Store.bought); }
-      // monthly <-> yearly on the same plan: Play switches the base plan in place. To yearly at once (what's left of the month
-      // counts toward the year); to monthly when the paid year ends, so nothing already paid for is lost
-      const same = per !== 'l' && Billing.tier() === t && subPer(t) && subPer(t) !== per && Store.owned.find(x => x.productIdentifier === o.productIdentifier && x.purchaseToken);
-      const old = same || (per !== 'l' && Store.owned.find(x => x.productIdentifier !== o.productIdentifier && x.purchaseToken));   // Plus to Pro: what's left of Plus counts toward Pro
-      if (old) Object.assign(o, { oldPurchaseToken: old.purchaseToken, oldProductIdentifier: old.productIdentifier, replacementMode: same && per === 'm' ? 'DEFERRED' : 'WITH_TIME_PRORATION' });
+      // monthly <-> yearly on the same plan is just a purchase of the other base plan: Google Play itself treats it as a plan
+      // change (passing the old purchase too makes Play fail with "Something went wrong"). How it's billed is set in Play Console.
+      // Plus to Pro is a different product, so that one does pass the old purchase: what's left of Plus counts toward Pro
+      const old = per !== 'l' && Store.owned.find(x => x.productIdentifier !== o.productIdentifier && x.purchaseToken);
+      if (old) Object.assign(o, { oldPurchaseToken: old.purchaseToken, oldProductIdentifier: old.productIdentifier, replacementMode:'WITH_TIME_PRORATION' });
       const x = await Store.api().purchaseProduct(o);
       if (x?.purchaseState != null && !Store.bought(x)) { toast('Payment pending. Your plan starts once Google confirms it.'); return false; }
       if (per !== 'l') setSubPer(t, per);
@@ -2349,9 +2350,11 @@ const Sync = (() => {
   // Web: a fresh hour's access, when it runs out, is fetched while nobody's using the page (it reloads)
   let lastUse = Date.now(); if (WEB) ['pointerdown', 'keydown', 'wheel'].forEach(n => addEventListener(n, () => { lastUse = Date.now(); }, { capture:true, passive:true }));
   const renew = soon => { if (WEB && on() && state === 'consent' && !busy() && $('#sheet').hidden && (soon || Date.now() - lastUse > 45e3)) keep().then(() => { try { sessionStorage.setItem('l3dgr:view', S.view); } catch(e){} WEB.quiet(); }); };
+  // web: covered from the very start, so nothing of the app shows before it's known this account has Pro
+  if (WEB) webGate(null, true);
   load().then(async () => { while (WEB && !S.config) await new Promise(r => setTimeout(r, 50));
     if (WEB && WEB.back === 'ok') { await connect(true); return; }
-    if (WEB) { webGate(); if (m?.on && !Billing.has('pro') && WEB.back === 'quiet') { await connect(true); return; } }
+    if (WEB) { webGate(''); if (m?.on && !Billing.has('pro') && WEB.back === 'quiet') { await connect(true); return; } }   // replaces the 'Opening…' cover: the app if signed in with Pro, else sign-in
     if (!m?.on) return; if (S.config) render(); setTimeout(run, WEB ? 300 : 4000); setTimeout(planEnded, 5000); });
   addEventListener('pointerdown', () => { down = true; }, true); ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { down = false; }, true));
   document.addEventListener('visibilitychange', () => { down = false; if (document.visibilityState === 'visible') run().then(() => { renew(true); planEnded(); }); else if (on() && S.config && !capture()) keep(); });
@@ -2399,7 +2402,7 @@ function openWelcome(){
 function webGate(msg, busy){
   if (!WEB) return;
   let g = document.getElementById('gate');
-  if (Sync.on()) { if (g) { g.remove(); document.documentElement.classList.remove('gated'); render(); } return; }
+  if (!busy && Sync.on()) { if (g) { g.remove(); document.documentElement.classList.remove('gated'); render(); } return; }   // (busy: the 'Opening…' cover, also put up before Sync exists)
   if (g && msg === undefined && busy === undefined) return;
   if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.append(g); document.documentElement.classList.add('gated'); }
   g.innerHTML = `<div class="gbox"><img src="icon-192.png" width="72" height="72" alt=""><h1>L3dgr on the web</h1>
@@ -2432,16 +2435,16 @@ function openAccount(draft, opts = {}){
 // Plus and Pro, each with its own popup. back: where closing it returns to (Profile or Settings); none = just close.
 const PLAN_COPY = {
   plus: { eyebrow:'L3dgr Plus', title:'Make it yours.', sub:'Color and motion for the money you look at every day.', cta:'Get Plus',
-    feats: [[ICON_PALETTE, '3 more color themes', 'Ocean, Ember and Slate to choose from'],
-            [ICON_WAVES, '4 animated backgrounds', 'Slow, living motion behind your numbers'],
+    feats: [[ICON_PALETTE, 'More color themes', 'Ocean, Ember and Slate to choose from'],
+            [ICON_WAVES, 'Animated backgrounds', 'Slow, living motion behind your numbers'],
             [ICON_CARDS, 'Extra cards', 'Upcoming bills, savings goals, trends and more'],
             [ICON_OFFLINE, 'Yours, offline', 'No account and no sign-in needed']] },
   pro: { eyebrow:'L3dgr Pro', title:'The whole studio.', sub:'Every theme, every background, on every screen you own.', cta:'Get Pro',
     feats: [[ICON_STAR, 'Everything in Plus', 'Themes, backgrounds and extra cards'],
-            [ICON_PALETTE, '8 color themes', 'Four Pro-only exclusive themes on top'],
+            [ICON_PALETTE, 'Every color theme', 'With Pro-only themes on top'],
             [ICON_BRUSH, 'Make your own theme', 'Pick your own colors for Expenses and Savings'],
-            [ICON_WAVES, '12 animated backgrounds', 'The full collection'],
-            [ICON_CARDS, 'Pro cards', 'Budgets, forecast, streak, year in review and savings rate'],
+            [ICON_WAVES, 'Every animated background', 'The full collection'],
+            [ICON_CARDS, 'Pro cards', 'Budgets, forecast, streak and more'],
             [ICON_DESK, 'Web and desktop app', 'L3dgr on a bigger screen'],
             [ICON_SYNC, 'Sync across devices', 'Sign in once and your data follows you']] },
 };
@@ -2498,7 +2501,9 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
   const per = billPer(), cur = Billing.tier(), forever = Store.forever(t);
   // a subscriber can still switch to lifetime; otherwise the plan you have (or a bigger one) can't be bought again
   // a subscriber can also switch monthly <-> yearly (when the app knows which one they're on)
-  const toPer = per !== 'l' && cur === t && !forever && !!subPer(t) && subPer(t) !== per;
+  // Play doesn't tell the app which period a subscription is on, so after a reinstall (or a purchase from an older build) it isn't
+  // known: then both periods are offered, and Play itself says if it's the one you already have
+  const toPer = per !== 'l' && cur === t && !forever && subPer(t) !== per && (!!subPer(t) || Store.owned.some(x => x.productIdentifier === STORE_SKU[t]));
   const toLife = per === 'l' && cur === t && !forever, mine = cur === t && !toLife && !toPer, covered = PLAN_RANK[cur] > PLAN_RANK[t];
   const pr = Store.price(t, per), soon = !pr && Store.ready;   // no price: Play isn't selling it yet (soon), or hasn't answered
   // the pay-once choice under the main button: to buy, or (a subscriber) to switch to lifetime
@@ -2514,7 +2519,7 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
     <button type="button" class="btn plancta" id="plBuy" ${mine || covered || soon ? 'disabled' : ''}>${mine ? `You have ${PLAN_NAME[t]}${forever ? ' for life' : ''}` : covered ? 'Included in your Pro plan' : soon ? 'Coming soon' : !pr ? 'Connect to Google Play' : `${toLife ? 'Switch to lifetime' : toPer ? (per === 'y' ? 'Switch to yearly' : 'Switch to monthly') : cur === 'plus' && t === 'pro' ? 'Upgrade to Pro' : c.cta}<span class="ctap"> · ${pr}${per === 'l' ? ' once' : PER_LABEL[per]}</span>`}</button>
     ${life ? `<button type="button" class="plifebtn" id="plLife">${switchLife ? `Switch to ${PLAN_NAME[t]} Lifetime · <b>${life}</b> once` : `Or pay once <b>${life}</b> · ${PLAN_NAME[t]} Lifetime`}</button>` : ''}
     ${Store.on() && (both || (t === 'pro' && !forever && plusToo())) ? `<div class="subwarn">${warnIcon(16)}<b>${both ? 'A subscription is still renewing' : 'Your Plus subscription is still renewing'}</b><span>${both ? 'You own this plan for life, so cancel the subscription in Google Play to stop being charged.' : 'Pro already includes Plus, so cancel Plus in Google Play to stop paying for both.'}</span><button type="button" class="btn" id="plCancel">Cancel in Google Play</button></div>` : ''}
-    <p class="fine">${toPer && pr ? (per === 'y' ? 'Switches now, and what\'s left of this month counts toward the year. ' : 'Switches when your current year ends. Nothing changes until then. ') : mine || covered || !pr ? '' : per === 'l' ? 'Paid once, yours for good on this Google account. No subscription. ' : `${per === 'y' ? 'Billed yearly. ' : 'Billed monthly. '}Renews automatically until you cancel, anytime in Google Play. `}${Store.on() ? '' : 'Test purchase, no charge. '}Works offline, no account needed</p>
+    <p class="fine">${toPer && pr ? 'Google Play shows when the switch happens and how it\'s billed before you confirm. ' : mine || covered || !pr ? '' : per === 'l' ? 'Paid once, yours for good on this Google account. No subscription. ' : `${per === 'y' ? 'Billed yearly. ' : 'Billed monthly. '}Renews automatically until you cancel, anytime in Google Play. `}${Store.on() ? '' : 'Test purchase, no charge. '}Works offline, no account needed</p>
     <p class="plegal">${legalLinks()}</p>
     ${Store.on() ? (cur === 'free' ? '<button type="button" class="linkbtn" id="plRestore">Restore purchase</button>' : Store.owned.length ? '<button type="button" class="linkbtn" id="plManage">Manage in Google Play</button>' : '') : cur === t && (!WEB || WEB.preview) ? '<button type="button" class="linkbtn" id="plReset">Back to Free (test)</button>' : ''}${Store.on() && !Store.forever('pro') ? '<button type="button" class="linkbtn" id="plRedeem">Redeem a code</button>' : ''}
   </div>`, p => {
@@ -2527,7 +2532,7 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
     buy.addEventListener('click', async () => {
       buy.disabled = true;
       if (!pr) { await Store.sync(); if (!p.isConnected) return; if (Store.ready) openPlan(t, back, then); else { buy.disabled = false; toast('Couldn\'t reach Google Play. Check your connection and try again.'); } return; }
-      if (await Billing.purchase(t, per)) { if (toPer) after(per === 'y' ? 'Switched to yearly' : 'You\'ll switch to monthly when this year ends'); else bought(per); }
+      if (await Billing.purchase(t, per)) { if (toPer) after(per === 'y' ? 'Switched to yearly' : 'Switched to monthly'); else bought(per); }
       else buy.disabled = false; });
     // after lifetime, a subscription still renewing is the user's to cancel (Google Play doesn't do it for them)
     const bought = async per => { applyTheme(); render(); try { then?.(); } catch(e){}
