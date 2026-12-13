@@ -197,6 +197,18 @@ html:not(.no-js) .float{--in:0}
 section{position:relative}
 .sec{padding:110px 0}
 #how{padding-bottom:70px}   /* less empty space under the phone */
+/* How it works: a few soft glows drifting and changing shape slowly behind it, so it isn't flat black (still reads as dark) */
+#how{position:relative;isolation:isolate}
+#how>.wrap{position:relative;z-index:1}
+.hblobs{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.hblobs i{position:absolute;display:block;filter:blur(70px);will-change:transform,border-radius;animation:hbMorph 26s ease-in-out infinite alternate,hbDrift 38s ease-in-out infinite alternate}
+.hblobs i:nth-child(1){width:46vw;max-width:640px;aspect-ratio:1.2;left:-8%;top:8%;background:rgba(79,191,147,.10)}
+.hblobs i:nth-child(2){width:38vw;max-width:540px;aspect-ratio:1;right:-6%;top:22%;background:rgba(40,150,140,.09);animation-duration:31s,44s;animation-delay:-9s,-14s}
+.hblobs i:nth-child(3){width:34vw;max-width:480px;aspect-ratio:1.4;left:30%;bottom:-4%;background:rgba(31,107,82,.16);animation-duration:23s,35s;animation-delay:-16s,-6s}
+.hblobs i:nth-child(4){width:24vw;max-width:340px;aspect-ratio:1;left:48%;top:4%;background:rgba(79,191,147,.06);animation-duration:29s,41s;animation-delay:-4s,-22s}
+@keyframes hbMorph{0%{border-radius:42% 58% 63% 37%/45% 38% 62% 55%}33%{border-radius:61% 39% 44% 56%/58% 62% 38% 42%}66%{border-radius:38% 62% 57% 43%/36% 51% 49% 64%}100%{border-radius:55% 45% 36% 64%/62% 44% 56% 38%}}
+@keyframes hbDrift{0%{transform:translate(0,0) rotate(0) scale(1)}50%{transform:translate(6vw,-4vh) rotate(40deg) scale(1.12)}100%{transform:translate(-4vw,5vh) rotate(-25deg) scale(.92)}}
+@media (prefers-reduced-motion:reduce){.hblobs i{animation:none;border-radius:50%}}
 @media (max-width:719px){.sec{padding:80px 0}}
 .kicker{font:700 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
 .h2{font-size:clamp(36px,5.4vw,64px)}
