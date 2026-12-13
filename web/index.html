@@ -1274,6 +1274,9 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 .plifebtn b{font-weight:800}
 .plifebtn:active{transform:scale(.985)}
 .pper button[data-per="l"]{white-space:nowrap}
+.subwarn{display:grid;gap:4px;margin-top:16px;padding:12px 14px;border-radius:14px;text-align:left;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
+.subwarn b{font-size:14px;font-weight:800}.subwarn span{font-size:13px;line-height:1.4;opacity:.8}.subwarn .btn{justify-self:start;margin-top:6px}
+.cancelsub .lead{margin:0 0 8px;font-size:15px;line-height:1.45}
 .pwin .pwnote{display:block;font-size:12.5px;font-weight:700;margin-top:10px;max-width:34ch;opacity:.95}
 .plancta:active{transform:scale(.985)}
 .plancta:disabled{background:var(--ps);color:var(--pc);border-color:transparent;box-shadow:none;text-shadow:none}
@@ -2486,7 +2489,8 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
     <ul class="pfeat">${c.feats.map(([ic, h, sm, soon, cls]) => `<li class="${cls || ''}"><span class="bub">${ic}</span><span><b>${h}${soon ? '<span class="soon">Coming soon</span>' : ''}</b><small>${sm}</small></span></li>`).join('')}</ul>
     <button type="button" class="btn plancta" id="plBuy" ${mine || covered || soon ? 'disabled' : ''}>${mine ? `You have ${PLAN_NAME[t]}${forever ? ' for life' : ''}` : covered ? 'Included in your Pro plan' : soon ? 'Coming soon' : !pr ? 'Connect to Google Play' : `${toLife ? 'Switch to lifetime' : cur === 'plus' && t === 'pro' ? 'Upgrade to Pro' : c.cta}<span class="ctap"> · ${pr}${per === 'l' ? ' once' : PER_LABEL[per]}</span>`}</button>
     ${life ? `<button type="button" class="plifebtn" id="plLife">${switchLife ? `Switch to ${PLAN_NAME[t]} Lifetime · <b>${life}</b> once` : `Or pay once <b>${life}</b> · ${PLAN_NAME[t]} Lifetime`}</button>` : ''}
-    <p class="fine">${both ? 'You own this plan for life, and a subscription is still renewing. Cancel it in Google Play so you aren\'t charged again. ' : t === 'pro' && !forever && plusToo() ? 'Your Plus subscription is still renewing too. Cancel it in Google Play so you aren\'t charged for both. ' : mine || covered || !pr ? '' : per === 'l' ? 'Paid once, yours for good on this Google account. No subscription. ' : `${per === 'y' ? 'Billed yearly. ' : 'Billed monthly. '}Renews automatically until you cancel, anytime in Google Play. `}${Store.on() ? '' : 'Test purchase, no charge. '}Works offline, no account needed</p>
+    ${Store.on() && (both || (t === 'pro' && !forever && plusToo())) ? `<div class="subwarn"><b>${both ? 'A subscription is still renewing' : 'Your Plus subscription is still renewing'}</b><span>${both ? 'You own this plan for life, so cancel the subscription in Google Play to stop being charged.' : 'Pro already includes Plus, so cancel Plus in Google Play to stop paying for both.'}</span><button type="button" class="btn" id="plCancel">Cancel in Google Play</button></div>` : ''}
+    <p class="fine">${mine || covered || !pr ? '' : per === 'l' ? 'Paid once, yours for good on this Google account. No subscription. ' : `${per === 'y' ? 'Billed yearly. ' : 'Billed monthly. '}Renews automatically until you cancel, anytime in Google Play. `}${Store.on() ? '' : 'Test purchase, no charge. '}Works offline, no account needed</p>
     <p class="plegal">${legalLinks()}</p>
     ${Store.on() ? (cur === 'free' ? '<button type="button" class="linkbtn" id="plRestore">Restore purchase</button>' : Store.owned.length ? '<button type="button" class="linkbtn" id="plManage">Manage in Google Play</button>' : '') : cur === t && (!WEB || WEB.preview) ? '<button type="button" class="linkbtn" id="plReset">Back to Free (test)</button>' : ''}${Store.on() && !Store.forever('pro') ? '<button type="button" class="linkbtn" id="plRedeem">Redeem a code</button>' : ''}
   </div>`, p => {
@@ -2503,14 +2507,15 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
       else buy.disabled = false; });
     // after lifetime, a subscription still renewing is the user's to cancel (Google Play doesn't do it for them)
     const bought = async per => { applyTheme(); render(); try { then?.(); } catch(e){}
-      if (per !== 'l' && t === 'pro' && Store.on()) { Store.at = 0; await Store.sync(); }   // did Google Play replace Plus?
-      openPlanWelcome(t, per === 'l' && Store.on() && Store.owned.length ? 'Your subscription still renews: cancel it in Google Play, under Payments & subscriptions.'
-        : per !== 'l' && t === 'pro' && plusToo() ? 'Your Plus subscription still renews: cancel it in Google Play, under Payments & subscriptions.' : ''); };
+      if (Store.on() && (per === 'l' || t === 'pro')) { Store.at = 0; await Store.sync(); }   // is a subscription still renewing (after lifetime), or did Google Play replace Plus?
+      const left = !Store.on() ? '' : per === 'l' && Store.owned.length ? 'life' : per !== 'l' && t === 'pro' && plusToo() ? 'plus' : '';
+      openPlanWelcome(t, '', left ? () => openCancelSub(left, t) : null); };
     const lb = p.querySelector('#plLife');
     lb?.addEventListener('click', async () => { lb.disabled = buy.disabled = true; if (await Billing.purchase(t, 'l')) bought('l'); else lb.disabled = buy.disabled = false; });
     p.querySelector('#plRestore')?.addEventListener('click', async () => { if (await Billing.restore()) after(`Welcome back to ${PLAN_NAME[Billing.tier()]}`); else toast('No purchase found on this Google account'); });
     p.querySelector('#plRedeem')?.addEventListener('click', () => Store.redeem());
-    p.querySelector('#plManage')?.addEventListener('click', () => Store.api()?.manageSubscriptions?.().catch(() => toast('Open Google Play, then Payments & subscriptions')));
+    p.querySelector('#plManage')?.addEventListener('click', openPlaySubs);
+    p.querySelector('#plCancel')?.addEventListener('click', openPlaySubs);
     p.querySelector('#plReset')?.addEventListener('click', async () => { await Billing.reset(); after('Back to Free'); });
   }, { center:true, onClose: close });
 }
@@ -3688,7 +3693,17 @@ const gridRO = WEB && window.ResizeObserver ? new ResizeObserver(es => es.forEac
 function gridCards(){ if (!gridRO) return; gridRO.disconnect(); document.querySelectorAll('#main .stack[data-order] > *').forEach(c => gridRO.observe(c)); }
 
 // After buying a plan: a welcome popup in that plan's own card style (tap anywhere to close)
-function openPlanWelcome(t, note = ''){
+// After lifetime (or Pro next to a Plus that Play didn't replace) a subscription keeps renewing, and only the user can
+// cancel it in Google Play (the app has no way to). So it gets its own popup right after the welcome card, with a button straight there.
+function openPlaySubs(){ Store.api()?.manageSubscriptions?.().catch(() => toast('Open Google Play, then Payments & subscriptions')); }
+function openCancelSub(left, t){
+  openSheet(`<div class="cancelsub"><h2>One more step</h2>
+    <p class="lead">${left === 'life' ? `You now own ${PLAN_NAME[t]} for life, but your subscription is still renewing. Cancel it in Google Play so you aren't charged again.` : 'Pro already includes everything in Plus, but your Plus subscription is still renewing. Cancel it in Google Play so you aren\'t paying for both.'}</p>
+    <p class="fine">Google Play doesn't cancel it automatically, and L3dgr can't do it for you. ${left === 'life' ? `You keep ${PLAN_NAME[t]} either way.` : 'You keep Pro either way.'}</p>
+    <div class="actions"><button type="button" class="btn" data-close>Later</button><span class="grow1"></span><button type="button" class="btn primary" id="cs-go">Cancel in Google Play</button></div></div>`,
+  p => p.querySelector('#cs-go').addEventListener('click', () => { openPlaySubs(); closeSheet(); }));
+}
+function openPlanWelcome(t, note = '', then = null){   // then: shown once the welcome card is closed
   const what = t === 'pro' ? 'Every color theme and background, and everything still to come in Pro, are yours.' : 'New color themes and animated backgrounds are yours. Find them in Settings.';
   const r = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
   // single sparkles scattered at random over the card, each with its own size (mostly small, a few larger),
@@ -3696,7 +3711,7 @@ function openPlanWelcome(t, note = ''){
   let sp = ''; for (let i = 0; i < 16; i++) { const s = (6 + Math.pow(Math.random(), 1.8) * 14).toFixed(1);
     sp += `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="--x:${r(3, 94)}%;--y:${r(5, 88)}%;--s:${s}px;--o:${r(.55, .95)};--t:${r(1.3, 3.4)}s;--d:-${r(0, 3.4)}s"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/></svg>`; }
   openSheet(`<button type="button" class="pcard ${t} pwin" data-close aria-label="Welcome to ${PLAN_NAME[t]}. Tap to close">
-    <span class="pwx">Tap to close</span><b><span>${PLAN_NAME[t]}</span></b><span class="pwt">Welcome to ${PLAN_NAME[t]}. Thank you!</span><small>${what}</small>${note ? `<span class="pwnote">${esc(note)}</span>` : ''}<span class="pwsp">${sp}</span></button>`, () => {});
+    <span class="pwx">Tap to close</span><b><span>${PLAN_NAME[t]}</span></b><span class="pwt">Welcome to ${PLAN_NAME[t]}. Thank you!</span><small>${what}</small>${note ? `<span class="pwnote">${esc(note)}</span>` : ''}<span class="pwsp">${sp}</span></button>`, () => {}, then ? { onClose: then } : {});
   buzz('tap'); setTimeout(() => buzz('tap'), 140);
 }
 function totalHTML(c){ const [d, ct] = FMT().format(c/100).split('.'); return ct ? `${esc(d)}<span class="cents">.${esc(ct)}</span>` : esc(d); }   // yen and won have no cents
