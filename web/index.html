@@ -3078,17 +3078,23 @@ const REVIEW_HASH = { '8dec03b6872b0aa4984413ad35381b5e300341edf12ef900f154d9684
 // can't remove it afterwards. Consuming it does (the account can then buy it again). Subscriptions can't be ended from the
 // app, so Play's subscriptions page opens for those. Plan, lifetime and review flags kept on this device are cleared too.
 async function resetPurchases(){
-  let gone = 0, subs = 0;
-  if (Store.on()) {
-    const l = await Store.api().getPurchases({ productType:'inapp' }).catch(() => null);
-    for (const x of l?.purchases || []) if (x.purchaseToken && Object.values(STORE_LIFE).includes(x.productIdentifier)) {
-      try { await Store.api().consumePurchase({ purchaseToken: x.purchaseToken }); gone++; } catch(e){} }
-    const r = await Store.api().getPurchases({ productType:'subs' }).catch(() => null);
-    subs = (r?.purchases || []).filter(Store.bought).length; Store.life = []; Store.boughtAt = 0;
-  }
+  // shows at once that the code was taken, and no Play call can leave it hanging: each gets 10 seconds, and any failure is said
+  closeSheet(); toast('Removing test purchases…');
+  const within = q => Promise.race([q, new Promise((_, no) => setTimeout(() => no(new Error('no answer from Google Play')), 1e4))]);
+  let gone = 0, subs = 0, err = '';
+  try {
+    if (Store.on()) {
+      const l = await within(Store.api().getPurchases({ productType:'inapp' }));
+      for (const x of l?.purchases || []) if (x.purchaseToken && Object.values(STORE_LIFE).includes(x.productIdentifier)) {
+        try { await within(Store.api().consumePurchase({ purchaseToken: x.purchaseToken })); gone++; } catch(e){ err = e?.message || String(e); } }
+      const r = await within(Store.api().getPurchases({ productType:'subs' })).catch(() => null);
+      subs = (r?.purchases || []).filter(Store.bought).length; Store.life = []; Store.boughtAt = 0; Store.run = null;
+    }
+  } catch(e){ err = e?.message || String(e); }
   ['review', 'life', 'subper', 'plan', 'pro'].forEach(k => lsSet(k, null));
-  await Store.sync(); applyTheme(); render(); closeSheet();
-  if (subs) { toast(`${gone ? 'Lifetime removed. ' : ''}End the subscription in Google Play`); openPlaySubs(); }
+  await within(Store.sync()).catch(() => {}); applyTheme(); render();
+  if (err) toast(`Couldn't remove everything: ${err}`);
+  else if (subs) { toast(`${gone ? 'Lifetime removed. ' : ''}End the subscription in Google Play`); openPlaySubs(); }
   else toast(gone ? 'Test purchases removed' : 'Back to Free');
 }
 async function reviewCode(s){
