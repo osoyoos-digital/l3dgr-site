@@ -343,7 +343,7 @@ html:has(#gate .gbox){overflow:hidden;scrollbar-gutter:auto}   /* nothing to scr
 .fab > svg{grid-area:1/1}
 /* switching animated backgrounds: the old video fades out, the new one fades in once it's playing */
 #bgv.swapping{opacity:0!important;transition:opacity .35s ease}
-#bgx{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;filter:var(--vfilter);transition:opacity .8s cubic-bezier(.4,0,.2,1)}   /* the start-up crossfade: the outgoing video, fading away */
+#bgx{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;filter:var(--vfilter)}   /* the start-up crossfade's second video layer (its opacity is set inline) */
 /* one icon shrinks away (quickly), then the other grows in, both from the center: never both at once, same motion both ways */
 .fab > svg{transform-origin:50% 50%}
 .fab > svg,html.binmode .fab > svg.fplus{transition:scale .14s ease-in,opacity .12s ease-in}
@@ -1009,6 +1009,7 @@ body.sorting{-webkit-user-select:none;user-select:none}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
 .datasheet .confirm{margin-top:12px}
 .datasheet .derase{display:block;margin:16px auto 0;font-size:13px;color:var(--danger)}
+.datasheet .erow{justify-content:center}   /* Erase everything / Cancel */
 .toast{position:fixed;left:50%;bottom:calc(160px + var(--sab));transform:translateX(-50%);width:max-content;max-width:min(320px, calc(100vw - 48px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:12px;font-weight:600;font-size:13px;line-height:1.35;text-align:center;text-wrap:balance;z-index:40;box-shadow:var(--shadow)}
 .toast.hasundo{max-width:min(360px, calc(100vw - 32px));white-space:nowrap;padding:9px 16px 7px}
 .toast .tundo{display:block;margin:3px auto 0;padding:3px 10px;color:var(--bg);font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px}
@@ -1911,7 +1912,7 @@ function openDataSheet(){
     er.addEventListener('click', () => {
       pending = null; file.value = ''; conf.hidden = false; er.hidden = true;
       conf.innerHTML = `<b>Erase all your data?</b><div class="fine" style="margin:6px 0 0">Everything is deleted: entries, recurring items, goals, your own categories and sections, and your layout. Your color theme and background go back to the defaults. You'll start again with L3dgr's default categories. This can't be undone, so export a backup first if you might want it back.${Sync.on() ? ' Sync turns off on this device.' : ''}</div>${Sync.on() ? '<label class="toggle"><input type="checkbox" id="dEraseDrive"><span>Also delete the Google Drive copy<small>Your other devices stop syncing and keep their own data</small></span></label>' : ''}
-        <div class="btn-row"><button type="button" class="btn small danger armed" id="dEraseYes">Erase everything</button><button type="button" class="btn small" id="dEraseNo">Cancel</button></div>`;
+        <div class="btn-row erow"><button type="button" class="btn small danger armed" id="dEraseYes">Erase everything</button><button type="button" class="btn small" id="dEraseNo">Cancel</button></div>`;
       conf.querySelector('#dEraseNo').addEventListener('click', () => { conf.hidden = true; er.hidden = false; });
       conf.querySelector('#dEraseYes').addEventListener('click', async () => {
         let config = null; try { config = (await (await fetch('presets.json')).json()).config; } catch(e){}
@@ -2905,47 +2906,35 @@ function swapBgVideo(v, [src, poster]){
   swapBgVideo.t = setTimeout(() => { v.poster = poster; v.src = src; const pr = v.play(); if (pr) pr.catch(() => {});
     const show = () => v.classList.remove('swapping'); v.addEventListener('playing', show, { once:true }); setTimeout(show, 1500); }, 350);
 }
-// Crossfade (the start-up hand-off): a copy of the playing video (Silk) goes on top at the same frame, the main video
-// switches to the new one underneath, and the copy fades out. The copy is made early, while the start-up video is still
-// fading in, and plays hidden in step with it, so nothing has to load or seek at the hand-off itself (doing that there
-// made the video stutter). The incoming video is fetched early too. Falls back to the plain swap without motion.
+// Crossfade (the start-up hand-off). The picked video is loaded early into a second, hidden video layer and starts
+// playing there while the start-up (Silk) is still on screen. At the hand-off nothing loads, seeks or changes source:
+// the new layer fades in while Silk fades out (opacity only), and then the two swap roles (the new one becomes #bgv,
+// Silk is paused and kept, invisible, as #bgx). Changing a playing video's source, or showing a video layer that had
+// nothing decoded yet, is what made the hand-off stutter on Android. If the new video isn't playing by the hand-off,
+// it falls back to the plain swap.
 const BLANK_POSTER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';   // otherwise Android draws a grey "play" placeholder
-function bgCopy(v){
-  document.getElementById('bgx')?.remove();
-  const x = document.createElement('video'); x.id = 'bgx'; x.muted = true; x.loop = true; x.playsInline = true; x.setAttribute('aria-hidden', 'true');
-  x.poster = BLANK_POSTER; x.style.transition = 'none'; x.style.opacity = '0'; v.after(x); return x;
-}
-function prepXfade(v, [src]){
+function prepXfade(v, [src, poster]){
   if (prepXfade.x || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  prepXfade.x = 1; try { fetch(src).catch(() => {}); } catch(e){}
-  const start = () => {
-    if (!v.currentSrc || !document.documentElement.classList.contains('booting') || document.getElementById('bgx')) return;
-    const x = bgCopy(v); prepXfade.x = x;
-    const sync = () => { try { x.currentTime = (v.currentTime + .03) % (v.duration || 1e9); } catch(e){} };
-    x.addEventListener('loadedmetadata', sync, { once:true });
-    x.addEventListener('seeked', () => { const p = x.play(); if (p) p.catch(() => {}); }, { once:true });
-    // one correction while it's still hidden, if it drifted while starting
-    x.addEventListener('playing', () => setTimeout(() => { if (Math.abs(x.currentTime - v.currentTime) > .05 && x.style.opacity === '0') sync(); }, 400), { once:true });
-    x.src = v.currentSrc;
-  };
+  const x = document.createElement('video'); x.id = 'bgx'; x.muted = true; x.loop = true; x.playsInline = true; x.preload = 'auto';
+  x.setAttribute('aria-hidden', 'true'); x.poster = BLANK_POSTER; x.style.transition = 'none'; x.style.opacity = '0';
+  x.dataset.v = src; x.dataset.poster = poster; prepXfade.x = x;
+  // starts once the start-up video is playing, so the two don't compete for the first load
+  const start = () => { if (!x.isConnected) { v.after(x); x.src = src; } const p = x.play(); if (p) p.catch(() => {}); };
   if (v.currentSrc && !v.paused) start(); else v.addEventListener('playing', start, { once:true });
 }
 function xfadeBgVideo(v, [src, poster]){
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !v.currentSrc) return swapBgVideo(v, [src, poster]);
-  v.dataset.v = src;
-  const ready = prepXfade.x instanceof HTMLVideoElement && prepXfade.x.isConnected && !prepXfade.x.paused && prepXfade.x.readyState >= 2;
-  const x = ready ? prepXfade.x : bgCopy(v); prepXfade.x = null;
-  let went = false;
-  const go = () => { if (went) return; went = true;   // the copy covers the old video: switch underneath, then fade the copy out
-    if (x.readyState >= 2) { x.style.opacity = getComputedStyle(v).opacity; void x.offsetWidth; x.style.transition = ''; }
-    v.poster = poster; v.src = src; const p = v.play(); if (p) p.catch(() => {});
-    let faded = false; const fade = () => { if (faded) return; faded = true; x.style.opacity = '0'; setTimeout(() => x.pause(), 900); };   // stays in place, paused and invisible: taking a video layer out mid-playback made Android redraw (a glitch)
-    v.addEventListener('playing', () => setTimeout(fade, 60), { once:true }); setTimeout(fade, 1500); };
-  if (ready) { go(); return; }
-  x.addEventListener('loadedmetadata', () => { try { x.currentTime = v.currentTime + .06; } catch(e){} }, { once:true });
-  x.addEventListener('seeked', () => { const p = x.play(); if (p) p.then(() => requestAnimationFrame(go), go); else go(); }, { once:true });
-  setTimeout(go, 1200);   // never hold the hand-off up
-  x.src = v.currentSrc;
+  const x = prepXfade.x; prepXfade.x = null;
+  const ready = x instanceof HTMLVideoElement && x.isConnected && x.dataset.v === src && !x.paused && x.readyState >= 3;
+  if (!ready) { if (x instanceof HTMLVideoElement) { x.pause(); x.dataset.v = ''; } return swapBgVideo(v, [src, poster]); }
+  v.dataset.v = src;   // nothing else swaps it meanwhile
+  const T = 'opacity .8s cubic-bezier(.4,0,.2,1)';
+  x.style.transition = T; v.style.transition = T; void x.offsetWidth;
+  x.style.opacity = 'var(--bgv)'; v.style.opacity = '0';
+  setTimeout(() => {   // the faded-in layer becomes the background video; Silk stays where it is, paused and invisible
+    v.pause(); v.id = ''; v.dataset.v = ''; x.id = 'bgv'; v.id = 'bgx';
+    x.poster = poster; x.style.transition = ''; x.style.opacity = '';
+    topBackdrop.rebind?.(x);
+  }, 850);
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => syncBgVideo());
 document.addEventListener('visibilitychange', () => syncBgVideo());
@@ -2955,8 +2944,9 @@ new MutationObserver(() => syncBgVideo()).observe(document.documentElement, { at
 const HDIM = WEB ? 0 : .675;   // header dim strength (0 to 1), separate from the overall video dim
 document.documentElement.style.setProperty('--hdim', HDIM);
 const topBackdrop = (() => {
-  const c = document.getElementById('topbg'), v = document.getElementById('bgv'), im = document.getElementById('bgi'), top = document.getElementById('top'), dim = document.getElementById('topdim');
-  if (!c || !v || !top || !dim) return { set(){} };
+  const c = document.getElementById('topbg'), im = document.getElementById('bgi'), top = document.getElementById('top'), dim = document.getElementById('topdim');
+  let v = document.getElementById('bgv');   // rebound when the start-up crossfade hands over to its second video layer
+  if (!c || !v || !top || !dim) return { set(){}, rebind(){} };
   const ctx = c.getContext('2d', { alpha:false }); let on = false, pending = 0;
   // Drawn once per new video frame (about 25-30 a second), not on every screen refresh (120 on a Pixel 8): the video
   // only changes that often, and redrawing faster competed with the video and the frosted glass for the GPU.
@@ -2990,7 +2980,7 @@ const topBackdrop = (() => {
       const VH = innerHeight, s = Math.max(W / v.videoWidth, VH / v.videoHeight), dw = v.videoWidth * s, dh = v.videoHeight * s;
       ctx.globalAlpha = alpha; ctx.drawImage(v, (W - dw) / 2, (VH - dh) / 2, dw, dh);
     }
-    const x = document.getElementById('bgx');   // the start-up crossfade's incoming video
+    const x = document.getElementById('bgx');   // the start-up crossfade's other video layer
     if (x && x.videoWidth) { const xa = +getComputedStyle(x).opacity || 0; if (xa) {
       const VH = innerHeight, s = Math.max(W / x.videoWidth, VH / x.videoHeight), dw = x.videoWidth * s, dh = x.videoHeight * s;
       ctx.globalAlpha = xa; ctx.drawImage(x, (W - dw) / 2, (VH - dh) / 2, dw, dh); } }
@@ -3011,10 +3001,11 @@ const topBackdrop = (() => {
     else { kind = 'timer'; pending = setTimeout(draw, 250); }
   };
   // switching between playing and paused switches how the next draw is waited for
-  v.addEventListener('play', () => { cancel(); schedule(); });
-  v.addEventListener('pause', () => { cancel(); schedule(); });
+  const re = () => { cancel(); schedule(); };
+  v.addEventListener('play', re); v.addEventListener('pause', re);
   addEventListener('resize', () => { geo = null; });
-  return { set(x){ on = x; fastUntil = performance.now() + 1300; cancel(); if (on) schedule(); }, remeasure(){ geo = null; } };
+  return { set(x){ on = x; fastUntil = performance.now() + 1300; cancel(); if (on) schedule(); }, remeasure(){ geo = null; },
+    rebind(nv){ if (!nv || nv === v) return; cancel(); v.removeEventListener('play', re); v.removeEventListener('pause', re); v = nv; v.addEventListener('play', re); v.addEventListener('pause', re); schedule(); } };
 })();
 function applyTheme(){
   const t = lsGet('theme'), a = lsGet('accent'), th = ACCENTS.find(x => x[0] === a), r = document.documentElement;
