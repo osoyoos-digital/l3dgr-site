@@ -2882,6 +2882,7 @@ function syncBgVideo(){
   // the picked animated background's own video (stand-ins without one yet, and stills, show Flow); the start-up plays
   // the same one, so nothing swaps as the app comes in
   const want = handoff ? bgVideoFor(pick) : BGV_FILES.silk;   // the start-up is always Silk
+  if (booting && !handoff && isDark() && bgVideoFor(pick) !== BGV_FILES.silk) prepXfade(v, bgVideoFor(pick));   // get the hand-off crossfade ready early
   if (on && want === BGV_FILES.circuit) r.dataset.bgv = 'circuit'; else delete r.dataset.bgv;
   if (on && !v.getAttribute('src')) { v.poster = want[1]; v.src = want[0]; v.dataset.v = want[0]; }
   else if (on && (v.dataset.v || BGV_SRC) !== want[0]) (booting ? xfadeBgVideo : swapBgVideo)(v, want);   // at the hand-off, Silk crossfades into the picked one
@@ -2905,21 +2906,42 @@ function swapBgVideo(v, [src, poster]){
     const show = () => v.classList.remove('swapping'); v.addEventListener('playing', show, { once:true }); setTimeout(show, 1500); }, 350);
 }
 // Crossfade (the start-up hand-off): a copy of the playing video (Silk) goes on top at the same frame, the main video
-// switches to the new one underneath, and the copy fades out. Nothing is left to hand back at the end, so no jump.
-// Falls back to the plain swap without motion.
+// switches to the new one underneath, and the copy fades out. The copy is made early, while the start-up video is still
+// fading in, and plays hidden in step with it, so nothing has to load or seek at the hand-off itself (doing that there
+// made the video stutter). The incoming video is fetched early too. Falls back to the plain swap without motion.
+const BLANK_POSTER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';   // otherwise Android draws a grey "play" placeholder
+function bgCopy(v){
+  document.getElementById('bgx')?.remove();
+  const x = document.createElement('video'); x.id = 'bgx'; x.muted = true; x.loop = true; x.playsInline = true; x.setAttribute('aria-hidden', 'true');
+  x.poster = BLANK_POSTER; x.style.transition = 'none'; x.style.opacity = '0'; v.after(x); return x;
+}
+function prepXfade(v, [src]){
+  if (prepXfade.x || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  prepXfade.x = 1; try { fetch(src).catch(() => {}); } catch(e){}
+  const start = () => {
+    if (!v.currentSrc || !document.documentElement.classList.contains('booting') || document.getElementById('bgx')) return;
+    const x = bgCopy(v); prepXfade.x = x;
+    const sync = () => { try { x.currentTime = (v.currentTime + .03) % (v.duration || 1e9); } catch(e){} };
+    x.addEventListener('loadedmetadata', sync, { once:true });
+    x.addEventListener('seeked', () => { const p = x.play(); if (p) p.catch(() => {}); }, { once:true });
+    // one correction while it's still hidden, if it drifted while starting
+    x.addEventListener('playing', () => setTimeout(() => { if (Math.abs(x.currentTime - v.currentTime) > .05 && x.style.opacity === '0') sync(); }, 400), { once:true });
+    x.src = v.currentSrc;
+  };
+  if (v.currentSrc && !v.paused) start(); else v.addEventListener('playing', start, { once:true });
+}
 function xfadeBgVideo(v, [src, poster]){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !v.currentSrc) return swapBgVideo(v, [src, poster]);
-  v.dataset.v = src; document.getElementById('bgx')?.remove();
-  const x = document.createElement('video'); x.id = 'bgx'; x.muted = true; x.loop = true; x.playsInline = true; x.setAttribute('aria-hidden', 'true');
-  // a blank poster and hidden until it has a frame: otherwise Android draws its grey "play" placeholder for a moment
-  x.poster = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  x.style.transition = 'none'; x.style.opacity = '0'; v.after(x);
+  v.dataset.v = src;
+  const ready = prepXfade.x instanceof HTMLVideoElement && prepXfade.x.isConnected && !prepXfade.x.paused && prepXfade.x.readyState >= 2;
+  const x = ready ? prepXfade.x : bgCopy(v); prepXfade.x = null;
   let went = false;
   const go = () => { if (went) return; went = true;   // the copy covers the old video: switch underneath, then fade the copy out
     if (x.readyState >= 2) { x.style.opacity = getComputedStyle(v).opacity; void x.offsetWidth; x.style.transition = ''; }
     v.poster = poster; v.src = src; const p = v.play(); if (p) p.catch(() => {});
-    let faded = false; const fade = () => { if (faded) return; faded = true; x.style.opacity = '0'; setTimeout(() => x.remove(), 900); };
+    let faded = false; const fade = () => { if (faded) return; faded = true; x.style.opacity = '0'; setTimeout(() => x.pause(), 900); };   // stays in place, paused and invisible: taking a video layer out mid-playback made Android redraw (a glitch)
     v.addEventListener('playing', () => setTimeout(fade, 60), { once:true }); setTimeout(fade, 1500); };
+  if (ready) { go(); return; }
   x.addEventListener('loadedmetadata', () => { try { x.currentTime = v.currentTime + .06; } catch(e){} }, { once:true });
   x.addEventListener('seeked', () => { const p = x.play(); if (p) p.then(() => requestAnimationFrame(go), go); else go(); }, { once:true });
   setTimeout(go, 1200);   // never hold the hand-off up
