@@ -2911,9 +2911,12 @@ function xfadeBgVideo(v, [src, poster]){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !v.currentSrc) return swapBgVideo(v, [src, poster]);
   v.dataset.v = src; document.getElementById('bgx')?.remove();
   const x = document.createElement('video'); x.id = 'bgx'; x.muted = true; x.loop = true; x.playsInline = true; x.setAttribute('aria-hidden', 'true');
-  x.style.opacity = getComputedStyle(v).opacity; v.after(x);
+  // a blank poster and hidden until it has a frame: otherwise Android draws its grey "play" placeholder for a moment
+  x.poster = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  x.style.transition = 'none'; x.style.opacity = '0'; v.after(x);
   let went = false;
   const go = () => { if (went) return; went = true;   // the copy covers the old video: switch underneath, then fade the copy out
+    if (x.readyState >= 2) { x.style.opacity = getComputedStyle(v).opacity; void x.offsetWidth; x.style.transition = ''; }
     v.poster = poster; v.src = src; const p = v.play(); if (p) p.catch(() => {});
     let faded = false; const fade = () => { if (faded) return; faded = true; x.style.opacity = '0'; setTimeout(() => x.remove(), 900); };
     v.addEventListener('playing', () => setTimeout(fade, 60), { once:true }); setTimeout(fade, 1500); };
