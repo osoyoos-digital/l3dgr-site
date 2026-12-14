@@ -343,10 +343,7 @@ html:has(#gate .gbox){overflow:hidden;scrollbar-gutter:auto}   /* nothing to scr
 .fab > svg{grid-area:1/1}
 /* switching animated backgrounds: the old video fades out, the new one fades in once it's playing */
 #bgv.swapping{opacity:0!important;transition:opacity .35s ease}
-#bgx{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:0;filter:var(--vfilter);transition:opacity 1.5s cubic-bezier(.4,0,.2,1)}   /* the start-up crossfade's incoming video */
-#bgx.in{opacity:var(--bgv)}
-#bgx.out{transition:opacity .35s ease;opacity:0}
-html.bgstill #bgx{opacity:0}
+#bgx{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;filter:var(--vfilter);transition:opacity .8s cubic-bezier(.4,0,.2,1)}   /* the start-up crossfade: the outgoing video, fading away */
 /* one icon shrinks away (quickly), then the other grows in, both from the center: never both at once, same motion both ways */
 .fab > svg{transform-origin:50% 50%}
 .fab > svg,html.binmode .fab > svg.fplus{transition:scale .14s ease-in,opacity .12s ease-in}
@@ -1282,8 +1279,8 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none} html:not(
 .plifebtn b{font-weight:800}
 .plifebtn:active{transform:scale(.985)}
 .pper button[data-per="l"]{white-space:nowrap}
-.subwarn{display:grid;gap:4px;margin-top:16px;padding:12px 14px;border-radius:14px;text-align:left;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
-.subwarn b{font-size:14px;font-weight:800}.subwarn span{font-size:13px;line-height:1.4;opacity:.8}.subwarn .btn{justify-self:center;margin-top:8px}.subwarn{position:relative}.subwarn b,.subwarn span{padding-right:24px}.subwarn>svg{position:absolute;top:12px;right:12px;color:#F2B84B}
+.subwarn{display:grid;gap:3px;margin-top:14px;padding:10px 14px 12px;border-radius:14px;text-align:left;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
+.subwarn b{font-size:14px;font-weight:800}.subwarn span{font-size:13px;line-height:1.4;opacity:.8}.subwarn .btn{justify-self:center;margin-top:6px}.subwarn{position:relative}.subwarn b{padding-right:24px}.subwarn>svg{position:absolute;top:10px;right:12px;color:#F2B84B}
 .cancelsub{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 4px 2px}
 .cancelsub .csi{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;margin-bottom:12px;color:#F2B84B;background:rgba(242,184,75,.14)}   /* amber: a warning, not a plan color */
 .cancelsub h2{margin:0 0 8px;justify-content:center}.cancelsub p{margin:0 0 20px;font-size:15px;line-height:1.45;max-width:34ch;opacity:.85}
@@ -2525,7 +2522,7 @@ function openPlan(t, back, then){   // then: what the purchase was for (done onc
     <ul class="pfeat">${c.feats.map(([ic, h, sm, soon, cls]) => `<li class="${cls || ''}"><span class="bub">${ic}</span><span><b>${h}${soon ? '<span class="soon">Coming soon</span>' : ''}</b><small>${sm}</small></span></li>`).join('')}</ul>
     <button type="button" class="btn plancta" id="plBuy" ${mine || covered || soon ? 'disabled' : ''}>${mine ? `You have ${PLAN_NAME[t]}${forever ? ' for life' : ''}` : covered ? 'Included in your Pro plan' : soon ? 'Coming soon' : !pr ? 'Connect to Google Play' : `${toLife ? 'Switch to lifetime' : toPer ? (per === 'y' ? 'Switch to yearly' : 'Switch to monthly') : cur === 'plus' && t === 'pro' ? 'Upgrade to Pro' : c.cta}<span class="ctap"> · ${pr}${per === 'l' ? ' once' : PER_LABEL[per]}</span>`}</button>
     ${life ? `<button type="button" class="plifebtn" id="plLife">${switchLife ? `Switch to ${PLAN_NAME[t]} Lifetime · <b>${life}</b> once` : `Or pay once <b>${life}</b> · ${PLAN_NAME[t]} Lifetime`}</button>` : ''}
-    ${Store.on() && (both || (t === 'pro' && !forever && plusToo())) ? `<div class="subwarn">${warnIcon(16)}<b>${both ? 'A subscription is still renewing' : 'Your Plus subscription is still renewing'}</b><span>${both ? 'You own this plan for life, so cancel the subscription in Google Play to stop being charged.' : 'Pro already includes Plus, so cancel Plus in Google Play to stop paying for both.'}</span><button type="button" class="btn" id="plCancel">Cancel in Google Play</button></div>` : ''}
+    ${Store.on() && (both || (t === 'pro' && !forever && plusToo())) ? `<div class="subwarn">${warnIcon(16)}<b>${both ? 'A subscription is still renewing' : 'Your Plus subscription is still renewing'}</b><span>${both ? 'You own this plan for life. Cancel the subscription in Google Play to stop the charges.' : 'Pro already includes Plus, so cancel Plus in Google Play to stop paying for both.'}</span><button type="button" class="btn" id="plCancel">Cancel in Google Play</button></div>` : ''}
     <p class="fine">${toPer && pr ? 'Google Play shows when the switch happens and how it\'s billed before you confirm. ' : mine || covered || !pr ? '' : per === 'l' ? 'Paid once, yours for good on this Google account. No subscription. ' : `${per === 'y' ? 'Billed yearly. ' : 'Billed monthly. '}Renews automatically until you cancel, anytime in Google Play. `}${Store.on() ? '' : 'Test purchase, no charge. '}Works offline, no account needed</p>
     <p class="plegal">${legalLinks()}</p>
     ${Store.on() ? (cur === 'free' ? '<button type="button" class="linkbtn" id="plRestore">Restore purchase</button>' : Store.owned.length ? '<button type="button" class="linkbtn" id="plManage">Manage in Google Play</button>' : '') : cur === t && (!WEB || WEB.preview) ? '<button type="button" class="linkbtn" id="plReset">Back to Free (test)</button>' : ''}${Store.on() && !Store.forever('pro') ? '<button type="button" class="linkbtn" id="plRedeem">Redeem a code</button>' : ''}
@@ -2907,22 +2904,23 @@ function swapBgVideo(v, [src, poster]){
   swapBgVideo.t = setTimeout(() => { v.poster = poster; v.src = src; const pr = v.play(); if (pr) pr.catch(() => {});
     const show = () => v.classList.remove('swapping'); v.addEventListener('playing', show, { once:true }); setTimeout(show, 1500); }, 350);
 }
-// Crossfade (the start-up hand-off): the new video plays in a second layer that fades in over the old one; then the
-// main video takes it over from the same point and the layer goes. Falls back to the plain swap without motion.
+// Crossfade (the start-up hand-off): a copy of the playing video (Silk) goes on top at the same frame, the main video
+// switches to the new one underneath, and the copy fades out. Nothing is left to hand back at the end, so no jump.
+// Falls back to the plain swap without motion.
 function xfadeBgVideo(v, [src, poster]){
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return swapBgVideo(v, [src, poster]);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !v.currentSrc) return swapBgVideo(v, [src, poster]);
   v.dataset.v = src; document.getElementById('bgx')?.remove();
   const x = document.createElement('video'); x.id = 'bgx'; x.muted = true; x.loop = true; x.playsInline = true; x.setAttribute('aria-hidden', 'true');
-  x.poster = poster; x.src = src; v.after(x);
-  let shown = false;
-  const show = () => { if (shown) return; shown = true; requestAnimationFrame(() => x.classList.add('in')); setTimeout(take, 1700); };
-  x.addEventListener('playing', () => setTimeout(show, 120), { once:true }); setTimeout(show, 2500);
-  const pr = x.play(); if (pr) pr.catch(() => {});
-  const take = () => { if (!x.isConnected || v.dataset.v !== src) return x.remove();
-    const done = () => { x.classList.add('out'); setTimeout(() => x.remove(), 400); };
-    v.addEventListener('loadedmetadata', () => { try { v.currentTime = (x.currentTime + .25) % (v.duration || 1e9); } catch(e){} const p = v.play(); if (p) p.catch(() => {}); }, { once:true });
-    v.addEventListener('playing', () => setTimeout(done, 300), { once:true }); setTimeout(done, 3000);
-    v.poster = poster; v.src = src; };
+  x.style.opacity = getComputedStyle(v).opacity; v.after(x);
+  let went = false;
+  const go = () => { if (went) return; went = true;   // the copy covers the old video: switch underneath, then fade the copy out
+    v.poster = poster; v.src = src; const p = v.play(); if (p) p.catch(() => {});
+    let faded = false; const fade = () => { if (faded) return; faded = true; x.style.opacity = '0'; setTimeout(() => x.remove(), 900); };
+    v.addEventListener('playing', () => setTimeout(fade, 60), { once:true }); setTimeout(fade, 1500); };
+  x.addEventListener('loadedmetadata', () => { try { x.currentTime = v.currentTime + .06; } catch(e){} }, { once:true });
+  x.addEventListener('seeked', () => { const p = x.play(); if (p) p.then(() => requestAnimationFrame(go), go); else go(); }, { once:true });
+  setTimeout(go, 1200);   // never hold the hand-off up
+  x.src = v.currentSrc;
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => syncBgVideo());
 document.addEventListener('visibilitychange', () => syncBgVideo());
