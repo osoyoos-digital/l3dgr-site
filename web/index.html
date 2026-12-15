@@ -2064,12 +2064,32 @@ const Store = {
       } catch(e){} finally { Store.run = null; }
     })();
   },
+  // a purchase Play still has as pending (waiting on the payment)
+  async isPending(o){
+    if (!o) return false;
+    const r = await Store.api().getPurchases({ productType:o.productType });
+    return (r?.purchases || []).some(x => x.productIdentifier === o.productIdentifier && !Store.bought(x));
+  },
+  // A pending payment: tell the user, then check with Play every 20 seconds (while the app is open, for up to
+  // 20 minutes) and welcome them to the plan as soon as it goes through. Otherwise the next start or return to the app picks it up.
+  pendingWait(t, per){
+    toast('Payment pending. Your plan starts once Google confirms it.');
+    clearInterval(Store.pw); let n = 0;
+    const was = Billing.tier(), life = Store.forever(t);
+    Store.pw = setInterval(async () => {
+      if (++n > 60) return clearInterval(Store.pw);
+      if (document.visibilityState !== 'visible' || Store.busy) return;
+      Store.at = 0; await Store.sync();
+      const got = per === 'l' ? Store.forever(t) && !life : PLAN_RANK[Billing.tier()] > PLAN_RANK[was];
+      if (got) { clearInterval(Store.pw); closeSheet(); openPlanWelcome(Billing.tier()); }
+    }, 20000);
+  },
   async buy(t, per){
     if (Store.busy) return false;
     await Store.run; Store.busy = true;
     try {
       // lifetime is a one-time product, kept (never consumed); a subscription it replaces is canceled by the user in Google Play
-      const o = per === 'l' ? { productIdentifier: STORE_LIFE[t], productType:'inapp', quantity:1, isConsumable:false, autoAcknowledgePurchases:true }
+      var o = per === 'l' ? { productIdentifier: STORE_LIFE[t], productType:'inapp', quantity:1, isConsumable:false, autoAcknowledgePurchases:true }
         : { productIdentifier: STORE_SKU[t], planIdentifier: STORE_PLAN[per === 'y' ? 'y' : 'm'], productType:'subs', quantity:1, autoAcknowledgePurchases:true };
       // ask Play for the current subscriptions first: one bought moments ago (Plus, then straight to Pro) isn't in Store.owned yet
       if (per !== 'l') { const r = await Store.api().getPurchases({ productType:'subs' }).catch(() => null); if (Array.isArray(r?.purchases)) Store.owned = r.purchases.filter(Store.bought); }
@@ -2079,7 +2099,7 @@ const Store = {
       const old = per !== 'l' && Store.owned.find(x => x.productIdentifier !== o.productIdentifier && x.purchaseToken);
       if (old) Object.assign(o, { oldPurchaseToken: old.purchaseToken, oldProductIdentifier: old.productIdentifier, replacementMode:'WITH_TIME_PRORATION' });
       const x = await Store.api().purchaseProduct(o);
-      if (x?.purchaseState != null && !Store.bought(x)) { toast('Payment pending. Your plan starts once Google confirms it.'); return false; }
+      if (x?.purchaseState != null && !Store.bought(x)) { Store.pendingWait(t, per); return false; }
       if (per !== 'l') setSubPer(t, per);
       if (per === 'l') Store.life = [...Store.life, { productIdentifier: o.productIdentifier, purchaseToken: x?.purchaseToken }];
       else Store.owned = [...Store.owned.filter(y => y.purchaseToken !== o.oldPurchaseToken && y.productIdentifier !== o.productIdentifier), { productIdentifier: o.productIdentifier, purchaseToken: x?.purchaseToken }];   // known at once, so an upgrade right after replaces it
@@ -2088,6 +2108,8 @@ const Store = {
     } catch(e){
       const m = String(e?.message || e);
       if (/already|owned/i.test(m)) { Store.busy = false; await Store.sync(); if (Billing.has(t)) return true; }
+      // a slow payment (cash, some cards) comes back as an error here, but Play has it as pending: say so, and watch for it
+      if (!/cancel/i.test(m) && (/pend/i.test(m) || await Store.isPending(o).catch(() => false))) { Store.pendingWait(t, per); return false; }
       if (!/cancel/i.test(m)) toast('The purchase didn\'t go through. Try again in a moment.');
       return false;
     } finally { Store.busy = false; Store.at = 0; }
