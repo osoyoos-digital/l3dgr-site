@@ -480,6 +480,7 @@ button.rsec-h{cursor:pointer;text-align:left;-webkit-tap-highlight-color:transpa
 .uprow .nm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .uprow .nm small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .uprow .amt{font-weight:600}
+.update.nodate b{color:var(--muted)}   /* an item without autopay has no date */
 .dgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .dgrid i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding-bottom:2px}
 .dcell{display:grid;place-items:center;height:38px;border-radius:9px;font-size:13px;font-weight:600;color:var(--ink-2);background:var(--surface-2);-webkit-tap-highlight-color:transparent}
@@ -590,6 +591,11 @@ button.cardrow{display:block;width:100%;text-align:left;font:inherit;color:inher
 .mixc .kpis div:first-child{grid-column:auto}
 .mixc .kpis div:first-child b,.mixc .kpis b{font-size:15.5px;font-family:inherit}
 .mixc .kpis span{font-size:11px;gap:4px}
+.kpis.k3{display:flex;justify-content:space-between;gap:10px}   /* three stats of equal weight in one row, equal space between (Saving streak, Savings rate) */
+.kpis.k3 div:first-child{grid-column:auto}
+.kpis.k3 div:first-child b,.kpis.k3 b{font-size:17px;font-family:inherit;white-space:nowrap}
+.seg.mini.ctr{margin-left:auto;margin-right:auto}   /* a card's view switch, centered */
+.mixc .kpis.dk{margin-bottom:22px}   /* Daily spending: room between the stats and the Everything / Discretionary switch */
 .mixc .kpis b,.mixc .kpis span{overflow:hidden;text-overflow:ellipsis}
 .mixc .fine{margin-top:4px}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
@@ -1009,7 +1015,7 @@ body.sorting{-webkit-user-select:none;user-select:none}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
 .datasheet .confirm{margin-top:12px}
 .datasheet .derase{display:block;margin:16px auto 0;font-size:13px;color:var(--danger)}
-.datasheet .erow{justify-content:center}   /* Erase everything / Cancel */
+.datasheet .erow{justify-content:center}   /* Erase everything / Cancel, Replace my data / Cancel */
 .toast{position:fixed;left:50%;bottom:calc(160px + var(--sab));transform:translateX(-50%);width:max-content;max-width:min(320px, calc(100vw - 48px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:12px;font-weight:600;font-size:13px;line-height:1.35;text-align:center;text-wrap:balance;z-index:40;box-shadow:var(--shadow)}
 .toast.hasundo{max-width:min(360px, calc(100vw - 32px));white-space:nowrap;padding:9px 16px 7px}
 .toast .tundo{display:block;margin:3px auto 0;padding:3px 10px;color:var(--bg);font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px}
@@ -1950,7 +1956,7 @@ function openDataSheet(){
       const when = d.exportedAt ? ` Saved ${new Date(d.exportedAt).toLocaleDateString(LOCALE, {month:'short', day:'numeric', year:'numeric'})}.` : '';
       conf.hidden = false;
       conf.innerHTML = `<b>Replace everything with this backup?</b><ul class="dsum num" style="margin:8px 0">${dataSummary(d).map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="fine" style="margin:0">${esc(when.trim())} Your current data will be overwritten.</div>
-        <div class="btn-row"><button type="button" class="btn small danger armed" id="dYes">Replace my data</button><button type="button" class="btn small" id="dNo">Cancel</button></div>`;
+        <div class="btn-row erow"><button type="button" class="btn small danger armed" id="dYes">Replace my data</button><button type="button" class="btn small" id="dNo">Cancel</button></div>`;
       conf.scrollIntoView({ block:'nearest', behavior:'smooth' });
       tapOnce(conf.querySelector('#dNo'), () => { pending = null; lastFile = null; conf.hidden = true; });
       tapOnce(conf.querySelector('#dYes'), async e => { const d2 = pending; if (!d2) return; pending = null;
@@ -3675,7 +3681,12 @@ function toggleItem(r){
   const ym = S.month, es = entriesOf(ym), got = itemEntries(r, es);
   if (got.length){
     S.months[ym] = es.filter(e => !got.includes(e)); persistMonth(ym);
-    if (isAuto(r)){ r.skips = [...new Set([...(r.skips||[]), ym])]; persistConfig(); toast(`${itemName(r)} skipped for ${monthName(ym,{month:'long'})}`); }
+    if (isAuto(r)){
+      // its date this month is still to come: it's just not paid yet, and autopay logs it on that day
+      const nx = nextOcc(r), today = todayStr();
+      if (ym === ymOf(today) && nx && ymOf(nx) === ym && nx > today) toast(`${itemName(r)} unticked. Autopay logs it on ${dayName(nx).replace(/^\w+, /,'')}`);
+      else { r.skips = [...new Set([...(r.skips||[]), ym])]; persistConfig(); toast(`${itemName(r)} skipped for ${monthName(ym,{month:'long'})}`); }
+    }
     render(); return;
   }
   if (!(r.amount > 0)){ openEntry({ catId:r.catId, note:r.note||'', ruleId:r.id, date:defaultDate(ym) }); return; }
@@ -4400,7 +4411,7 @@ function savingsTrendCard(n = 6, key = 'savtrend'){
   const avg = active ? Math.round(monthly.reduce((a,v) => a+v, 0) / active) : 0;
   const goal = S.config.goal?.savings;
   const hit = goal ? monthly.filter(v => v >= goal).length : 0;
-  const seg = `<div class="seg mini" role="group" aria-label="Show">${[['total','Total saved'],['monthly','Per month']].map(([k,l]) => `<button data-savmode="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>`;
+  const seg = `<div class="seg mini ctr" role="group" aria-label="Show">${[['total','Total saved'],['monthly','Per month']].map(([k,l]) => `<button data-savmode="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>`;
   return `<section class="card ${cc(key)}"><h2>Over time${cb(key, 'Over time')}</h2>
     <div class="kpis num">
       <div><span>Total saved so far</span><b>${money(total[total.length-1])}</b></div>
@@ -4731,13 +4742,15 @@ function upcomingCard(){
       if (o >= today && !(r.skips || []).includes(ymOf(o)) && !entriesOf(ymOf(o)).some(e => e.id === `r-${r.id}-${o}`)) list.push({ r, o });
   });
   list.sort((a, b) => a.o.localeCompare(b.o) || b.r.amount - a.r.amount);
-  // items without autopay have no date, so the ones not ticked yet this month are only counted
+  // items without autopay have no date: the ones not ticked yet this month are listed after the dated ones
   const loose = its.filter(r => !isAuto(r) && r.freq !== 'yearly' && !itemEntries(r, entriesOf(ym)).length), lt = sum(loose);
   const when = o => { const n = at(o) - at(today); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`; };
-  return `<section class="card ${cc('upcoming')}"><h2>Upcoming bills${cb('upcoming', 'Upcoming bills')} ${list.length ? `<span class="aside num">${money(sum(list.map(x => x.r)))}</span>` : ''}</h2>
-    ${list.length ? `<div>${list.map(({ r, o }) => `<button type="button" class="uprow" data-upitem="${esc(r.id)}"><span class="update num"><b>${+o.slice(8)}</b><small>${esc(monthName(ymOf(o), { month:'short' }))}</small></span><span class="nm">${esc(itemName(r))}<small>${when(o)}${r.freq !== 'monthly' ? ' · ' + FREQ[r.freq] : ''}</small></span><span class="amt num">${money(r.amount)}</span></button>`).join('')}</div>`
+  const mon = esc(monthName(ym, { month:'short' }));
+  const looseRow = r => `<button type="button" class="uprow" data-upitem="${esc(r.id)}"><span class="update num nodate"><b>–</b><small>${mon}</small></span><span class="nm">${esc(itemName(r))}<small>No date · not ticked yet</small></span><span class="amt num">${r.amount ? money(r.amount) : '—'}</span></button>`;
+  return `<section class="card ${cc('upcoming')}"><h2>Upcoming bills${cb('upcoming', 'Upcoming bills')} ${list.length || lt ? `<span class="aside num">${money(sum(list.map(x => x.r)) + lt)}</span>` : ''}</h2>
+    ${list.length || loose.length ? `<div>${list.map(({ r, o }) => `<button type="button" class="uprow" data-upitem="${esc(r.id)}"><span class="update num"><b>${+o.slice(8)}</b><small>${esc(monthName(ymOf(o), { month:'short' }))}</small></span><span class="nm">${esc(itemName(r))}<small>${when(o)}${r.freq !== 'monthly' ? ' · ' + FREQ[r.freq] : ''}</small></span><span class="amt num">${money(r.amount)}</span></button>`).join('')}${loose.map(looseRow).join('')}</div>`
       : `<p class="empty">${its.some(isAuto) ? 'Nothing due in the next two weeks.' : 'Turn on Autopay for a recurring item and its next date shows up here.'}</p>`}
-    ${loose.length ? `<p class="fine">Plus ${loose.length} recurring ${loose.length === 1 ? 'item' : 'items'} without a date, not ticked yet this month${lt ? ` (${money(lt)})` : ''}.</p>` : ''}</section>`;
+  </section>`;
 }
 // Daily spending: the month as a calendar. Days are shaded by rank, so one big bill doesn't wash out the rest.
 function dailyCard(){
@@ -4748,8 +4761,8 @@ function dailyCard(){
   const spent = gone.reduce((a, d) => a + (by[d] || 0), 0), short = d => dayName(d).replace(/^\w+, /, ''), pick = S.dayPick && by[S.dayPick] && ymOf(S.dayPick) === ym ? S.dayPick : null;
   const cell = d => `<button type="button" class="dcell dl${lvl(by[d])}${d > today && !by[d] ? ' off' : ''}${d === today ? ' now' : ''}${d === pick ? ' on' : ''}" ${by[d] ? `data-dcell="${d}" aria-pressed="${d === pick}"` : 'disabled'} aria-label="${esc(short(d))}, ${by[d] ? money(by[d]) : 'nothing spent'}">${+d.slice(8)}</button>`;
   return `<section class="card mixc ${cc('daily')}"><h2>Daily spending${cb('daily', 'Daily spending')} <span class="aside">${esc(monthName(ym, { month:'long' }))}</span></h2>
-    <div class="kpis num"><div><span>Average day</span><b>${gone.length ? money(Math.round(spent / gone.length)) : '—'}</b></div><div><span>Biggest day</span><b>${vals.length ? esc(short(top)) : '—'}</b></div><div><span>No-spend days</span><b>${gone.length ? gone.filter(d => !by[d]).length : '—'}</b></div></div>
-    <div class="seg mini" role="group" aria-label="Show">${[['all', 'Everything'], ['one', 'Discretionary']].map(([k, l]) => `<button type="button" data-daymode="${k}" aria-pressed="${(k === 'all') === all}">${l}</button>`).join('')}</div>
+    <div class="kpis dk num"><div><span>Average day</span><b>${gone.length ? money(Math.round(spent / gone.length)) : '—'}</b></div><div><span>Biggest day</span><b>${vals.length ? esc(short(top)) : '—'}</b></div><div><span>No-spend days</span><b>${gone.length ? gone.filter(d => !by[d]).length : '—'}</b></div></div>
+    <div class="seg mini ctr" role="group" aria-label="Show">${[['all', 'Everything'], ['one', 'Discretionary']].map(([k, l]) => `<button type="button" data-daymode="${k}" aria-pressed="${(k === 'all') === all}">${l}</button>`).join('')}</div>
     <div class="dgrid num">${['S','M','T','W','T','F','S'].map(x => `<i aria-hidden="true">${x}</i>`).join('')}${'<span></span>'.repeat(new Date(y, m - 1, 1).getDay())}${days.map(cell).join('')}</div>
     <div class="dleg" aria-hidden="true">Less ${[1, 2, 3, 4, 5].map(k => `<span class="dl${k}"></span>`).join('')} More</div>
     ${pick ? `<div class="dcday"><span>${esc(dayName(pick))}</span><span class="num">${money(by[pick])}</span></div><div class="mlist">${es.filter(e => e.date === pick).sort((a, b) => b.amount - a.amount).map(miniRow).join('')}</div>` : vals.length ? '<p class="fine">Tap a day to see what you bought.</p>' : ''}</section>`;
@@ -4938,7 +4951,7 @@ function forecastCard(){
   const f = forecastData(); if (!f.total) return head + '<p class="empty">Add a few purchases and L3dgr works out where the month is heading.</p></section>';
   const gap = f.goal ? f.total - f.goal : f.last ? f.total - f.last : null, than = f.goal ? 'your goal' : monthName(shiftYM(cur, -1), { month:'long' });
   return head + `<div class="kpis num"><div><span>Heading for about</span><b>${whole(f.total)}</b></div></div>
-    ${gap === null ? '' : `<p class="foreline num${f.goal && gap > 0 ? ' over' : ''}">${Math.abs(gap) < 100 ? `About the same as ${than}` : f.goal ? `${whole(Math.abs(gap))} ${gap > 0 ? 'over' : 'under'} ${than}` : `${whole(Math.abs(gap))} ${gap > 0 ? 'more' : 'less'} than ${esc(than)}`}</p>`}
+    ${gap === null ? '' : `<p class="foreline num${f.goal && gap > 0 ? ' over' : ''}">${Math.abs(gap) < 100 ? `About the same as ${esc(than)}` : f.goal ? `${whole(Math.abs(gap))} ${gap > 0 ? 'over' : 'under'} ${than}` : `${whole(Math.abs(gap))} ${gap > 0 ? 'more' : 'less'} than ${esc(than)}`} if you keep this pace</p>`}
     <div class="trend" id="fcast"></div>
     <div class="nwrows" style="margin-top:12px"><div class="nwrow"><span class="lbl">Spent so far</span><span class="num">${money(f.spent)}</span></div><div class="nwrow"><span class="lbl">Recurring still to come</span><span class="num">${money(f.bills)}</span></div><div class="nwrow"><span class="lbl">Everyday spending, estimated</span><span class="num">${whole(f.daily)}</span></div></div></section>`;
 }
@@ -4964,7 +4977,7 @@ function streakCard(){
   const mo = k => `${k} ${k === 1 ? 'month' : 'months'}`, this_ = monthName(cur, { month:'long' });
   const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   return `<section class="card ${cc('streak')}"><h2>Saving streak${cb('streak', 'Saving streak')}</h2>
-    ${best ? `<div class="kpis num"><div><span>Right now</span><b>${mo(n)}</b></div><div><span>Longest</span><b>${mo(best)}</b></div><div><span>This month</span><b>${has(cur) ? 'Saved' : 'Not yet'}</b></div></div>
+    ${best ? `<div class="kpis k3 num"><div><span>Ongoing</span><b>${mo(n)}</b></div><div><span>Longest</span><b>${mo(best)}</b></div><div><span>This month</span><b>${has(cur) ? 'Saved' : 'Not yet'}</b></div></div>
     <div class="streak">${[...Array(12)].map((_, i) => shiftYM(cur, i - 11)).map(k => `<span class="${has(k) ? 'on' : ''}${k === cur ? ' now' : ''}" aria-label="${esc(monthName(k))}: ${has(k) ? 'saved' : 'nothing saved'}">${TICK}${esc(monthName(k, { month:'short' }))}</span>`).join('')}</div>
     <p class="fine">${has(cur) ? (n >= best && n > 1 ? `Your longest yet. Keep it going next month.` : `${this_} is covered.`) : n ? `Put something away in ${this_} to make it ${mo(n + 1)}.` : `Put something away in ${this_} to start a new one.`}</p>` : '<p class="empty">Put money away and the months you save in start adding up here.</p>'}</section>`;
 }
@@ -4987,7 +5000,7 @@ function rateCard(){
   const ms = rangeMonths(), list = ms.map(k => { const s = sum(savedOf(k)), o = s + sum(spendOf(k)); return { ym: k, s, o, v: o ? s / o * 100 : 0 }; }).map(x => ({ ...x, cap: x.o ? Math.round(x.v) + '%' : '' }));
   const s = list.reduce((t, x) => t + x.s, 0), o = list.reduce((t, x) => t + x.o, 0), best = list.reduce((x, y) => y.v > x.v ? y : x), pct = v => Math.round(v) + '%';
   return `<section class="card ${cc('rate')}"><h2>Savings rate${cb('rate', 'Savings rate')} <span class="aside">${ms.length} months</span></h2>
-    ${s ? `<div class="kpis num"><div><span>You saved</span><b>${pct(s / o * 100)}</b></div><div><span>Best month</span><b>${esc(monthName(best.ym, { month:'short' }))} · ${pct(best.v)}</b></div><div><span>${esc(monthName(S.month, { month:'long' }))}</span><b>${list.at(-1).o ? pct(list.at(-1).v) : '—'}</b></div></div>
+    ${s ? `<div class="kpis k3 num"><div><span>You saved</span><b>${pct(s / o * 100)}</b></div><div><span>Best month</span><b>${esc(monthName(best.ym, { month:'short' }))} · ${pct(best.v)}</b></div><div><span>${esc(monthName(S.month, { month:'long' }))}</span><b>${list.at(-1).o ? pct(list.at(-1).v) : '—'}</b></div></div>
     ${monthCols('rate', list, 'var(--sav)', x => x.o ? `${pct(x.v)} · ${money(x.s)} of ${money(x.o)}` : 'Nothing yet')}
     <p class="fine">What you put away, out of everything you spent and saved.</p>` : '<p class="empty">Put money away and your savings rate shows up here.</p>'}</section>`;
 }
@@ -5466,8 +5479,17 @@ function openItem(r){
       Object.assign(target, { note: p.querySelector('#i-name').value.trim(), name:'', catId, section, amount, freq, auto });
       if (iPick && iPick !== catById(catId)?.nw) target.nw = iPick; else delete target.nw;
       if (auto) { Object.assign(target, { start: next, day: +next.slice(8), lastDate: null }); if (!isNew) fastForward(target); }   // a new item may start in the past; an edit never back-fills
+      // Moved to a date later this month (a monthly or yearly item): this month's payment is still to come, so what was
+      // ticked for it this month is unticked, and autopay logs it on the new date.
+      let due = '';
+      const today = todayStr(), ym = ymOf(today);
+      if (!isNew && auto && (freq === 'monthly' || freq === 'yearly') && ymOf(next) === ym && next > today){
+        const es = entriesOf(ym), got = itemEntries(target, es);
+        if (got.length){ S.months[ym] = es.filter(e => !got.includes(e)); persistMonth(ym); due = dayName(next).replace(/^\w+, /,''); }
+        if ((target.skips || []).includes(ym)) target.skips = target.skips.filter(m => m !== ym);
+      }
       if (isNew) (S.config.rules ||= []).push(target);
-      persistConfig(); if (auto) runRules(); render(); closeSheet(); toast(isNew ? 'Added to Recurring' : 'Saved');
+      persistConfig(); if (auto) runRules(); render(); closeSheet(); toast(isNew ? 'Added to Recurring' : due ? `Saved. Unticked until ${due}` : 'Saved');
     });
   });
 }
