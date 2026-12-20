@@ -526,7 +526,8 @@ button.rsec-h{cursor:pointer;text-align:left;-webkit-tap-highlight-color:transpa
 .budrow:first-child{border-top:0}
 .budrow b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .budrow small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .budrow .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;background:var(--c)}
-.budrow input{width:100%;text-align:right;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;font-variant-numeric:tabular-nums}
+.budin{position:relative;display:block} .budin .cs{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--muted);pointer-events:none}   /* the currency, inside the field */
+.budrow input{width:100%;text-align:right;padding:10px 12px 10px calc(18px + var(--csw, 1) * .62em);font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;font-variant-numeric:tabular-nums}
 .foreline{font-size:13px;font-weight:600;color:var(--ink-2);margin:-6px 0 12px} .foreline.over{color:var(--danger)}
 .cols{display:flex;align-items:flex-end;gap:4px;height:112px;margin-top:4px}
 .cols button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted)}
@@ -2962,7 +2963,7 @@ function syncBgVideo(){
 const BGV_SRC = 'bg.mp4', BGV_POSTER = 'bg.jpg';
 // Animated backgrounds that have their own video: [video, first frame]. Others are stand-ins and show Flow for now.
 const BGV_FILES = { flow:[BGV_SRC, BGV_POSTER], circuit:['bg-circuit.mp4', 'bg-circuit.jpg'], glass:['bg-glass.mp4', 'bg-glass.jpg'],
-  silk:['bg-silk.mp4', 'bg-silk.jpg'], nebula:['bg-nebula.mp4', 'bg-nebula.jpg'] };
+  silk:['bg-silk.mp4', 'bg-silk.jpg'], nebula:['bg-nebula.mp4', 'bg-nebula.jpg'], ripple:['bg-ripple.mp4', 'bg-ripple.jpg'] };
 // a stand-in (animated, no video of its own yet) shows Flow; a still or nothing picked starts up on Silk
 const bgVideoFor = k => BGV_FILES[k] || (BGS.some(y => y[0] === k) ? BGV_FILES.flow : BGV_FILES.silk);
 function swapBgVideo(v, [src, poster]){
@@ -5127,7 +5128,7 @@ function openBudgets(focus){
     <h2>Group budgets<button type="button" class="x" data-close>Cancel</button></h2>
     <p class="fine" style="margin:-6px 0 10px">The most you want to spend in a month, in ${curCode()}. Leave a group empty for no limit.</p>
     <div>${budgetGroups().map(g => { const avg = past.length ? past.reduce((t, k) => t + spentInGroup(g, k), 0) / past.length : 0;
-      return `<label class="budrow" style="--c:${gColor(g)}"><span><b><span class="dot"></span>${esc(g.name)}</b>${avg ? `<small class="num">Usually ${whole(avg)} a month</small>` : ''}</span><input data-g="${esc(g.id)}" inputmode="decimal" autocomplete="off" placeholder="No limit" value="${esc(b[g.id] ? centsToInput(b[g.id]) : '')}" aria-label="${esc(g.name)} budget"></label>`; }).join('')}</div>
+      return `<label class="budrow" style="--c:${gColor(g)}"><span><b><span class="dot"></span>${esc(g.name)}</b>${avg ? `<small class="num">Usually ${whole(avg)} a month</small>` : ''}</span><span class="budin" style="--csw:${curSym().length}"><span class="cs" aria-hidden="true">${esc(curSym())}</span><input data-g="${esc(g.id)}" inputmode="decimal" autocomplete="off" placeholder="Set limit" value="${esc(b[g.id] ? centsToInput(b[g.id]) : '')}" aria-label="${esc(g.name)} budget"></span></label>`; }).join('')}</div>
     <p class="err" id="bg-err" style="margin-top:8px"></p>
     <div class="actions"><span class="grow1"></span><button class="btn primary" type="submit">Save</button></div>
   </form>`, p => {
