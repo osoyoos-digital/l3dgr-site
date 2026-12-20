@@ -2963,7 +2963,8 @@ function syncBgVideo(){
 const BGV_SRC = 'bg.mp4', BGV_POSTER = 'bg.jpg';
 // Animated backgrounds that have their own video: [video, first frame]. Others are stand-ins and show Flow for now.
 const BGV_FILES = { flow:[BGV_SRC, BGV_POSTER], circuit:['bg-circuit.mp4', 'bg-circuit.jpg'], glass:['bg-glass.mp4', 'bg-glass.jpg'],
-  silk:['bg-silk.mp4', 'bg-silk.jpg'], nebula:['bg-nebula.mp4', 'bg-nebula.jpg'], ripple:['bg-ripple.mp4', 'bg-ripple.jpg'] };
+  silk:['bg-silk.mp4', 'bg-silk.jpg'], nebula:['bg-nebula.mp4', 'bg-nebula.jpg'], ripple:['bg-ripple.mp4', 'bg-ripple.jpg'],
+  dunes:['bg-dunes.mp4', 'bg-dunes.jpg'] };
 // a stand-in (animated, no video of its own yet) shows Flow; a still or nothing picked starts up on Silk
 const bgVideoFor = k => BGV_FILES[k] || (BGS.some(y => y[0] === k) ? BGV_FILES.flow : BGV_FILES.silk);
 function swapBgVideo(v, [src, poster]){
