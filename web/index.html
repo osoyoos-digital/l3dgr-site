@@ -2489,7 +2489,7 @@ function openAccount(draft, opts = {}){
     <div class="fields" style="margin-bottom:0"><label class="f wide">Name<input id="a-name" type="text" maxlength="40" autocomplete="given-name" value="${esc(draft ? draft.name : pr.name || '')}" placeholder="Your name"></label></div>
     <div class="slab">Sync via Google Drive${Billing.has('pro') ? '' : planTag('pro')}</div>
     <div id="a-body"></div>
-    <div class="btn-row"><button type="button" class="btn primary" id="a-save">Save</button></div>
+    <div class="btn-row" style="justify-content:flex-end"><button type="button" class="btn primary" id="a-save">Save</button></div>
   </div>`, p => {
     const body = p.querySelector('#a-body'), name = p.querySelector('#a-name'), keepName = () => saveProfile({ name: name.value.trim().slice(0, 40) });
     const paint = () => { body.innerHTML = Sync.html(); Sync.wire(body, paint);
