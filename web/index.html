@@ -5991,14 +5991,17 @@ $('#top').addEventListener('click', e => {
     if (b.dataset.cpv != null && open) { const def = open.def, v = isNaN(+b.dataset.cpv) || def.multi ? b.dataset.cpv : +b.dataset.cpv;
       if (!def.multi) { def.set(v); open.changed = true; shut(true); return; }
       const on = new Set(def.get()); on.has(v) ? on.delete(v) : on.add(v); if (!on.size) return;   // at least one stays picked
-      const all = def.opts().map(([x]) => x); def.set(on.size === all.length ? null : all.filter(x => on.has(x))); open.changed = true;
-      b.setAttribute('aria-selected', on.has(v)); open.wrap.querySelector('.perit.cur .pl').textContent = def.label(); return; }
-    const k = b.dataset.cpick, def = CPICK[k]; if (!def || open) return;
+      const all = def.opts().map(([x]) => x); def.set(on.size === all.length ? null : all.filter(x => on.has(x)));
+      // the card follows each tick right away; the menu stays open on the redrawn card
+      const key = open.key; open = null; removeEventListener('pointerdown', away, true); removeEventListener('keydown', esc_, true);
+      render({ top:false }); const nb = document.querySelector(`#main [data-cpick="${key}"]`); if (nb) pick(nb); return; }
+    if (b.dataset.cpick && !open) pick(b);
+  }, true);
+  function pick(b){ const k = b.dataset.cpick, def = CPICK[k]; if (!def) return;
     const cur = def.get(), wrap = document.createElement('span'); wrap.className = 'cpwrap'; wrap.style.width = b.offsetWidth + 'px'; wrap.style.height = b.offsetHeight + 'px';
     wrap.innerHTML = `<span class="permenu" role="listbox" aria-label="${esc(b.textContent)}"><button type="button" class="perit cur" data-cpclose><span class="pl">${esc(def.label())}</span>${CHEV_DN}</button>${def.opts().filter(([v]) => def.multi || v !== cur).map(([v, l]) => `<button type="button" class="perit${def.multi ? ' cpm' : ''}" role="option" data-cpv="${esc(String(v))}" aria-selected="${def.multi ? cur.includes(v) : false}">${def.multi ? '<i class="cpbox"></i>' : ''}<span class="pl">${esc(l)}</span></button>`).join('')}</span>`;
-    b.closest('.card')?.classList.add('cpopen'); b.replaceWith(wrap); open = { wrap, def, changed: false };
-    setTimeout(() => { addEventListener('pointerdown', away, true); addEventListener('keydown', esc_, true); });
-  }, true);
+    b.closest('.card')?.classList.add('cpopen'); b.replaceWith(wrap); open = { wrap, def, key: k, changed: false };
+    setTimeout(() => { addEventListener('pointerdown', away, true); addEventListener('keydown', esc_, true); }); }
 })();
 
 $('#main').addEventListener('click', e => {
