@@ -2650,8 +2650,8 @@ ${A}[data-theme="dark"]{${night}} ${A}[data-theme="dark"] body.mode-sav{${sn}}`;
 })();
 ACCENTS.push(['mine', 'Custom', ...MyTheme.pair(myTheme()), 'pro']);
 // Animated backgrounds; those without their own video yet (BGV_FILES) show a stand-in thumbnail and play Flow. Four come with Plus, all 12 with Pro.
-const BGS = [['silk','Silk','plus'],['flow','Flow','plus'],['circuit','Circuit','plus'],['glass','Glass','plus'],['nebula','Nebula','pro'],['ripple','Ripple','pro'],['dunes','Dunes','pro'],['blacksand','Black Sand','pro'],
-  ['orbit','Orbit','pro'],['lagoon','Lagoon','pro'],['embers','Embers','pro'],['mist','Mist','pro']];
+const BGS = [['silk','Silk','plus'],['flow','Flow','plus'],['glass','Glass','plus'],['blacksand','Black Sand','pro'],['nebula','Nebula','pro'],['ripple','Ripple','pro'],['dunes','Dunes','pro'],['circuit','Circuit','plus'],['wispy','Wispy','pro'],
+  ['orbit','Orbit','pro'],['lagoon','Lagoon','pro'],['embers','Embers','pro']];
 // Still backgrounds, all drawn by the app itself: the plain dark color and three pictures for everyone, four more
 // with Plus, all 16 with Pro. In plan order: Free, then Plus, then Pro.
 const STILLS = [['solid','Solid','free'],['facet','Facet','free'],['drift','Drift','free'],['contour','Contour','free'],
@@ -2660,6 +2660,7 @@ const STILLS = [['solid','Solid','free'],['facet','Facet','free'],['drift','Drif
 const isStill = k => STILLS.some(x => x[0] === k);
 // the background in use: one your plan includes (otherwise Flow with Plus, Facet without)
 if (lsGet('bgpick') === 'prism') lsSet('bgpick', 'blacksand');   // Prism became Black Sand (Dec 2026)
+if (lsGet('bgpick') === 'mist') lsSet('bgpick', 'wispy');   // and Mist became Wispy
 const bgChoice = () => { const b = lsGet('bgpick'), x = BGS.find(y => y[0] === b) || STILLS.find(y => y[0] === b);
   // nothing picked: Facet, whatever the plan (a new plan doesn't change the background; that's the user's call).
   // A pick the plan no longer covers falls back to Silk if the plan still has animated backgrounds.
@@ -2912,7 +2913,7 @@ const BG_THUMB = {
   orbit: `repeating-conic-gradient(from 0deg at 50% 50%, ${mixA('--accent', 40)} 0 7deg, #0E1311 7deg 20deg)`,
   lagoon: `linear-gradient(180deg, ${mixA('--accent', 55)}, #0E1311 72%)`,
   embers: `radial-gradient(circle at 20% 30%, var(--sav) 0 1.6px, transparent 2.6px), radial-gradient(circle at 70% 55%, var(--accent) 0 1.8px, transparent 2.8px), radial-gradient(circle at 42% 78%, var(--accent) 0 1.4px, transparent 2.4px), radial-gradient(circle at 82% 22%, var(--sav) 0 1.2px, transparent 2.2px), radial-gradient(60% 40% at 50% 100%, ${mixA('--accent', 35, 'transparent')}, transparent), #0E1311`,
-  mist: `linear-gradient(135deg, ${mixA('--accent', 30)}, ${mixA('--sav', 30)})`,
+  wispy: `radial-gradient(55% 35% at 72% 22%, ${mixA('--accent', 50, 'transparent')}, transparent 70%), radial-gradient(45% 30% at 28% 74%, ${mixA('--accent', 32, 'transparent')}, transparent 70%), repeating-radial-gradient(ellipse at 30% 105%, #0E1311 0 12px, ${mixA('--accent', 18)} 12px 14px, #0E1311 14px 26px)`,
   grid: `linear-gradient(${mixA('--accent', 35, 'transparent')} 1px, transparent 1px) 0 0/12px 12px, linear-gradient(90deg, ${mixA('--accent', 35, 'transparent')} 1px, transparent 1px) 0 0/12px 12px, #0E1311`,
   bloom: `radial-gradient(circle at 50% 55%, ${mixA('--accent', 70, 'transparent')} 0, transparent 42%), radial-gradient(circle at 50% 55%, ${mixA('--sav', 45, 'transparent')} 0, transparent 72%), #0E1311`,
   smoke: `radial-gradient(60% 40% at 30% 70%, rgba(255,255,255,.1), transparent), radial-gradient(50% 35% at 70% 30%, rgba(255,255,255,.08), transparent), #0E1311`,
@@ -2965,7 +2966,8 @@ const BGV_SRC = 'bg.mp4', BGV_POSTER = 'bg.jpg';
 // Animated backgrounds that have their own video: [video, first frame]. Others are stand-ins and show Flow for now.
 const BGV_FILES = { flow:[BGV_SRC, BGV_POSTER], circuit:['bg-circuit.mp4', 'bg-circuit.jpg'], glass:['bg-glass.mp4', 'bg-glass.jpg'],
   silk:['bg-silk.mp4', 'bg-silk.jpg'], nebula:['bg-nebula.mp4', 'bg-nebula.jpg'], ripple:['bg-ripple.mp4', 'bg-ripple.jpg'],
-  dunes:['bg-dunes.mp4', 'bg-dunes.jpg'], blacksand:['bg-blacksand.mp4', 'bg-blacksand.jpg'] };
+  dunes:['bg-dunes.mp4', 'bg-dunes.jpg'], blacksand:['bg-blacksand.mp4', 'bg-blacksand.jpg'],
+  wispy:['bg-wispy.mp4', 'bg-wispy.jpg'] };
 // a stand-in (animated, no video of its own yet) shows Flow; a still or nothing picked starts up on Silk
 const bgVideoFor = k => BGV_FILES[k] || (BGS.some(y => y[0] === k) ? BGV_FILES.flow : BGV_FILES.silk);
 function swapBgVideo(v, [src, poster]){
