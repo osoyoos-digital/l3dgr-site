@@ -95,14 +95,14 @@ body.mode-sav{--accent:var(--sav);--accent-ink:var(--on-sav);--accent-soft:#ECE6
   --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
 }
 /* popups: the dark theme gets the full shadow and dim; the light theme half the shadow and three-quarters of the dim */
-:root{--scrimA:60%}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--scrimA:80%}}
-:root[data-theme="dark"]{--scrimA:80%}
+:root{--scrimA:60%;--scrimT:10%}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--scrimA:80%;--scrimT:7.5%}}
+:root[data-theme="dark"]{--scrimA:80%;--scrimT:7.5%}   /* dark: the dimming behind a window carries less of the accent */
 /* windows and popups: a lighter shadow, tinted with the page's accent (green on Expenses, purple on Savings). Set on body, where
    mode-sav changes the accent, so the tint follows it */
-body{--psc:color-mix(in srgb,var(--accent) 18%,#080c0a);--popshadow:0 0 0 .5px color-mix(in srgb,var(--psc) 5%,transparent),0 -8px 18px -4px color-mix(in srgb,var(--psc) 15%,transparent),0 -24px 60px -8px color-mix(in srgb,var(--psc) 20%,transparent),0 2px 12px color-mix(in srgb,var(--psc) 10%,transparent),0 24px 52px -2px color-mix(in srgb,var(--psc) 22%,transparent),0 52px 130px -6px color-mix(in srgb,var(--psc) 26%,transparent)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{--psc:color-mix(in srgb,var(--accent) 3%,#080c0a);--popshadow:0 0 0 .5px color-mix(in srgb,var(--psc) 10%,transparent),0 -8px 18px -4px color-mix(in srgb,var(--psc) 30%,transparent),0 -24px 60px -8px color-mix(in srgb,var(--psc) 40%,transparent),0 2px 12px color-mix(in srgb,var(--psc) 20%,transparent),0 24px 52px -2px color-mix(in srgb,var(--psc) 44%,transparent),0 52px 130px -6px color-mix(in srgb,var(--psc) 52%,transparent)}}
-:root[data-theme="dark"] body{--psc:color-mix(in srgb,var(--accent) 3%,#080c0a);--popshadow:0 0 0 .5px color-mix(in srgb,var(--psc) 10%,transparent),0 -8px 18px -4px color-mix(in srgb,var(--psc) 30%,transparent),0 -24px 60px -8px color-mix(in srgb,var(--psc) 40%,transparent),0 2px 12px color-mix(in srgb,var(--psc) 20%,transparent),0 24px 52px -2px color-mix(in srgb,var(--psc) 44%,transparent),0 52px 130px -6px color-mix(in srgb,var(--psc) 52%,transparent)}
+body{--psc:color-mix(in srgb,var(--accent) 9%,#080c0a);--popshadow:0 0 0 .5px color-mix(in srgb,var(--psc) 5%,transparent),0 -8px 18px -4px color-mix(in srgb,var(--psc) 15%,transparent),0 -24px 60px -8px color-mix(in srgb,var(--psc) 20%,transparent),0 2px 12px color-mix(in srgb,var(--psc) 10%,transparent),0 24px 52px -2px color-mix(in srgb,var(--psc) 22%,transparent),0 52px 130px -6px color-mix(in srgb,var(--psc) 26%,transparent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{--psc:color-mix(in srgb,var(--accent) 1.1%,#080c0a);--popshadow:0 0 0 .5px color-mix(in srgb,var(--psc) 10%,transparent),0 -8px 18px -4px color-mix(in srgb,var(--psc) 30%,transparent),0 -24px 60px -8px color-mix(in srgb,var(--psc) 40%,transparent),0 2px 12px color-mix(in srgb,var(--psc) 20%,transparent),0 24px 52px -2px color-mix(in srgb,var(--psc) 44%,transparent),0 52px 130px -6px color-mix(in srgb,var(--psc) 52%,transparent)}}
+:root[data-theme="dark"] body{--psc:color-mix(in srgb,var(--accent) 1.1%,#080c0a);--popshadow:0 0 0 .5px color-mix(in srgb,var(--psc) 10%,transparent),0 -8px 18px -4px color-mix(in srgb,var(--psc) 30%,transparent),0 -24px 60px -8px color-mix(in srgb,var(--psc) 40%,transparent),0 2px 12px color-mix(in srgb,var(--psc) 20%,transparent),0 24px 52px -2px color-mix(in srgb,var(--psc) 44%,transparent),0 52px 130px -6px color-mix(in srgb,var(--psc) 52%,transparent)}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{background:transparent}
@@ -393,7 +393,7 @@ html.binmode .fab.binhot > svg.fbin{transform:scale(1.1)}
 #sheet.closing{pointer-events:none}
 #sheet.closing .scrim,#sheet.closing .panel{opacity:0;transition:opacity .17s ease-in,translate .34s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.scrim{animation:none!important}}
-.scrim{animation:scrimIn .22s ease-out;position:absolute;inset:0;background:rgba(8,12,10,.55);background:color-mix(in srgb, color-mix(in srgb, var(--accent) 10%, #000) var(--scrimA), transparent)}   /* the accent darkened with black: same hue, just deeper */
+.scrim{animation:scrimIn .22s ease-out;position:absolute;inset:0;background:rgba(8,12,10,.55);background:color-mix(in srgb, color-mix(in srgb, var(--accent) var(--scrimT), #000) var(--scrimA), transparent)}   /* the accent darkened with black: same hue, just deeper */
 .panel{position:absolute;left:0;right:0;bottom:0;max-height:92%;transition:translate .34s cubic-bezier(.2,.8,.2,1),max-height .34s cubic-bezier(.2,.8,.2,1);overflow-y:auto;background:var(--surface);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + var(--sab));box-shadow:var(--shadow);animation:up .18s ease-out}
 @media (min-width:700px){.panel{left:50%;bottom:auto;top:50%;width:560px;transform:translate(-50%,-50%);border-radius:20px;animation:none;max-height:88%}}
 @keyframes up{from{transform:translateY(24px);opacity:.6}}
