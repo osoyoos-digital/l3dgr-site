@@ -153,6 +153,13 @@ body{background:transparent}
   :root[data-theme="dark"], :root[data-theme="dark"] body{--bg:oklch(from var(--accent) .1806 calc(.0088 * var(--tint)) h);--surface:oklch(from var(--accent) .2268 calc(.0118 * var(--tint)) h);--surface-2:oklch(from var(--accent) .2584 calc(.0148 * var(--tint)) h);--ink:oklch(from var(--accent) .9434 calc(.0083 * var(--tint)) h);--ink-2:oklch(from var(--accent) .7933 calc(.0164 * var(--tint)) h);--muted:oklch(from var(--accent) .6451 calc(.0164 * var(--tint)) h);--line:oklch(from var(--accent) .302 calc(.0164 * var(--tint)) h);--grid:oklch(from var(--accent) .2831 calc(.0145 * var(--tint)) h);--base:oklch(from var(--accent) .3683 calc(.0157 * var(--tint)) h);--st-idle:oklch(from var(--accent) .4382 calc(.0161 * var(--tint)) h);--cardbg:color-mix(in srgb, var(--surface) 58%, transparent)}
 }
 /* ===== END TINTED NEUTRALS ===== */
+/* the hidden playback check (PlayTest): its readout, and the parts it can switch off */
+#ptbox{position:fixed;z-index:2147483000;bottom:calc(var(--sab,0px) + 70px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;font:600 11px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:7px 9px;border-radius:10px;text-align:center;white-space:pre}
+#ptbox .pt-b{display:flex;gap:5px;margin-top:6px;justify-content:center}
+#ptbox button{all:unset;padding:4px 7px;border-radius:6px;background:rgba(255,255,255,.15);cursor:pointer}
+#ptbox button[aria-pressed="true"]{background:#E0B04A;color:#000}
+html.pt-nocopy #topbg{display:none!important}
+html.pt-noglass *,html.pt-noglass *::before,html.pt-noglass *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* behind the clear header: a copy of the video's top strip, so cards scrolling up disappear under it */
 #topbg{display:var(--topvid);position:fixed;top:0;left:0;width:100%;height:var(--topH,190px);z-index:14;pointer-events:none;filter:var(--vfilter);transition:filter .8s ease}   /* the theme's tint, done by the GPU (same filter as the video) */
 /* at rest the copy's bottom edge blends into the background (a hard edge left a faint seam above the first card); once
@@ -2649,8 +2656,8 @@ ${A}[data-theme="dark"]{${night}} ${A}[data-theme="dark"] body.mode-sav{${sn}}`;
 })();
 ACCENTS.push(['mine', 'Custom', ...MyTheme.pair(myTheme()), 'pro']);
 // Animated backgrounds; those without their own video yet (BGV_FILES) show a stand-in thumbnail and play Flow. Four come with Plus, all 12 with Pro.
-const BGS = [['silk','Silk','plus'],['nebula','Nebula','pro'],['glass','Glass','plus'],['dunes','Dunes','pro'],
-  ['flow','Flow','plus'],['circuit','Circuit','plus'],['ripple','Ripple','pro'],['blacksand','Black Sand','pro'],
+const BGS = [['silk','Silk','plus'],['flow','Flow','plus'],['ripple','Ripple','pro'],['dunes','Dunes','pro'],
+  ['nebula','Nebula','pro'],['glass','Glass','plus'],['circuit','Circuit','plus'],['blacksand','Black Sand','pro'],
   ['smoke','Smoke','pro'],['wispy','Wispy','pro'],['orbit','Orbit','pro'],['embers','Embers','pro']];
 // Still backgrounds, all drawn by the app itself: the plain dark color and three pictures for everyone, four more
 // with Plus, all 16 with Pro. In plan order: Free, then Plus, then Pro.
@@ -2960,8 +2967,14 @@ function syncBgVideo(){
   if (on && document.visibilityState === 'visible' && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const pr = v.play(); if (pr) pr.catch(() => {}); }
   else if (still && !v.paused) syncBgVideo.pt = setTimeout(() => { if (r.classList.contains('bgstill')) v.pause(); }, 1300);   // keeps moving while it fades out
   else v.pause();
-  topBackdrop.set(isDark() && (on || still));
+  topBackdrop.set(isDark() && (on || still) && !PlayTest.nocopy);
+  bgRate(on && !v.paused ? BGV_FPS : 0);
 }
+// All the background videos are 24 frames a second. On a 60 Hz screen each frame stays up for 3 refreshes, then 2: an
+// uneven beat that shows as a judder on slow, smooth motion like these. At 120 Hz it's an even 5. While one plays, the
+// Android app asks for a screen mode that's a whole multiple of 24 (120 Hz on a Pixel), and lets go when it stops.
+const BGV_FPS = 24;
+function bgRate(fps){ if (PlayTest.auto) fps = 0; if (bgRate.v === fps) return; bgRate.v = fps; try { window.L3dgrWindow?.frameRate?.(fps); } catch(e){} }
 const BGV_SRC = 'bg.mp4', BGV_POSTER = 'bg.jpg';
 // Animated backgrounds that have their own video: [video, first frame]. Others are stand-ins and show Flow for now.
 const BGV_FILES = { flow:[BGV_SRC, BGV_POSTER], circuit:['bg-circuit.mp4', 'bg-circuit.jpg'], glass:['bg-glass.mp4', 'bg-glass.jpg'],
@@ -3011,6 +3024,53 @@ function xfadeBgVideo(v, [src, poster]){
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => syncBgVideo());
 document.addEventListener('visibilitychange', () => syncBgVideo());
 new MutationObserver(() => syncBgVideo()).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+// A hidden playback check: type "bgtest" into Help > Feedback and send. Live numbers for the background video, and
+// switches to turn parts off, to find what makes it stutter on a phone. Nothing is saved; it's gone on restart.
+// Screen: refresh rate, measured. Video: frames shown a second. Even: frames shown for their right length (a 24 fps
+// video on a 60 Hz screen is never even). Skipped: frames never shown. Dropped: frames the decoder couldn't make in time.
+const PlayTest = (() => {
+  const S = { on:false, auto:false, nocopy:false, noglass:false };
+  let box = null, raf = 0, timer = 0, vv = null, vid = 0, lastF = 0, lastV = null, q0 = 0;
+  const ft = [], vi = [];   // recent screen refreshes (ms apart); recent video frames [ms apart, should be ms apart]
+  const push = (a, x) => { a.push(x); if (a.length > 240) a.shift(); };
+  const frame = t => { if (lastF) push(ft, t - lastF); lastF = t; raf = requestAnimationFrame(frame); };
+  const onV = (now, m) => {
+    if (lastV && m.mediaTime > lastV.mediaTime) push(vi, [m.expectedDisplayTime - lastV.expectedDisplayTime, (m.mediaTime - lastV.mediaTime) * 1000]);
+    lastV = m; if (S.on && vv) vid = vv.requestVideoFrameCallback(onV);
+  };
+  const bind = () => { const v = document.getElementById('bgv'); if (v === vv) return;
+    if (vv && vid) vv.cancelVideoFrameCallback?.(vid); vv = v; vid = 0; lastV = null; vi.length = 0;
+    q0 = v?.getVideoPlaybackQuality?.()?.droppedVideoFrames || 0;
+    if (v?.requestVideoFrameCallback) vid = v.requestVideoFrameCallback(onV); };
+  const paint = () => {
+    if (!box) return; bind();
+    const med = ft.length ? [...ft].sort((a, b) => a - b)[ft.length >> 1] : 0, hz = med ? Math.round(1000 / med) : 0;
+    const step = 1000 / BGV_FPS; let span = 0, even = 0, skip = 0;
+    vi.forEach(([d, want]) => { span += d; if (Math.abs(d - want) <= 4) even++; skip += Math.max(0, Math.round(want / step) - 1); });
+    const fps = span ? (vi.length * 1000 / span).toFixed(1) : '0', drop = (vv?.getVideoPlaybackQuality?.()?.droppedVideoFrames || 0) - q0;
+    box.querySelector('.pt-s').textContent = `Screen ${hz} Hz · Video ${fps} fps${vv?.paused ? ' (paused)' : ''}\n`
+      + `Even ${vi.length ? Math.round(even * 100 / vi.length) : 0}% · Skipped ${skip} · Dropped ${drop}`;
+    box.querySelectorAll('button[data-k]:not([data-k="x"])').forEach(b => { const k = b.dataset.k; b.setAttribute('aria-pressed', S[k]);
+      b.textContent = k === 'auto' ? (S.auto ? 'Hz: auto' : 'Hz: match') : k === 'nocopy' ? (S.nocopy ? 'Header copy: off' : 'Header copy: on') : (S.noglass ? 'Glass: off' : 'Glass: on'); });
+  };
+  const apply = () => { const r = document.documentElement;
+    r.classList.toggle('pt-nocopy', S.nocopy); r.classList.toggle('pt-noglass', S.noglass); syncBgVideo(); paint(); };
+  const toggle = () => {
+    S.on = !S.on;
+    if (S.on) {
+      box = document.createElement('div'); box.id = 'ptbox';
+      box.innerHTML = '<div class="pt-s"></div><div class="pt-b"><button data-k="auto"></button><button data-k="nocopy"></button><button data-k="noglass"></button><button data-k="x" aria-label="Close">✕</button></div>';
+      box.addEventListener('click', e => { const k = e.target.closest('button')?.dataset.k; if (!k) return;
+        if (k === 'x') return toggle(); S[k] = !S[k]; ft.length = 0; vi.length = 0; apply(); });
+      document.body.append(box); lastF = 0; raf = requestAnimationFrame(frame); timer = setInterval(paint, 500); paint();
+    } else {
+      cancelAnimationFrame(raf); clearInterval(timer); if (vv && vid) vv.cancelVideoFrameCallback?.(vid);
+      vv = null; vid = 0; box?.remove(); box = null; ft.length = 0; vi.length = 0;
+      S.auto = S.nocopy = S.noglass = false; apply();
+    }
+  };
+  return { toggle, get auto(){ return S.auto; }, get nocopy(){ return S.nocopy; } };
+})();
 // The header is clear, so the video shows through it. Cards scrolling up under it still have to disappear, so the strip
 // behind the header is a live copy of the video there (same crop, same dimming), drawn over the dark background.
 const HDIM = WEB ? 0 : .675;   // header dim strength (0 to 1), separate from the overall video dim
@@ -3053,7 +3113,8 @@ const topBackdrop = (() => {
       ctx.globalAlpha = alpha; ctx.drawImage(v, (W - dw) / 2, (VH - dh) / 2, dw, dh);
     }
     const x = document.getElementById('bgx');   // the start-up crossfade's other video layer
-    if (x && x.videoWidth) { const xa = +getComputedStyle(x).opacity || 0; if (xa) {
+    // (skipped once it's the paused, hidden one left behind, without asking its style on every frame)
+    if (x && x.videoWidth && !(x.paused && x.style.opacity === '0')) { const xa = +getComputedStyle(x).opacity || 0; if (xa) {
       const VH = innerHeight, s = Math.max(W / x.videoWidth, VH / x.videoHeight), dw = x.videoWidth * s, dh = x.videoHeight * s;
       ctx.globalAlpha = xa; ctx.drawImage(x, (W - dw) / 2, (VH - dh) / 2, dw, dh); } }
     if (im && im.naturalWidth && ialpha) {
@@ -3709,6 +3770,7 @@ function openHelp(kind){
       if (tab !== 'fb') return;
       const text = txt.value.trim();
       // Google Play's reviewers can't buy a plan: their access code, sent from here, unlocks Pro, which includes Plus (and again locks it)
+      if (/^bgtest$/i.test(text)) { openHelp.draft = ''; closeSheet(); PlayTest.toggle(); return; }   // the hidden playback check
       const unlock = await reviewCode(text);
       if (unlock === 'reset') { openHelp.draft = ''; await resetPurchases(); return; }
       if (unlock) { const on = !lsGet('review'); lsSet('review', on ? unlock : null); openHelp.draft = ''; Sync.planEnded(); applyTheme(); render(); closeSheet(); toast(on ? `${PLAN_NAME[unlock]} unlocked for review` : 'Review access off'); return; }
