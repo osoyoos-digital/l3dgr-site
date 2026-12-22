@@ -2,6 +2,8 @@
 
 The public website for L3dgr. Plain static files served by GitHub Pages: no build step.
 
+Copyright © 2026 Osoyoos Digital. All rights reserved. This repository is public only so GitHub Pages can serve it; it is not open source. See `LICENSE`.
+
 ## Files
 
 | Path | What it is |
