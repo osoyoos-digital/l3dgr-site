@@ -118,6 +118,16 @@ p{margin:0}
 .phone.sm .screen{border-radius:33px}
 /* hero: rendered phone (transparent PNG with its own glow and shadow); the image is wider than the stage so the phone itself fills it */
 @media (max-width:979px){.hero .stage{width:min(74%,300px)}}
+/* phones: the phone comes up behind the buttons, its top edge just under them (the headline and buttons stay on top), and
+   the extras follow close under the phone. The picture has empty room under the phone (a quarter of the phone's width);
+   the extras take that back, so they sit the same distance under the phone at any size. */
+@media (max-width:979px){
+  .hero{padding-bottom:36px}
+  .hero-copy{position:relative;z-index:2}
+  .hero .stage{margin-top:-58px}
+  .hero-more{margin-top:calc(-.2575 * min(74%,300px) - 14px)}
+  .hero-more .weblink{margin-top:14px}
+}
 .hero-phone{display:block;position:relative;width:185%;max-width:none;margin:-4.7% 0 -6% -42.5%;pointer-events:none;user-select:none}
 /* the rendered phones come in two layers: the glow behind (slowly breathing) and the phone with its shadow on top */
 .hero-phone img,.add-phone .pimg img{display:block;width:100%;height:auto}
