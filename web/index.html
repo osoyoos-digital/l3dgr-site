@@ -566,7 +566,8 @@ button.rsec-h{cursor:pointer;text-align:left;-webkit-tap-highlight-color:transpa
 .streak span.now{box-shadow:inset 0 0 0 1.5px var(--sav)}
 .yrows > div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-top:1px solid var(--line)} .yrows > div > span{font-size:13px;font-weight:600;color:var(--muted);flex:none}
 .yrows b{font-weight:600;text-align:right;min-width:0} .yrows b small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
-.yrows{margin-top:12px}
+.yrows{margin-top:12px} .yrows > div:first-child{border-top:0}   /* no line over the first row (Biggest month) */
+.card.habits > h2 + .xrow{border-top:0}   /* Habits: no line over the first item, right under the heading */
 .cardsfoot{display:flex;justify-content:center;margin-top:-2px}
 .cardsfoot .linkbtn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;font-size:13px}
 /* + Add card carries its plan */
@@ -5094,11 +5095,11 @@ function habitsCard(){
   ms.flatMap(k => spendOf(k)).filter(e => !itemOfEntry(e)).sort((a, b) => b.date.localeCompare(a.date)).forEach(e => { const nt = (e.note || '').trim(), k = nt ? 'n:' + nt.toLowerCase() : 'c:' + e.catId;
     const x = g.get(k) || g.set(k, { name: nt || catById(e.catId)?.name || 'Other', c: 0, t: 0 }).get(k); x.c++; x.t += e.amount; });
   const list = [...g.values()].filter(x => x.c / n >= 2).sort((a, b) => b.t - a.t);
-  const head = `<section class="card ${cc('habits')}"><h2>Habits${cb('habits', 'Habits')} <span class="aside">2+ times a month</span></h2>`;
+  const head = `<section class="card habits ${cc('habits')}"><h2>Habits${cb('habits', 'Habits')}</h2>`;
   if (!list.length) return head + '<p class="empty">Nothing bought twice a month or more in this range yet.</p></section>';
-  const { shown, pager } = pageOf('habits', list), off = list.indexOf(shown[0]);
+  const { shown, pager } = pageOf('habits', list, true), off = list.indexOf(shown[0]);
   return head + shown.map((x, i) => { const per = x.c / n, mo = Math.round(x.t / n);
-    return xrow(esc(x.name), `${per >= 10 ? Math.round(per) : Math.round(per * 10) / 10} a month · about ${money(Math.round(x.t / x.c))} each`, `${esc(whole(mo))} a month`, `~${esc(whole(Math.round(mo * 12 / 1000) * 1000 || mo * 12))} a year`, `<span class="xrank num">${off + i + 1}</span>`); }).join('') + pager + '</section>';
+    return xrow(esc(x.name), `${per >= 10 ? Math.round(per) : Math.round(per * 10) / 10} a month · about ${money(Math.round(x.t / x.c))} each`, `${esc(whole(mo))} a month`, `~${esc(whole(Math.round(mo * 12 / 1000) * 1000 || mo * 12))} a year`, `<span class="xrank num">${off + i + 1}</span>`); }).join('') + pager + '<p class="fine">Things you buy often, ranked by monthly cost.</p></section>';
 }
 
 const EXTRA_CARDS = {
@@ -5129,10 +5130,10 @@ function addCard(mode, k, draft, stay){   // draft: changes made in the Cards po
   setTimeout(() => document.querySelector(`#main [data-card="${k}"]`)?.scrollIntoView({ block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 240);
 }
 // Pages through a long card (the same gear and arrows as Discretionary)
-function pageOf(key, list){
+function pageOf(key, list, always){   // always: the count and Show menu even when everything fits (5 or fewer)
   const per = perOf(key), P = Number.isFinite(per) ? per : Math.max(1, list.length), pages = Math.max(1, Math.ceil(list.length / P));
   S.adPage ||= {}; const pg = Math.min(S.adPage[key] || 0, pages - 1), shown = list.slice(pg * P, pg * P + P);
-  return { shown, pager: list.length > 5 ? `<div class="pager"><span class="num">${pg * P + 1}–${pg * P + shown.length} of ${list.length}</span>${perPicker(key, list.length)}<span class="grow1"></span>
+  return { shown, pager: (always ? list.length : list.length > 5) ? `<div class="pager"><span class="num">${pg * P + 1}–${pg * P + shown.length} of ${list.length}</span>${perPicker(key, always ? Infinity : list.length)}<span class="grow1"></span>
       ${pages > 1 ? `<button type="button" data-page="${key}" data-dir="-1" aria-label="Previous" ${pg === 0 ? 'disabled' : ''}>${CHEV_L}</button><button type="button" data-page="${key}" data-dir="1" aria-label="Next" ${pg >= pages - 1 ? 'disabled' : ''}>${CHEV_R}</button>` : ''}</div>` : '' };
 }
 // Upcoming bills: autopay dates in the next two weeks, counted from today whatever month is on screen
