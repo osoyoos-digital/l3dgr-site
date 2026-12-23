@@ -110,8 +110,8 @@ body{background:transparent}
 /* Dark theme: the page sits on the flowing green video, dimmed, instead of flat dark (--bgv is how much of it shows).
    The header turns into frosted glass over it. */
 :root{--bgv:0;--topbg:var(--bg);--topfade:var(--bg);--topvid:none;--cardbg:var(--surface);--cardline:var(--line);--glass:none}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bgv:.8;--topbg:transparent;--topfade:transparent;--topvid:block;--cardbg:color-mix(in srgb, #171E1B 58%, transparent);--cardline:rgba(255,255,255,.10);--glass:blur(13px) saturate(1.25)}}
-:root[data-theme="dark"]{--bgv:.8;--topbg:transparent;--topfade:transparent;--topvid:block;--cardbg:color-mix(in srgb, #171E1B 58%, transparent);--cardline:rgba(255,255,255,.10);--glass:blur(13px) saturate(1.25)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bgv:.8;--topbg:transparent;--topfade:transparent;--topvid:block;--cardbg:color-mix(in srgb, #171E1B 54%, transparent);--cardline:rgba(255,255,255,.10);--cardrim:rgba(255,255,255,.12);--glass:blur(13px) saturate(1.25)}}
+:root[data-theme="dark"]{--bgv:.8;--topbg:transparent;--topfade:transparent;--topvid:block;--cardbg:color-mix(in srgb, #171E1B 54%, transparent);--cardline:rgba(255,255,255,.10);--cardrim:rgba(255,255,255,.12);--glass:blur(13px) saturate(1.25)}
 /* ===== SMOOTH COLOR CHANGES =====
    The color tokens are registered as colors, so when they change (Expenses/Savings, light/dark, color theme) every
    color in the UI eases from old to new together instead of snapping. (The background video has its own fade.) */
@@ -149,8 +149,8 @@ body{background:transparent}
 :root{--tint:1}
 @supports (color: oklch(from red l c h)) {
   :root, body{--bg:oklch(from var(--accent) .955 calc(.0051 * var(--tint)) h);--surface:oklch(from var(--accent) .99 calc(.0017 * var(--tint)) h);--surface-2:oklch(from var(--accent) .9703 calc(.0041 * var(--tint)) h);--ink:oklch(from var(--accent) .2319 calc(.0173 * var(--tint)) h);--ink-2:oklch(from var(--accent) .4407 calc(.018 * var(--tint)) h);--muted:oklch(from var(--accent) .5855 calc(.0159 * var(--tint)) h);--line:oklch(from var(--accent) .9068 calc(.0093 * var(--tint)) h);--grid:oklch(from var(--accent) .9177 calc(.0069 * var(--tint)) h);--base:oklch(from var(--accent) .8321 calc(.0103 * var(--tint)) h);--cardbg:var(--surface)}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]), :root:not([data-theme="light"]) body{--bg:oklch(from var(--accent) .1806 calc(.0088 * var(--tint)) h);--surface:oklch(from var(--accent) .2268 calc(.0118 * var(--tint)) h);--surface-2:oklch(from var(--accent) .2584 calc(.0148 * var(--tint)) h);--ink:oklch(from var(--accent) .9434 calc(.0083 * var(--tint)) h);--ink-2:oklch(from var(--accent) .7933 calc(.0164 * var(--tint)) h);--muted:oklch(from var(--accent) .6451 calc(.0164 * var(--tint)) h);--line:oklch(from var(--accent) .302 calc(.0164 * var(--tint)) h);--grid:oklch(from var(--accent) .2831 calc(.0145 * var(--tint)) h);--base:oklch(from var(--accent) .3683 calc(.0157 * var(--tint)) h);--st-idle:oklch(from var(--accent) .4382 calc(.0161 * var(--tint)) h);--cardbg:color-mix(in srgb, var(--surface) 58%, transparent)}}
-  :root[data-theme="dark"], :root[data-theme="dark"] body{--bg:oklch(from var(--accent) .1806 calc(.0088 * var(--tint)) h);--surface:oklch(from var(--accent) .2268 calc(.0118 * var(--tint)) h);--surface-2:oklch(from var(--accent) .2584 calc(.0148 * var(--tint)) h);--ink:oklch(from var(--accent) .9434 calc(.0083 * var(--tint)) h);--ink-2:oklch(from var(--accent) .7933 calc(.0164 * var(--tint)) h);--muted:oklch(from var(--accent) .6451 calc(.0164 * var(--tint)) h);--line:oklch(from var(--accent) .302 calc(.0164 * var(--tint)) h);--grid:oklch(from var(--accent) .2831 calc(.0145 * var(--tint)) h);--base:oklch(from var(--accent) .3683 calc(.0157 * var(--tint)) h);--st-idle:oklch(from var(--accent) .4382 calc(.0161 * var(--tint)) h);--cardbg:color-mix(in srgb, var(--surface) 58%, transparent)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]), :root:not([data-theme="light"]) body{--bg:oklch(from var(--accent) .1806 calc(.0088 * var(--tint)) h);--surface:oklch(from var(--accent) .2268 calc(.0118 * var(--tint)) h);--surface-2:oklch(from var(--accent) .2584 calc(.0148 * var(--tint)) h);--ink:oklch(from var(--accent) .9434 calc(.0083 * var(--tint)) h);--ink-2:oklch(from var(--accent) .7933 calc(.0164 * var(--tint)) h);--muted:oklch(from var(--accent) .6451 calc(.0164 * var(--tint)) h);--line:oklch(from var(--accent) .302 calc(.0164 * var(--tint)) h);--grid:oklch(from var(--accent) .2831 calc(.0145 * var(--tint)) h);--base:oklch(from var(--accent) .3683 calc(.0157 * var(--tint)) h);--st-idle:oklch(from var(--accent) .4382 calc(.0161 * var(--tint)) h);--cardbg:color-mix(in srgb, var(--surface) 54%, transparent)}}
+  :root[data-theme="dark"], :root[data-theme="dark"] body{--bg:oklch(from var(--accent) .1806 calc(.0088 * var(--tint)) h);--surface:oklch(from var(--accent) .2268 calc(.0118 * var(--tint)) h);--surface-2:oklch(from var(--accent) .2584 calc(.0148 * var(--tint)) h);--ink:oklch(from var(--accent) .9434 calc(.0083 * var(--tint)) h);--ink-2:oklch(from var(--accent) .7933 calc(.0164 * var(--tint)) h);--muted:oklch(from var(--accent) .6451 calc(.0164 * var(--tint)) h);--line:oklch(from var(--accent) .302 calc(.0164 * var(--tint)) h);--grid:oklch(from var(--accent) .2831 calc(.0145 * var(--tint)) h);--base:oklch(from var(--accent) .3683 calc(.0157 * var(--tint)) h);--st-idle:oklch(from var(--accent) .4382 calc(.0161 * var(--tint)) h);--cardbg:color-mix(in srgb, var(--surface) 54%, transparent)}
 }
 /* ===== END TINTED NEUTRALS ===== */
 /* the hidden playback check (PlayTest): its readout, and the parts it can switch off */
@@ -194,7 +194,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 input,select{font:inherit;color:var(--ink)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 select[data-tapped]:focus-visible{outline:none}
-.app{max-width:640px;margin:0 auto;overflow-x:clip;padding-block:calc(var(--topH, 190px) + 4px) 84px}
+/* The page column clips sideways, but 4px out from the cards (it's 8px wider, with 4px padding each side), so the cards'
+   own edges are never what gets cut: centered at a half pixel, the clip was rounding off the left edge of the cards */
+.app{max-width:648px;margin-block:0;margin-inline:max(-4px, calc((100% - 648px) / 2));padding-inline:4px;overflow-x:clip;padding-block:calc(var(--topH, 190px) + 4px) 84px}
 .num{font-variant-numeric:tabular-nums}
 
 /* header */
@@ -215,7 +217,7 @@ select[data-tapped]:focus-visible{outline:none}
 /* The web app on a big screen: two columns of cards. The tabs stay a bar along the bottom, as on a phone */
 @media (min-width:1100px){
   html.web{--page:min(1120px, calc(100vw - 240px))}
-  html.web .app{max-width:var(--page)}
+  html.web .app{max-width:calc(var(--page) + 8px);margin-inline:max(-4px, calc((100% - var(--page) - 8px) / 2))}
   html.web .top{padding-inline:calc((100% - var(--page)) / 2)}
   html.web .stack[data-order]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;grid-auto-rows:1px;grid-auto-flow:row dense;align-items:start}
   html.web .stack[data-order] > .card{grid-row-end:span 120}
@@ -258,10 +260,13 @@ html:has(#gate .gbox){overflow:hidden;scrollbar-gutter:auto}   /* nothing to scr
 
 /* cards */
 .stack{display:flex;flex-direction:column;gap:14px}
-.card{position:relative;isolation:isolate;border:1px solid var(--cardline);border-radius:16px;padding:16px}
+.card{position:relative;isolation:isolate;border:1px solid transparent;border-radius:16px;padding:16px}
 /* The card's frosted glass is a layer behind its content rather than on the card itself: a card with its own
-   backdrop blur can't be seen through by frosted things inside it (chart tips showed its text unblurred). */
-.card::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:15px;pointer-events:none;opacity:.995;background:var(--cardbg);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+   backdrop blur can't be seen through by frosted things inside it (chart tips showed its text unblurred).
+   The edge is part of that same layer: the glass reaches under it (frosted, but not tinted), so it catches the light
+   behind it evenly, the round corners as much as the sides, and with one smooth edge. (Drawn on the card itself, the
+   edge sat over the raw, sharp video and met the glass in a seam: dark, pixel-y corners.) */
+.card::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:16px;pointer-events:none;opacity:.995;border:1px solid var(--cardrim, var(--cardline));background:var(--cardbg) padding-box;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
 .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .card h2 .aside{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600;font-size:13px;color:var(--ink-2)}
 .empty{color:var(--muted);font-size:14px;padding:6px 0}
@@ -1576,7 +1581,7 @@ html.booting.booted #main .card > *{animation:uiFade .85s cubic-bezier(.22,1,.36
 html.booting.booted #main .card::before{animation:glassIn .85s cubic-bezier(.22,1,.36,1) calc(.36s + var(--i, 0) * .08s) both}
 @keyframes cardUp{from{translate:0 16px;border-color:transparent}}
 @keyframes uiFade{from{opacity:.002}}
-@keyframes glassIn{from{background-color:transparent;-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
+@keyframes glassIn{from{background-color:transparent;border-color:transparent;-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
 html.booting.booted .nav{opacity:1;animation:uiUp .8s cubic-bezier(.22,1,.36,1) .42s both}
 @keyframes uiDown{from{opacity:.002;translate:0 -8px}}
 @keyframes uiUp{from{opacity:.002;translate:0 16px}}
