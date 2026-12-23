@@ -160,6 +160,9 @@ body{background:transparent}
 #ptbox button[aria-pressed="true"]{background:#E0B04A;color:#000}
 html.pt-nocopy #topbg{display:none!important}
 html.pt-noglass *,html.pt-noglass *::before,html.pt-noglass *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* the light/dark switch: one cross-fade of the whole screen (see applyTheme) */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.6s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+html.thswap,html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!important}
 /* behind the clear header: a copy of the video's top strip, so cards scrolling up disappear under it */
 #topbg{display:var(--topvid);position:fixed;top:0;left:0;width:100%;height:var(--topH,190px);z-index:14;pointer-events:none;filter:var(--vfilter);transition:filter .8s ease}   /* the theme's tint, done by the GPU (same filter as the video) */
 /* at rest the copy's bottom edge blends into the background (a hard edge left a faint seam above the first card); once
@@ -1003,7 +1006,7 @@ body.sorting{-webkit-user-select:none;user-select:none}
 .mphead > button:not(.x):disabled{opacity:.3;cursor:default}
 @media (hover:hover){.mphead > button:not(.x):not(:disabled):hover{background:var(--surface-2)}}
 .mphead .x{margin-left:auto;font-size:14px;font-weight:600;color:var(--ink-2);padding:6px 8px}
-.mpick .mnow{display:block;margin:10px auto -8px;padding:6px 10px;font-size:13px}
+.mpick{touch-action:pan-y;-webkit-user-select:none;user-select:none}   /* sideways swipes are ours: they scroll through years */
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .mcell{position:relative;padding:9px 0 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-weight:600;font-size:14px}
 .mcell.now{border-color:var(--accent);color:var(--accent)}
@@ -3223,13 +3226,29 @@ const topBackdrop = (() => {
   return { set(x){ on = x; fastUntil = performance.now() + 1300; cancel(); if (on) schedule(); }, remeasure(){ geo = null; },
     rebind(nv){ if (!nv || nv === v) return; cancel(); v.removeEventListener('play', re); v.removeEventListener('pause', re); v = nv; v.addEventListener('play', re); v.addEventListener('pause', re); schedule(); } };
 })();
+// Light and dark: the page is always pinned to one (data-theme), Auto included (it follows the phone's setting here,
+// not by itself in CSS), so a switch happens in one place. A switch is one cross-fade of the whole screen, old to new.
+// (Piece by piece, each part eased at its own pace: the header went light a moment before the background and cards,
+// with a hard edge between them.) The new look lands at once underneath, with no easing of its own.
+const wantTheme = () => { const t = lsGet('theme'); return t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; };
 function applyTheme(){
-  const t = lsGet('theme'), a = lsGet('accent'), th = ACCENTS.find(x => x[0] === a), r = document.documentElement;
-  if (t === 'light' || t === 'dark') r.dataset.theme = t; else delete r.dataset.theme;
-  if (a === 'mine') MyTheme.use(myTheme());
-  if (th && a !== 'forest' && Billing.has(th[4])) r.dataset.accent = a; else delete r.dataset.accent;   // a theme your plan doesn't include falls back to Forest
-  S.paintBars?.(); syncBgVideo();
+  const r = document.documentElement;
+  const go = () => {   // reads the settings when it runs, so a quick second tap can't be undone by the first
+    const a = lsGet('accent'), th = ACCENTS.find(x => x[0] === a);
+    r.dataset.theme = wantTheme();
+    if (a === 'mine') MyTheme.use(myTheme());
+    if (th && a !== 'forest' && Billing.has(th[4])) r.dataset.accent = a; else delete r.dataset.accent;   // a theme your plan doesn't include falls back to Forest
+    S.paintBars?.(); syncBgVideo();
+  };
+  if (!r.dataset.theme || r.dataset.theme === wantTheme()) { go(); return; }
+  r.classList.add('thswap'); clearTimeout(applyTheme.t);
+  const done = () => { clearTimeout(applyTheme.t); applyTheme.t = setTimeout(() => r.classList.remove('thswap'), 60); };
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    try { const vt = document.startViewTransition(go); vt.finished.then(done, done); return; } catch(e){}
+  }
+  go(); getComputedStyle(r).getPropertyValue('--bg'); done();   // no cross-fade here: it just switches
 }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!lsGet('theme')) applyTheme(); });   // Auto: the phone switched
 const RNAV = () => `<span class="rnav"><button type="button" data-rail="-1" aria-label="Previous">${CHEV_L.replace('18', '14').replace('18', '14')}</button><button type="button" data-rail="1" aria-label="Next">${CHEV_R.replace('18', '14').replace('18', '14')}</button></span>`;
 // A sideways rail: its heading's arrows page through it, and they fade out at either end.
 function wireRail(rail){
@@ -3486,11 +3505,10 @@ const Tut = (() => {
       return btn(82, s.I.left) + btn(238, s.I.right) + s.txt(160, 41, 'December', { a:'middle', z:16, w:700, k:'nm0' }) + s.txt(160, 41, 'August', { a:'middle', z:16, w:700, k:'nm1' })
         + s.card(50, 66, 220, 104) + page('pc0', '$1,890', [150, 96, 60]) + page('pc1', '$1,640', [128, 104, 70])
         + s.g('scrim', s.rect(-2, -2, 324, 184, 0, '#000'))
-        + s.g('pk', s.rect(62, 56, 196, 118, 13, 'var(--surface)', { st:'var(--line)' }) + s.icon(80, 71, 13, s.I.left, 'var(--ink-2)') + s.txt(100, 75.5, '2026', { a:'middle', z:13, w:700 }) + s.icon(120, 71, 13, s.I.right, 'var(--ink-2)')
+        + s.g('pk', s.rect(62, 56, 196, 110, 13, 'var(--surface)', { st:'var(--line)' }) + s.icon(80, 71, 13, s.I.left, 'var(--ink-2)') + s.txt(100, 75.5, '2026', { a:'middle', z:13, w:700 }) + s.icon(120, 71, 13, s.I.right, 'var(--ink-2)')
           + s.txt(246, 75, 'Done', { a:'end', z:11.5, w:700, f:'var(--ink-2)' }) + N.map((_, i) => cell(i)).join('')
           + s.rect(cx(11), cy(11), 40, 20, 6, 'var(--accent)', { k:'sel11' }) + s.rect(cx(7), cy(7), 40, 20, 6, 'var(--accent)', { k:'sel7' })
-          + N.map((n, i) => s.txt(cx(i) + 20, cy(i) + 13.8, n, { a:'middle', z:10.5, w:600, k: i === 11 ? 'ct11' : i === 7 ? 'ct7' : '', f: i === 11 ? 'var(--accent-ink)' : 'var(--ink)' })).join('')
-          + s.txt(160, 167, 'This month', { a:'middle', z:10, w:600, f:'var(--accent)' }))
+          + N.map((n, i) => s.txt(cx(i) + 20, cy(i) + 13.8, n, { a:'middle', z:10.5, w:600, k: i === 11 ? 'ct11' : i === 7 ? 'ct7' : '', f: i === 11 ? 'var(--accent-ink)' : 'var(--ink)' })).join(''))
         + s.finger(250, 165, ['to', .2, .55, 160, 38], ['tap', .95], ['to', 1.7, .6, cx(7) + 20, cy(7) + 10], ['tap', 2.7], ['to', 3.4, .5, 234, 71], ['tap', 4.2]); }),
     add: () => scene(6, s => { const y = s.R3;
       s.move('tbin', { o:0 }); s.move('tfab', { s:1 }, [.85, .12, { s:.9 }], [1, .25, { s:1 }]);
@@ -4240,7 +4258,6 @@ function openMonthPicker(){
   openSheet(`<div class="mpick" role="group" aria-label="Choose month">
     <div class="mphead"><button type="button" id="yPrev" aria-label="Previous year">${CHEV_L}</button><b id="yLbl" class="num"></b><button type="button" id="yNext" aria-label="Next year">${CHEV_R}</button><button type="button" class="x" data-close>Done</button></div>
     <div class="mgrid" id="mgrid"></div>
-    <button type="button" class="linkbtn mnow" id="mNow">This month</button>
   </div>`, p => {
     const upd = d => { p.querySelector('#yLbl').textContent = year; const g = p.querySelector('#mgrid'); g.innerHTML = grid(); p.querySelector('#yNext').disabled = year >= nowY;
       // a new year slides in from the side it came from
@@ -4250,7 +4267,38 @@ function openMonthPicker(){
     p.querySelector('#yNext').addEventListener('click', () => { if (year < nowY){ year++; upd(1); } });
     // picking a month shows it behind the picker right away; the picker stays open, so you can look around before closing it
     p.querySelector('#mgrid').addEventListener('click', e => { const b = e.target.closest('[data-ym]'); if (!b || b.disabled || b.dataset.ym === S.month) return; S.month = b.dataset.ym; render(); upd(); });
-    p.querySelector('#mNow').addEventListener('click', () => { const d = Math.sign(nowY - year); year = nowY; if (S.month !== now) { S.month = now; render(); } upd(d); });
+    // Swipe sideways anywhere on it to scroll through the years, like the month's name: the year follows the finger, a
+    // year every STEP px with a light tick, and the months follow along. Right for earlier years, left for later ones;
+    // past this year it only stretches a little and springs back. A quick flick moves one year. Tapping a month picks it.
+    const box = p.querySelector('.mpick'), yl = p.querySelector('#yLbl'), g = p.querySelector('#mgrid');
+    const STEP = 46, MAXPULL = 12, rubber = d => MAXPULL * (1 - Math.exp(-d / 45));
+    const look = (dx, max) => { const over = -dx - max * STEP;
+      if (over > 0) return { n: max, off: -rubber(over), op: 1 };
+      const n = Math.round(-dx / STEP), r = dx + n * STEP; return { n, off: r * .9, op: 1 - Math.min(1, Math.abs(r) / (STEP / 2)) * .8 }; };
+    const pose = (off, op) => { yl.style.translate = `${(off * .5).toFixed(1)}px 0`;   // half as far as the month's name: the arrows sit close
+      yl.style.opacity = op.toFixed(3);
+      g.style.translate = `${(off * .35).toFixed(1)}px 0`; g.style.opacity = (.6 + .4 * op).toFixed(3); };
+    let sw = null;
+    box.addEventListener('pointerdown', e => { if (e.button > 0 || !e.isPrimary || e.target.closest('[data-close]')) return;
+      sw = { id: e.pointerId, x0: e.clientX, y0: e.clientY, base: year, max: Math.max(0, nowY - year), on: false, n: 0, vx: 0, lx: e.clientX, lt: e.timeStamp }; });
+    box.addEventListener('pointermove', e => { if (!sw || e.pointerId !== sw.id) return; const dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
+      if (!sw.on){ if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } if (Math.abs(dx) < 8) return;
+        sw.on = true; try { box.setPointerCapture(e.pointerId); } catch(_){} box.classList.add('swiping'); }
+      const dt = Math.max(1, e.timeStamp - sw.lt); sw.vx = .6 * sw.vx + .4 * (e.clientX - sw.lx) / dt; sw.lx = e.clientX; sw.lt = e.timeStamp;
+      const v = look(dx, sw.max); if (v.n !== sw.n) { sw.n = v.n; buzz('tick'); year = sw.base + v.n; upd(); }
+      pose(v.off, v.op); });
+    const end = e => { if (!sw || e.pointerId !== sw.id) return; const s0 = sw; sw = null; if (!s0.on) return;
+      // the tap that ends a swipe doesn't pick a month
+      const eat = ev => { ev.stopPropagation(); ev.preventDefault(); }; box.addEventListener('click', eat, true); setTimeout(() => box.removeEventListener('click', eat, true), 350);
+      const dx = e.type === 'pointercancel' ? 0 : e.clientX - s0.x0, v = look(dx, s0.max); let n = v.n, off = v.off, op = v.op;
+      if (n === 0 && Math.abs(dx) > 14 && Math.abs(s0.vx) > .3 && !(s0.vx < 0 && s0.max === 0)) { n = s0.vx < 0 ? 1 : -1; off = n * STEP * .45; op = .25; buzz('tick'); }   // a flick: the next year comes in from that side
+      box.classList.remove('swiping'); if (year !== s0.base + n) { year = s0.base + n; upd(); }
+      yl.style.translate = yl.style.opacity = g.style.translate = g.style.opacity = '';
+      if (yl.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches && (off || op < 1)) {
+        const o = { duration: 340, easing:'cubic-bezier(.2,.9,.25,1)' };
+        yl.animate([{ translate:`${(off * .5).toFixed(1)}px 0`, opacity: op }, { translate:'0 0', opacity: 1 }], o);
+        g.animate([{ translate:`${(off * .35).toFixed(1)}px 0`, opacity: .6 + .4 * op }, { translate:'0 0', opacity: 1 }], o); } };
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
   }, { center:true });
 }
 
