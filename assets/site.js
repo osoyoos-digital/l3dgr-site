@@ -68,6 +68,7 @@ document.querySelectorAll('.toggle button').forEach(b => b.addEventListener('cli
     if (narrow.matches) { h.setAttribute('role', 'button'); h.tabIndex = 0; } else { h.removeAttribute('role'); h.removeAttribute('tabindex'); h.removeAttribute('aria-pressed'); } });
   heroes.forEach(([k, h]) => {
     h.addEventListener('click', () => { if (narrow.matches) pick(k); });
+    h.addEventListener('pointerenter', e => { if (narrow.matches && e.pointerType === 'mouse') pick(k); });   // with a mouse, pointing at a slice picks it, like hover on the desktop cards
     h.addEventListener('keydown', e => { if (narrow.matches && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(k); } });
   });
   narrow.addEventListener('change', () => { roles(); pick(plans.dataset.sel || 'plus'); });
