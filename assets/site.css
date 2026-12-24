@@ -118,14 +118,18 @@ p{margin:0}
 .phone.sm .screen{border-radius:33px}
 /* hero: rendered phone (transparent PNG with its own glow and shadow); the image is wider than the stage so the phone itself fills it */
 @media (max-width:979px){.hero .stage{width:min(74%,300px)}}
-/* vertical: the phone comes up close under the buttons (the headline and buttons stay on top if they meet), and the
+/* vertical: the phone's top sits just under the headline (6px below its second line) and the line under it and the buttons sit
+   over the phone; the
    extras follow under the phone. The picture has empty room under the phone (a quarter of the phone's width); the extras
    take that back, so they sit the same distance under the phone at any size. The buttons are 5% smaller than on desktop,
    the line under the headline 7.5% smaller. */
 @media (max-width:979px){
   .hero{padding-bottom:36px}
-  .hero-copy{position:relative;z-index:2}
-  .hero .stage{margin-top:-29px}
+  .hero-copy{position:relative;z-index:2;grid-area:1 / 1;align-self:start}
+  .hero .wrap{container-type:inline-size}   /* as wide as the headline's block, so the phone can work out the headline's height */
+  .hero .stage{grid-area:1 / 1;align-self:start;justify-self:center;margin-top:calc(2.1 * min(clamp(38.7px,5.805vw,68.8px),10cqi) + 6px)}   /* the headline: two lines at 1.05 of its size */
+  .hero-more{grid-area:2 / 1}
+  .hero .lede{text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 22px rgba(0,0,0,.75)}   /* the small words stay readable over the phone's screen */
   .hero-more{margin-top:calc(-.2575 * min(74%,300px) + 4px)}
   .hero-more .weblink{margin-top:24px;row-gap:8px}
   .hero .lede{font-size:16.65px}
@@ -608,9 +612,9 @@ footer.site a.brand{color:var(--ink)}
 
 /* ---------- Plans on phones and narrow windows (one column under 960px): one panel, like the app's Plans window ----------
    The switch at the top, the three plans side by side as slices, and the chosen plan's details underneath. Tapping a slice
-   picks it (site.js); it glows the way a card does on hover on desktop (the same glow, cut to the slice), the others dim. */
+   picks it (site.js); Plus and Pro glow the way their cards do on hover on desktop (the same glow, cut to the slice), Free
+   doesn't (as on desktop); the others dim. */
 .pp-top,.pl-sum,.pl-note{display:none}
-@media (min-width:960px){.pgl.free,.pgh.free{display:none}}
 @media (max-width:959px){
   #plans{overflow-x:clip}   /* the glow of a slice at the edge spills past the page; phones would widen the page to fit it */
   .plans-head .toggle{display:none}
@@ -637,7 +641,7 @@ footer.site a.brand{color:var(--ink)}
   .pgl{display:block;position:absolute;z-index:3;pointer-events:none;opacity:0;transition:opacity .9s ease;grid-row:2 / 3;left:-62.94%;top:-18.48%;width:228.05%;height:137.93%;
     -webkit-mask:linear-gradient(#000 0 0),url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27%3E%3Crect width=%27100%25%27 height=%27100%25%27/%3E%3C/svg%3E") 49.15% 48.73%/43.85% 72.5% no-repeat;-webkit-mask-composite:xor;
     mask:linear-gradient(#000 0 0),url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27%3E%3Crect width=%27100%25%27 height=%27100%25%27/%3E%3C/svg%3E") 49.15% 48.73%/43.85% 72.5% no-repeat;mask-composite:exclude}
-  .pgl.free{grid-column:1 / 2;--gc:#DCE5E0}.pgl.plus{grid-column:2 / 3;--gc:#F2D35E}.pgl.pro{grid-column:3 / 4;--gc:#F5A25A}
+  .pgl.plus{grid-column:2 / 3;--gc:#F2D35E}.pgl.pro{grid-column:3 / 4;--gc:#F5A25A}
   .pgl i{position:absolute;inset:0;background:var(--gc);--cx:49.5%;--cy:49.7%;transform-origin:var(--cx) var(--cy);
     -webkit-mask:url(/assets/img/add-phone-glow-550.webp?v=2) 0 0/100% 100% no-repeat;mask:url(/assets/img/add-phone-glow-550.webp?v=2) 0 0/100% 100% no-repeat;
     animation:glowbreathe2 11s ease-in-out infinite alternate;animation-play-state:paused}
@@ -647,7 +651,7 @@ footer.site a.brand{color:var(--ink)}
   .pgl i.l3{animation:rayB 47s linear infinite;animation-play-state:paused;opacity:.75;transform:rotate(7deg) scale(1.03);
     -webkit-mask:url(/assets/img/add-phone-glow-550.webp?v=2) 0 0/100% 100% no-repeat,conic-gradient(from var(--gb) at var(--cx) var(--cy),transparent 0deg,#000 40deg,transparent 85deg,transparent 120deg,#000 165deg,transparent 205deg,transparent 230deg,#000 280deg,transparent 320deg,transparent 360deg);-webkit-mask-composite:source-in;
     mask:url(/assets/img/add-phone-glow-550.webp?v=2) 0 0/100% 100% no-repeat,conic-gradient(from var(--gb) at var(--cx) var(--cy),transparent 0deg,#000 40deg,transparent 85deg,transparent 120deg,#000 165deg,transparent 205deg,transparent 230deg,#000 280deg,transparent 320deg,transparent 360deg);mask-composite:intersect}
-  .pgl.plus i.l2{animation-delay:-9s}.pgl.plus i.l3{animation-delay:-20s}.pgl.pro i.l2{animation-delay:-22s}.pgl.pro i.l3{animation-delay:-6s}.pgl.free i.l2{animation-delay:-15s}.pgl.free i.l3{animation-delay:-30s}
+  .pgl.plus i.l2{animation-delay:-9s}.pgl.plus i.l3{animation-delay:-20s}.pgl.pro i.l2{animation-delay:-22s}.pgl.pro i.l3{animation-delay:-6s}
   /* and the wider, softer halo, scaled to the slice */
   .pgh{display:block;position:absolute;z-index:3;pointer-events:none;opacity:0;transition:opacity .9s ease;grid-row:2 / 3;left:-60px;right:-60px;top:-70px;bottom:-70px;
     background:
@@ -658,11 +662,9 @@ footer.site a.brand{color:var(--ink)}
     -webkit-mask:radial-gradient(farthest-side,#000 64%,transparent),url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27%3E%3Crect width=%27100%25%27 height=%27100%25%27/%3E%3C/svg%3E") 60px 70px/calc(100% - 120px) calc(100% - 140px) no-repeat;-webkit-mask-composite:source-out;
     mask:radial-gradient(farthest-side,#000 64%,transparent),url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27%3E%3Crect width=%27100%25%27 height=%27100%25%27/%3E%3C/svg%3E") 60px 70px/calc(100% - 120px) calc(100% - 140px) no-repeat;mask-composite:subtract;
     filter:blur(8px);animation:plRay 140s linear infinite,plBreathe 9s ease-in-out infinite alternate;animation-play-state:paused}
-  .pgh.free{grid-column:1 / 2;--gr:220,229,224}.pgh.plus{grid-column:2 / 3;--gr:242,211,94}.pgh.pro{grid-column:3 / 4;--gr:245,162,90}
+  .pgh.plus{grid-column:2 / 3;--gr:242,211,94}.pgh.pro{grid-column:3 / 4;--gr:245,162,90}
   .plans[data-sel="plus"] .pgl.plus,.plans[data-sel="pro"] .pgl.pro{opacity:1;transition-duration:.4s}
   .plans[data-sel="plus"] .pgh.plus,.plans[data-sel="pro"] .pgh.pro{opacity:.35;transition-duration:.4s;animation-play-state:running}
-  .plans[data-sel="free"] .pgl.free{opacity:.45;transition-duration:.4s}   /* Free is gray: a fainter, neutral glow */
-  .plans[data-sel="free"] .pgh.free{opacity:.25;transition-duration:.4s;animation-play-state:running}
-  .plans[data-sel="free"] .pgl.free i,.plans[data-sel="plus"] .pgl.plus i,.plans[data-sel="pro"] .pgl.pro i{animation-play-state:running}
+  .plans[data-sel="plus"] .pgl.plus i,.plans[data-sel="pro"] .pgl.pro i{animation-play-state:running}
 }
 @media (max-width:959px) and (prefers-reduced-motion:reduce){.pgl i,.pgh{animation:none!important}.plans .pl-hero{transition:none}}
