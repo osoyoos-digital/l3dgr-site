@@ -118,18 +118,14 @@ p{margin:0}
 .phone.sm .screen{border-radius:33px}
 /* hero: rendered phone (transparent PNG with its own glow and shadow); the image is wider than the stage so the phone itself fills it */
 @media (max-width:979px){.hero .stage{width:min(74%,300px)}}
-/* vertical: the phone's top sits just under the headline (6px below its second line) and the line under it and the buttons sit
-   over the phone; the
+/* vertical: the phone's top sits under the buttons, as far below them as the buttons are below the line above them (28px); the
    extras follow under the phone. The picture has empty room under the phone (a quarter of the phone's width); the extras
    take that back, so they sit the same distance under the phone at any size. The buttons are 5% smaller than on desktop,
    the line under the headline 7.5% smaller. */
 @media (max-width:979px){
   .hero{padding-bottom:36px}
-  .hero-copy{position:relative;z-index:2;grid-area:1 / 1;align-self:start}
-  .hero .wrap{container-type:inline-size}   /* as wide as the headline's block, so the phone can work out the headline's height */
-  .hero .stage{grid-area:1 / 1;align-self:start;justify-self:center;margin-top:calc(2.1 * min(clamp(38.7px,5.805vw,68.8px),10cqi) + 6px)}   /* the headline: two lines at 1.05 of its size */
-  .hero-more{grid-area:2 / 1}
-  .hero .lede{text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 22px rgba(0,0,0,.75)}   /* the small words stay readable over the phone's screen */
+  .hero-copy{position:relative;z-index:2}
+  .hero .stage{margin-top:calc(-12px - .0085 * min(74%,300px))}   /* 40px grid gap - 12 = 28; the picture's top edge sits 0.85% of the phone's width above the phone */
   .hero-more{margin-top:calc(-.2575 * min(74%,300px) + 4px)}
   .hero-more .weblink{margin-top:24px;row-gap:8px}
   .hero .lede{font-size:16.65px}
@@ -205,6 +201,9 @@ html:not(.no-js) .float{--in:0}
 .float.f6{left:calc(82.4% - 144px);top:70.8%;--ry:-28deg}    /* behind */
 @media (max-width:979px){.float{scale:.86}}
 @media (max-width:520px){.float{scale:.78}.hero .float.back{display:none}}   /* phones: no room beside the phone, so only the three in front */
+/* vertical: all the popups half a popup higher (half of 68px at their size: 29.2px at .86, 26.5px at .78) */
+@media (max-width:979px){.hero .float{margin-top:-9.24px}}
+@media (max-width:520px){.hero .float{margin-top:-6.52px}}
 @keyframes bob{0%,100%{translate:0 0}33%{translate:var(--b1x) var(--b1y)}66%{translate:var(--b2x) var(--b2y)}}
 
 /* ---------- ticker ---------- */
