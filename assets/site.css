@@ -121,14 +121,14 @@ p{margin:0}
 .phone.sm .screen{border-radius:33px}
 /* hero: rendered phone (transparent PNG with its own glow and shadow); the image is wider than the stage so the phone itself fills it */
 @media (max-width:979px){.hero .stage{width:min(74%,300px)}}
-/* vertical: the phone's top sits under the buttons, as far below them as the buttons are below the line above them (28px); the
+/* vertical: the phone's top sits 43px under the buttons; the
    extras follow under the phone. The picture has empty room under the phone (a quarter of the phone's width); the extras
    take that back, so they sit the same distance under the phone at any size. The buttons are 5% smaller than on desktop,
    the line under the headline 7.5% smaller. */
 @media (max-width:979px){
   .hero{padding-bottom:36px}
   .hero-copy{position:relative;z-index:2}
-  .hero .stage{margin-top:calc(-12px - .0085 * min(74%,300px))}   /* 40px grid gap - 12 = 28; the picture's top edge sits 0.85% of the phone's width above the phone */
+  .hero .stage{margin-top:calc(3px - .0085 * min(74%,300px))}   /* 40px grid gap + 3 = 43; the picture's top edge sits 0.85% of the phone's width above the phone */
   .hero-more{margin-top:calc(-.2575 * min(74%,300px) + 4px)}
   .hero-more .weblink{margin-top:24px;row-gap:8px}
   .hero .lede{font-size:16.65px}
