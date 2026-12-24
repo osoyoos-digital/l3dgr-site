@@ -33,3 +33,4 @@ Copyright © 2026 Osoyoos Digital. All rights reserved. This repository is publi
 Bricolage Grotesque and Manrope load from Google Fonts. To self-host them later, put the `.woff2` files in `assets/fonts/`,
 add `@font-face` rules at the top of `site.css`, and remove the three `fonts.googleapis`/`fonts.gstatic` lines from each page's `<head>`.
 
+
