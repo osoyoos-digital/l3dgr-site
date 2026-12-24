@@ -54,9 +54,25 @@ if (flow && !reduce) {
 // ---- monthly / yearly prices ------------------------------------------------
 document.querySelectorAll('.toggle button').forEach(b => b.addEventListener('click', () => {
   const p = b.dataset.period;   // m, y or l (lifetime)
-  document.querySelectorAll('.toggle button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  document.querySelectorAll('.toggle button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.period === p)));   // both switches (desktop and the phone panel) stay in step
   document.querySelectorAll('[data-m]').forEach(el => { el.textContent = el.dataset[p]; });
 }));
+
+// ---- phones: the plans are slices of one panel (like the app); tapping one shows its details under them ----------
+(() => {
+  const plans = document.querySelector('.plans'); if (!plans) return;
+  const narrow = matchMedia('(max-width: 959px)'), kinds = ['free', 'plus', 'pro'];
+  const heroes = [...plans.querySelectorAll('.plan')].map(p => [kinds.find(k => p.classList.contains(k)), p.querySelector('.pl-hero')]);
+  const pick = k => { plans.dataset.sel = k; heroes.forEach(([x, h]) => { if (narrow.matches) h.setAttribute('aria-pressed', String(x === k)); }); };
+  const roles = () => heroes.forEach(([, h]) => {   // a slice is a button only on phones; on desktop the cards are just cards
+    if (narrow.matches) { h.setAttribute('role', 'button'); h.tabIndex = 0; } else { h.removeAttribute('role'); h.removeAttribute('tabindex'); h.removeAttribute('aria-pressed'); } });
+  heroes.forEach(([k, h]) => {
+    h.addEventListener('click', () => { if (narrow.matches) pick(k); });
+    h.addEventListener('keydown', e => { if (narrow.matches && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(k); } });
+  });
+  narrow.addEventListener('change', () => { roles(); pick(plans.dataset.sel || 'plus'); });
+  roles(); pick(plans.dataset.sel || 'plus');
+})();
 
 // ---- the closing section's video loads only when it's near ------------------
 const lateVid = document.querySelector('video[data-src]');

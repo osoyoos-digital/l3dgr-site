@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Manrope:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=20261223b">
+<link rel="stylesheet" href="/assets/site.css?v=20261223d">
 <link rel="preload" as="image" href="/assets/img/hero-phone-only.webp?v=1" imagesrcset="/assets/img/hero-phone-only-600.webp?v=1 600w, /assets/img/hero-phone-only.webp?v=1 1200w" imagesizes="(min-width:980px) 630px, 120vw">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
@@ -332,9 +332,17 @@
         <button type="button" data-period="l" aria-pressed="false">Lifetime</button>
       </div>
     </div>
-    <div class="plans">
+    <div class="plans" data-sel="plus">
+      <!-- phones: the switch sits at the top of the plans panel, as in the app (the one above is for desktop) -->
+      <div class="toggle sm pp-top" role="group" aria-label="Billing period">
+        <button type="button" data-period="m" aria-pressed="true">Monthly</button>
+        <button type="button" data-period="y" aria-pressed="false">Yearly<span class="save">&minus;33%</span></button>
+        <button type="button" data-period="l" aria-pressed="false">Lifetime</button>
+      </div>
+      <div class="pgh free" aria-hidden="true"></div>
       <div class="pgh plus" aria-hidden="true"></div>
       <div class="pgh pro" aria-hidden="true"></div>
+      <div class="pgl free" aria-hidden="true"><i></i><i class="l2"></i><i class="l3"></i></div>
       <div class="pgl plus" aria-hidden="true"><i></i><i class="l2"></i><i class="l3"></i></div>
       <div class="pgl pro" aria-hidden="true"><i></i><i class="l2"></i><i class="l3"></i></div>
       <article class="plan free rv">
@@ -343,8 +351,10 @@
           <div class="price"><b>$0</b><span>forever</span></div>
           <p class="price-note">No trial, no card.</p>
           <p class="tag">Yours, forever.</p>
+          <small class="pl-sum">Your data stays on your phone. No ads.</small>
         </div>
         <div class="pl-body">
+        <p class="pl-note">No trial, no card.</p>
         <div class="swatches" aria-label="Color themes in Free"><i style="background:#1F6B52"></i><i class="off" style="background:#1D5E8C"></i><i class="off" style="background:#A4502A"></i><i class="off" style="background:#3E4C59"></i><i class="off" style="background:#6B3F8F"></i><i class="off" style="background:#A63D60"></i><i class="off" style="background:#5A6D1C"></i><i class="off" style="background:#3A4AA8"></i></div>
         <ul>
           <li class="head"><svg width="16" height="16"><use href="#i-check"/></svg>The full budget tracker</li>
@@ -362,8 +372,10 @@
           <div class="price"><b data-m="$3.99" data-y="$29.99" data-l="$45.99">$3.99</b><span data-m="/ month" data-y="/ year" data-l="once">/ month</span></div>
           <p class="price-note" data-m="or $29.99 a year, or $45.99 once" data-y="That's $2.50 a month" data-l="Paid once, yours for good. No subscription.">or $29.99 a year, or $45.99 once</p>
           <p class="tag">Themes and motion.</p>
+          <small class="pl-sum">More color themes, animated backgrounds</small>
         </div>
         <div class="pl-body">
+        <p class="pl-note" data-m="or $29.99 a year, or $45.99 once" data-y="That's $2.50 a month" data-l="Paid once, yours for good. No subscription.">or $29.99 a year, or $45.99 once</p>
         <div class="swatches" aria-label="Color themes in Plus"><i style="background:#1F6B52"></i><i style="background:#1D5E8C"></i><i style="background:#A4502A"></i><i style="background:#3E4C59"></i><i class="off" style="background:#6B3F8F"></i><i class="off" style="background:#A63D60"></i><i class="off" style="background:#5A6D1C"></i><i class="off" style="background:#3A4AA8"></i></div>
         <ul>
           <li class="head"><svg width="16" height="16"><use href="#i-check"/></svg>Everything in Free</li>
@@ -380,8 +392,10 @@
           <div class="price"><b data-m="$5.99" data-y="$45.99" data-l="$65.99">$5.99</b><span data-m="/ month" data-y="/ year" data-l="once">/ month</span></div>
           <p class="price-note" data-m="or $45.99 a year, or $65.99 once" data-y="That's $3.83 a month" data-l="Paid once, yours for good. No subscription.">or $45.99 a year, or $65.99 once</p>
           <p class="tag">The whole studio.</p>
+          <small class="pl-sum">Every theme, sync and the web app</small>
         </div>
         <div class="pl-body">
+        <p class="pl-note" data-m="or $45.99 a year, or $65.99 once" data-y="That's $3.83 a month" data-l="Paid once, yours for good. No subscription.">or $45.99 a year, or $65.99 once</p>
         <div class="swatches" aria-label="Color themes in Pro"><i style="background:#1F6B52"></i><i style="background:#1D5E8C"></i><i style="background:#A4502A"></i><i style="background:#3E4C59"></i><i style="background:#6B3F8F"></i><i style="background:#A63D60"></i><i style="background:#5A6D1C"></i><i style="background:#3A4AA8"></i></div>
         <ul>
           <li class="head"><svg width="16" height="16"><use href="#i-check"/></svg>Everything in Plus</li>
@@ -485,6 +499,6 @@
   </div>
 </footer>
 
-<script src="/assets/site.js?v=20261213f" defer></script>
+<script src="/assets/site.js?v=20261223d" defer></script>
 </body>
 </html>
