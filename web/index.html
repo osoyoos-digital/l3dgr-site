@@ -183,11 +183,11 @@ body.mode-sav{--vfilter:var(--vfilter-sav)}
 :root[data-accent="rose"]{--vfilter:hue-rotate(-177deg) saturate(1.1)}
 :root[data-accent="moss"]{--vfilter:hue-rotate(-86deg) saturate(.9)}
 :root[data-accent="indigo"]{--vfilter:hue-rotate(72deg) saturate(1.15)}
-#bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:var(--bgv);filter:var(--vfilter);transition:opacity .6s ease,filter .8s ease}
+#bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:calc(var(--bgv) * var(--bgk,1));filter:var(--vfilter);transition:opacity .6s ease,filter .8s ease}
 #bgi{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:0;filter:var(--vfilter);transition:opacity .9s cubic-bezier(.4,0,.2,1),filter .8s ease}
 /* a still background: the picture fades in over the video, which fades out and stops */
-html.bgstill #bgi.ready{opacity:var(--bgv)}
-html.bgstill #bgi.ready[data-k="facet"]{opacity:calc(var(--bgv) * .75)}   /* the Facet picture a quarter dimmer, so it sits further back */
+html.bgstill #bgi.ready{opacity:calc(var(--bgv) * var(--bgk,1))}
+html.bgstill #bgi.ready[data-k="facet"]{opacity:calc(var(--bgv) * .75 * var(--bgk,1))}   /* the Facet picture a quarter dimmer, so it sits further back */
 html.bgstill:not(.booting) #bgv{opacity:0;transition:opacity .9s cubic-bezier(.4,0,.2,1),filter .8s ease}
 @media (prefers-reduced-motion:reduce){#bgv,#bgi{transition:none}}
 html{overflow-y:scroll;scrollbar-gutter:stable}
@@ -1233,7 +1233,15 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none}
 .pcard.pwin::after{width:70%;height:90%}
 @keyframes pwinIn{from{scale:.9}}
 @media (prefers-reduced-motion:reduce){.pcard.pwin,.pwin .pwsp svg{animation:none}}
-.bgtabs{margin-bottom:8px}   /* Still / Animated: the same full-width switch as Auto / Light / Dark, right above its thumbnails */
+.bgtabs{margin-bottom:8px}
+/* Dim: fades the background toward the theme's plain dark color (0-90%); the thumb takes the color it's at */
+.bgdim{display:grid;grid-template-columns:auto minmax(0,1fr) 38px;align-items:center;gap:12px;margin:0 0 10px;min-height:40px;font-size:13px;font-weight:600;color:var(--ink-2);transition:opacity .2s}
+.bgdim.off{opacity:.4;pointer-events:none}
+.bgdim output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.bgdim input{-webkit-appearance:none;appearance:none;width:100%;height:14px;margin:0;border-radius:99px;cursor:pointer;touch-action:pan-y;background:linear-gradient(90deg,var(--accent),#0E1311);box-shadow:inset 0 0 0 1px var(--line)}
+.bgdim input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,#0E1311 var(--dp,0%),var(--accent));border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.bgdim input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,#0E1311 var(--dp,0%),var(--accent));border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+html.bgdrag #bgv,html.bgdrag #bgi{transition:none!important}   /* follows the finger while dragging */   /* Still / Animated: the same full-width switch as Auto / Light / Dark, right above its thumbnails */
 .seg.bgseg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .bgseg .probadge{margin:0}
 .pcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -1494,10 +1502,6 @@ label.f textarea::placeholder{color:var(--muted);font-weight:400}
 .legal .tldr p,.legal .tldr li{color:var(--ink)}
 .legalsheet .legallinks{margin:14px 0 -6px}
 /* ===== END TERMS & PRIVACY ===== */
-.tickets{display:flex;flex-direction:column;gap:6px}
-.ticket{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:13px}
-.ticket > span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
-.ticket small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .welcome h2{justify-content:center}
 .welcome .fine{text-align:center}
 /* color themes (Pro): the Expenses accent */
@@ -1566,7 +1570,7 @@ html.booting{background:#0E1311}
 html.booting .top,html.booting #main,html.booting .nav,html.booting #topdim,html.booting #topbg{opacity:.002}
 /* both fade in on a gentle ease-in-out; the video waits until it has a picture to show, so nothing pops in mid-fade */
 html.booting #bgv{opacity:0;transition:opacity 1.2s cubic-bezier(.45,0,.25,1)}
-html.booting.vid #bgv{opacity:.92}
+html.booting.vid #bgv{opacity:calc(.92 * var(--bgk,1))}
 /* Until the video's fade-in starts, the start-up screen is covered by an opaque dark layer (above the video), and the
    fade-in is that cover clearing. The video's own opacity isn't always honored for its very first frame on Android
    (a first start showed one full-bright frame before the fade); a layer on top always is. */
@@ -1580,7 +1584,7 @@ html.booting.shown #boot img{animation:bootFade .7s cubic-bezier(.33,0,.2,1) .05
    the tab bar), the header's dim fades in with the header, and the video settles to its background level */
 html.booting.booted #boot img{opacity:1;scale:1;transform:none;animation:bootOut .7s cubic-bezier(.4,0,.2,1) forwards}
 html.booting.booted{background:var(--bg);transition:background-color 1s cubic-bezier(.4,0,.2,1) .15s}
-html.booting.booted #bgv{opacity:var(--bgv);transition:opacity 1.1s cubic-bezier(.4,0,.2,1) .1s,filter 1.1s cubic-bezier(.4,0,.2,1) .1s}
+html.booting.booted #bgv{opacity:calc(var(--bgv) * var(--bgk,1));transition:opacity 1.1s cubic-bezier(.4,0,.2,1) .1s,filter 1.1s cubic-bezier(.4,0,.2,1) .1s}
 html.booting.booted.bgstill #bgv{opacity:0}
 html.booting.booted #topdim,html.booting.booted #topbg{opacity:1;transition:opacity 1.215s cubic-bezier(.4,0,.2,1) .3375s,filter 1.1s cubic-bezier(.4,0,.2,1) .1s}
 /* the header has no background of its own until the app is in: the light theme's solid one showed as a block while the
@@ -2037,11 +2041,11 @@ function openDataSheet(){
     fetch('presets.json').then(r => r.json()).then(d => { const key = c => JSON.stringify([c.groups.map(g => [g.id, g.name]).sort(), c.categories.map(x => [x.id, x.name, x.groupId]).sort()]), li = p.querySelector('.dsum li:nth-child(2)');
       if (key(d.config) === key(S.config)) li.textContent = li.textContent.replace('categories', 'default categories'); }).catch(() => {});
     // Erase all: back to a fresh install — no entries, recurring items or goals, the starting categories and sections, default layout,
-    // color theme and background, and no feedback history (the currency, light or dark, and your name stay).
+    // color theme and background (the currency, light or dark, and your name stay).
     const er = p.querySelector('#dErase');
     er.addEventListener('click', () => {
       pending = null; file.value = ''; conf.hidden = false; er.hidden = true;
-      conf.innerHTML = `<b>Erase all your data?</b><div class="fine" style="margin:6px 0 0">Everything is deleted: entries, recurring items, goals, your own categories and sections, your layout, and your feedback history. Your color theme and background go back to the defaults. You'll start again with L3dgr's default categories. This can't be undone, so export a backup first if you might want it back.${Sync.on() ? ' Sync turns off on this device.' : ''}</div>${Sync.on() ? '<label class="toggle"><input type="checkbox" id="dEraseDrive"><span>Also delete the Google Drive copy<small>Your other devices stop syncing and keep their own data</small></span></label>' : ''}
+      conf.innerHTML = `<b>Erase all your data?</b><div class="fine" style="margin:6px 0 0">Everything is deleted: entries, recurring items, goals, your own categories and sections, and your layout. Your color theme and background go back to the defaults. You'll start again with L3dgr's default categories. This can't be undone, so export a backup first if you might want it back.${Sync.on() ? ' Sync turns off on this device.' : ''}</div>${Sync.on() ? '<label class="toggle"><input type="checkbox" id="dEraseDrive"><span>Also delete the Google Drive copy<small>Your other devices stop syncing and keep their own data</small></span></label>' : ''}
         <div class="btn-row"><button type="button" class="btn small danger armed" id="dEraseYes">Erase everything</button><button type="button" class="btn small" id="dEraseNo">Cancel</button></div>`;
       conf.querySelector('#dEraseNo').addEventListener('click', () => { conf.hidden = true; er.hidden = false; });
       conf.querySelector('#dEraseYes').addEventListener('click', async () => {
@@ -2051,8 +2055,8 @@ function openDataSheet(){
         if (conf.querySelector('#dEraseDrive')?.checked) try { await Sync.wipe(); } catch(e){ toast('Couldn\'t reach Google Drive. Nothing was erased'); return; }
         await Sync.off();
         await replaceAllData({ config, months: {}, ui: { collapsed:[...COLLAPSED_DEFAULT], order:{}, hidden:{}, rsecShut:[], perPage:{}, chartView:{}, added:{} } });   // cards open/folded as on a first start
-        lsSet('tutSeen', null); lsSet('tickets', null);   // the list of feedback you've sent goes too
-        ['accent', 'mytheme', 'minecss', 'bgpick'].forEach(k => lsSet(k, null)); applyTheme(); syncBgVideo();   // theme and background back to the defaults too
+        lsSet('tutSeen', null);
+        ['accent', 'mytheme', 'minecss', 'bgpick', 'bgdim'].forEach(k => lsSet(k, null)); applyTheme(); applyBgDim(); syncBgVideo();   // theme and background back to the defaults too
         S.view = 'overview'; render(); closeSheet(); toast('All data erased. Default categories restored');
       });
     });
@@ -2748,6 +2752,10 @@ const isStill = k => STILLS.some(x => x[0] === k);
 if (lsGet('bgpick') === 'prism') lsSet('bgpick', 'blacksand');   // Prism became Black Sand (Dec 2026)
 if (lsGet('bgpick') === 'mist') lsSet('bgpick', 'wispy');   // and Mist became Wispy
 if (lsGet('bgpick') === 'lagoon') lsSet('bgpick', 'smoke');   // and Lagoon became Smoke
+// how much the background is dimmed toward the theme's plain color, 0-90% (--bgk is how much of it still shows)
+const bgDim = () => Math.min(90, Math.max(0, +lsGet('bgdim') || 0));
+const applyBgDim = () => document.documentElement.style.setProperty('--bgk', String(1 - bgDim() / 100));
+applyBgDim();
 const bgChoice = () => { const b = lsGet('bgpick'), x = BGS.find(y => y[0] === b) || STILLS.find(y => y[0] === b);
   // nothing picked: Facet, whatever the plan (a new plan doesn't change the background; that's the user's call).
   // A pick the plan no longer covers falls back to Silk if the plan still has animated backgrounds.
@@ -3093,7 +3101,7 @@ function xfadeBgVideo(v, [src, poster]){
   v.dataset.v = src;   // nothing else swaps it meanwhile
   const T = 'opacity .8s cubic-bezier(.4,0,.2,1)';
   x.style.transition = T; v.style.transition = T; void x.offsetWidth;
-  x.style.opacity = 'var(--bgv)'; v.style.opacity = '0';
+  x.style.opacity = 'calc(var(--bgv) * var(--bgk,1))'; v.style.opacity = '0';
   setTimeout(() => {   // the faded-in layer becomes the background video; Silk stays where it is, paused and invisible
     v.pause(); v.id = ''; v.dataset.v = ''; x.id = 'bgv'; v.id = 'bgx';
     x.poster = poster; x.style.transition = ''; x.style.opacity = '';
@@ -3236,6 +3244,7 @@ const topBackdrop = (() => {
   v.addEventListener('play', re); v.addEventListener('pause', re);
   addEventListener('resize', () => { geo = null; });
   return { set(x){ on = x; fastUntil = performance.now() + 1300; cancel(); if (on) schedule(); }, remeasure(){ geo = null; },
+    fast(){ fastUntil = performance.now() + 700; if (on) { cancel(); schedule(); } },   // the Dim slider: follow it every frame
     rebind(nv){ if (!nv || nv === v) return; cancel(); v.removeEventListener('play', re); v.removeEventListener('pause', re); v = nv; v.addEventListener('play', re); v.addEventListener('pause', re); schedule(); } };
 })();
 // Light and dark: the page is always pinned to one (data-theme), Auto included (it follows the phone's setting here,
@@ -3322,6 +3331,7 @@ function openPrefs(){
     <div class="swatches rail">${ACCENTS.map(([k, l, c, c2, need]) => `<button type="button" class="swatch${k === 'mine' ? ' mine' : ''}${Billing.has(need) ? '' : ' locked'}" data-accent="${k}" data-need="${need}" aria-pressed="${k === accent}" style="--c:${c};--c2:${c2}"><i>${k === 'mine' ? `<b>${ICON_BRUSH}</b>` : ''}</i>${l}${Billing.has(need) ? '' : planTag(need)}</button>`).join('')}</div>
     <div class="slab${isStill(bg) ? ' bgstill' : ''}" id="p-bgslab">Background${RNAV()}</div>
     <div class="bgbox${isStill(bg) ? '' : ' anim'}">
+      <label class="bgdim${bg === 'solid' ? ' off' : ''}"><span>Dim</span><input type="range" id="p-bgdim" min="0" max="90" step="1" value="${bgDim()}" aria-label="Dim background"><output>${bgDim()}%</output></label>
       <div class="bgtabs"><div class="seg bgseg" role="group" aria-label="Kind of background"><button type="button" data-bgtab="still" aria-pressed="${isStill(bg)}">Still</button><button type="button" data-bgtab="anim" aria-pressed="${!isStill(bg)}">Animated${tier === 'free' ? planTag('plus') : ''}</button></div></div>
       <div class="bgpick rail stills" ${isStill(bg) ? '' : 'hidden'}>${STILLS.map(([k, l, need]) => `<button type="button" class="bgt${k === 'solid' ? ' solid' : ''}${Billing.has(need) ? '' : ' locked'}" data-bg="${k}" data-need="${need}" aria-pressed="${k === bg}">${k === 'solid' ? '<i></i>' : `<i class="vid still" data-still="${k}"></i>`}<span class="nm">${l}</span>${Billing.has(need) ? '' : planTag(need)}</button>`).join('')}</div>          <div class="bgpick rail animrail" ${isStill(bg) ? 'hidden' : ''}>
       ${BGS.map(([k, l, need]) => `<button type="button" class="bgt${Billing.has(need) ? '' : ' locked'}" data-bg="${k}" data-need="${need}" aria-pressed="${k === bg}">${thumb(k)}<span class="nm">${l}</span>${Billing.has(need) ? '' : planTag(need)}</button>`).join('')}
@@ -3342,6 +3352,7 @@ function openPrefs(){
     }));
     p.querySelectorAll('.bgt').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.need && !Billing.has(b.dataset.need)) { openPlan(b.dataset.need, openPrefs, () => { lsSet('bgpick', b.dataset.bg); syncBgVideo(); }); return; }
+      p.querySelector('.bgdim').classList.toggle('off', b.dataset.bg === 'solid');
       lsSet('bgpick', b.dataset.bg); syncBgVideo();   // (Flow, Circuit and Glass have their own videos; the other animated ones are stand-ins that show Flow)
       p.querySelectorAll('.bgt').forEach(x => x.setAttribute('aria-pressed', x === b));
     }));
@@ -3360,17 +3371,22 @@ function openPrefs(){
       const anim = b.dataset.bgtab === 'anim'; box.classList.toggle('anim', anim); p.querySelector('#p-bgslab').classList.toggle('bgstill', !anim);
       p.querySelectorAll('[data-bgtab]').forEach(x => x.setAttribute('aria-pressed', x === b));
       box.querySelector('.stills').hidden = anim; const ar = box.querySelector('.animrail'); ar.hidden = !anim; (anim ? ar : box.querySelector('.stills')).dispatchEvent(new Event('scroll')); }));
+    const dimI = p.querySelector('#p-bgdim'), dimO = p.querySelector('.bgdim output');
+    const dimShow = () => { dimO.textContent = dimI.value + '%'; dimI.style.setProperty('--dp', dimI.value / 90 * 100 + '%'); }; dimShow();
+    dimI.addEventListener('input', () => { const r = document.documentElement; r.classList.add('bgdrag');
+      lsSet('bgdim', +dimI.value || null); applyBgDim(); dimShow(); topBackdrop.fast();
+      clearTimeout(dimI.t); dimI.t = setTimeout(() => r.classList.remove('bgdrag'), 250); });
     p.querySelector('#p-cur').addEventListener('change', e => { S.config.currency = e.target.value; saveConfig(); });
   }, { center:true });
 }
 applyTheme();
 
 /* ---------- help & feedback ---------- */
-// Feedback goes by email: Send opens the phone's email app with the message ready. A copy is listed under Recent.
+// Feedback goes by email: Send opens the phone's email app with the message ready. No copy is kept here: it's in the
+// sender's own email.
+if (lsGet('tickets')) lsSet('tickets', null);   // copies the app kept before Dec 2026
 const Feedback = {
-  list: () => lsGet('tickets') || [],
-  async send(t){ const id = Math.random().toString(36).slice(2, 8).toUpperCase(), all = Feedback.list();
-    all.unshift({ id, ...t, at: new Date().toISOString() }); lsSet('tickets', all.slice(0, 50));
+  async send(t){ const id = Math.random().toString(36).slice(2, 8).toUpperCase();
     const dev = t.device ? '\n\n---\n' + Object.entries(t.device).map(([k, v]) => `${k}: ${v}`).join('\n') : '', q = encodeURIComponent;
     if (Store.on() || WEB) location.href = `mailto:hello@l3dgr.app?subject=${q(`L3dgr ${FB_KINDS.find(k => k[0] === t.kind)?.[1] || 'Note'} #${id}`)}&body=${q(t.text + dev)}`;
     return id; }
@@ -3828,7 +3844,6 @@ const HELP_GUIDE_FIRST = true;
 function openHelp(kind){
   let tab = kind || !HELP_GUIDE_FIRST ? 'fb' : (lsGet('helptab') || 'guide');
   kind = kind || 'question';
-  const sent = Feedback.list().slice(0, 3);
   openSheet(`<form id="hf" class="helpsheet" novalidate>
     <h2>Help & feedback<button type="button" class="x" data-close>Close</button></h2>
     <div class="seg htabs" id="h-tab" role="tablist"><button type="button" role="tab" data-tab="guide">Guide</button><button type="button" role="tab" data-tab="fb">Feedback</button></div>
@@ -3847,7 +3862,6 @@ function openHelp(kind){
         <p class="err" id="h-err"></p>
         <div class="btn-row"><button class="btn primary" type="submit">Send by email</button></div>
         <p class="fine" style="text-align:center;opacity:.6">Opens your email app, addressed to hello@l3dgr.app</p>
-        ${sent.length ? `<div class="slab">Recent</div><div class="tickets">${sent.map(t => `<div class="ticket"><span><span><b>${esc(FB_KINDS.find(k => k[0] === t.kind)?.[1] || 'Note')}</b> · #${esc(t.id)}</span><small>${esc(t.text.slice(0, 60))}${t.text.length > 60 ? '…' : ''}</small></span></div>`).join('')}</div>` : ''}
       </section>
     </div>
     ${legalLinks(true)}
@@ -3927,7 +3941,7 @@ function openHelp(kind){
       if (unlock) { const on = !lsGet('review'); lsSet('review', on ? unlock : null); openHelp.draft = ''; Sync.planEnded(); applyTheme(); render(); closeSheet(); toast(on ? `${PLAN_NAME[unlock]} unlocked for review` : 'Review access off'); return; }
       if (text.length < 5) { p.querySelector('#h-err').textContent = 'Tell us a little more'; txt.focus(); return; }
       const id = await Feedback.send({ kind, text, device: p.querySelector('#h-dev').checked ? await deviceInfo() : null });
-      openHelp.draft = ''; closeSheet(); toast(Store.on() || WEB ? 'Finish sending it in your email app' : `Ticket #${id} saved (preview, not sent)`);
+      openHelp.draft = ''; closeSheet(); toast(Store.on() || WEB ? 'Finish sending it in your email app' : `Ticket #${id} (preview, not sent)`);
     });
   }, { center:true });
 }
