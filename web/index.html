@@ -1178,6 +1178,20 @@ button.probadge:active{filter:brightness(.92)}
 .slab .rnav{margin-left:auto;display:flex;gap:4px}
 .slab .rnav button{width:28px;height:24px;border-radius:8px;display:grid;place-items:center;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line)}
 .slab .rnav button:disabled{opacity:.35}
+/* Background: round arrows float over the ends of the thumbnail row, each centered in the gap between the outer
+   thumbnail and the popup's edge (8px out), so they hang over both. The popup scrolls and clips, so they live in a
+   layer beside it (.railfloat, sized to the popup plus 24px each side, cut off at its top and bottom) that follows
+   the row: --y is the row's middle, --l/--r its edges, all in the layer. */
+.bgrails{position:relative}
+.railfloat{position:fixed;z-index:1;pointer-events:none;overflow:hidden;animation:rfIn .18s ease-out}
+.railfloat .rnav button{position:absolute;top:var(--y);width:24px;height:28px;margin-top:-14px;border-radius:8px;display:grid;place-items:center;padding:0;pointer-events:auto;
+  color:var(--ink);background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:0 2px 10px rgba(0,0,0,.5);transition:opacity .2s}
+/* 24px wide, centered 8px out: 3px of it hangs past the popup's border */
+.railfloat .rnav button:first-child{left:calc(var(--l) - 20px)} .railfloat .rnav button:last-child{right:calc(var(--r) - 20px)}
+.railfloat .rnav button:disabled{opacity:0;pointer-events:none}
+#sheet.closing .railfloat{opacity:0;transition:opacity .17s ease-in}
+@keyframes rfIn{from{opacity:0}}
 .swatch{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px 6px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:12px;font-weight:600;color:var(--ink-2)}
 .swatch i{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--c) 50%,var(--c2) 50%)}
 .swatch[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);color:var(--ink)}
@@ -1234,7 +1248,8 @@ html:not([data-accent]) body:not(.mode-sav) .bgt i.vid{--vfilter:none}
 @keyframes pwinIn{from{scale:.9}}
 @media (prefers-reduced-motion:reduce){.pcard.pwin,.pwin .pwsp svg{animation:none}}
 .bgtabs{margin-bottom:8px}
-/* Dim: fades the background toward the theme's plain dark color (0-90%); the thumb takes the color it's at */
+/* Dim: fades the background toward the theme's plain dark color, more toward the right (0% at the far left, 100% at
+   the far right); the thumb takes the color it's at */
 .bgdim{display:grid;grid-template-columns:auto minmax(0,1fr) 38px;align-items:center;gap:12px;margin:0 0 10px;min-height:40px;font-size:13px;font-weight:600;color:var(--ink-2);transition:opacity .2s}
 .bgdim.off{opacity:.4;pointer-events:none}
 .bgdim output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
@@ -2752,8 +2767,8 @@ const isStill = k => STILLS.some(x => x[0] === k);
 if (lsGet('bgpick') === 'prism') lsSet('bgpick', 'blacksand');   // Prism became Black Sand (Dec 2026)
 if (lsGet('bgpick') === 'mist') lsSet('bgpick', 'wispy');   // and Mist became Wispy
 if (lsGet('bgpick') === 'lagoon') lsSet('bgpick', 'smoke');   // and Lagoon became Smoke
-// how much the background is dimmed toward the theme's plain color, 0-90% (--bgk is how much of it still shows)
-const bgDim = () => Math.min(90, Math.max(0, +lsGet('bgdim') || 0));
+// how much the background is dimmed toward the theme's plain color, 0-100% (--bgk is how much of it still shows)
+const bgDim = () => Math.min(100, Math.max(0, +lsGet('bgdim') || 0));
 const applyBgDim = () => document.documentElement.style.setProperty('--bgk', String(1 - bgDim() / 100));
 applyBgDim();
 const bgChoice = () => { const b = lsGet('bgpick'), x = BGS.find(y => y[0] === b) || STILLS.find(y => y[0] === b);
@@ -3271,9 +3286,31 @@ function applyTheme(){
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!lsGet('theme')) applyTheme(); });   // Auto: the phone switched
 const RNAV = () => `<span class="rnav"><button type="button" data-rail="-1" aria-label="Previous">${CHEV_L.replace('18', '14').replace('18', '14')}</button><button type="button" data-rail="1" aria-label="Next">${CHEV_R.replace('18', '14').replace('18', '14')}</button></span>`;
+// The Background arrows float over the ends of the thumbnail row, partly outside the popup. The popup scrolls (and
+// clips what sticks out), so they move to a layer beside it that follows the row while it moves (opening, scrolling,
+// resizing), clipped at the popup's top and bottom. It goes when the popup is cleared.
+function floatRailNav(panel, wrap){
+  const nav = wrap?.querySelector(':scope > .rnav'); if (!nav) return;
+  const layer = document.createElement('div'), ac = new AbortController(); layer.className = 'railfloat';
+  layer.append(nav); panel.parentElement.append(layer);
+  let raf = 0, still = 0, last = '';
+  const place = () => { raf = 0; if (!layer.isConnected) { ac.abort(); ro.disconnect(); return; }
+    const pr = panel.getBoundingClientRect(), rr = wrap.getBoundingClientRect(), x0 = pr.left - 24;
+    const k = [pr.top, pr.height, pr.left, pr.width, rr.top, rr.height, rr.left, rr.width].map(v => Math.round(v * 2)).join();
+    if (k !== last) { last = k; still = 0;
+      Object.assign(layer.style, { top: pr.top + 'px', height: pr.height + 'px', left: x0 + 'px', width: pr.width + 48 + 'px' });
+      layer.style.setProperty('--y', rr.top + rr.height / 2 - pr.top + 'px');
+      layer.style.setProperty('--l', rr.left - x0 + 'px'); layer.style.setProperty('--r', x0 + pr.width + 48 - rr.right + 'px');
+    } else still++;
+    if (still < 20) raf = requestAnimationFrame(place); };   // keep following until it has sat still for 20 frames
+  const kick = () => { still = 0; if (!raf) raf = requestAnimationFrame(place); };
+  const ro = new ResizeObserver(kick); ro.observe(panel); if (panel.firstElementChild) ro.observe(panel.firstElementChild);
+  panel.addEventListener('scroll', kick, { passive:true, signal: ac.signal }); addEventListener('resize', kick, { signal: ac.signal });
+  kick();
+}
 // A sideways rail: its heading's arrows page through it, and they fade out at either end.
 function wireRail(rail){
-  const nav = rail.previousElementSibling?.querySelector('.rnav') || rail.closest('.bgbox')?.previousElementSibling?.querySelector('.rnav'); if (!nav) return;
+  const nav = rail.previousElementSibling?.querySelector('.rnav') || rail.parentElement.querySelector(':scope > .rnav'); if (!nav) return;
   const [prev, next] = nav.querySelectorAll('button');
   const upd = () => { prev.disabled = rail.scrollLeft < 4; next.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 4; };
   nav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => rail.scrollBy({ left: +b.dataset.rail * rail.clientWidth, behavior:'smooth' })));
@@ -3329,13 +3366,13 @@ function openPrefs(){
     <div class="seg" id="p-theme">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k, l]) => `<button type="button" data-th="${k}" aria-pressed="${k === theme}">${l}</button>`).join('')}</div>
     <div class="slab">Color theme${tier === 'free' ? planTag('plus') : ''}${RNAV()}</div>
     <div class="swatches rail">${ACCENTS.map(([k, l, c, c2, need]) => `<button type="button" class="swatch${k === 'mine' ? ' mine' : ''}${Billing.has(need) ? '' : ' locked'}" data-accent="${k}" data-need="${need}" aria-pressed="${k === accent}" style="--c:${c};--c2:${c2}"><i>${k === 'mine' ? `<b>${ICON_BRUSH}</b>` : ''}</i>${l}${Billing.has(need) ? '' : planTag(need)}</button>`).join('')}</div>
-    <div class="slab${isStill(bg) ? ' bgstill' : ''}" id="p-bgslab">Background${RNAV()}</div>
+    <div class="slab${isStill(bg) ? ' bgstill' : ''}" id="p-bgslab">Background</div>
     <div class="bgbox${isStill(bg) ? '' : ' anim'}">
-      <label class="bgdim${bg === 'solid' ? ' off' : ''}"><span>Dim</span><input type="range" id="p-bgdim" min="0" max="90" step="1" value="${bgDim()}" aria-label="Dim background"><output>${bgDim()}%</output></label>
+      <label class="bgdim${bg === 'solid' ? ' off' : ''}"><span>Dim</span><input type="range" id="p-bgdim" min="0" max="100" step="1" value="${bgDim()}" aria-label="Dim background" aria-valuetext="${bgDim()}% dim"><output>${bgDim()}%</output></label>
       <div class="bgtabs"><div class="seg bgseg" role="group" aria-label="Kind of background"><button type="button" data-bgtab="still" aria-pressed="${isStill(bg)}">Still</button><button type="button" data-bgtab="anim" aria-pressed="${!isStill(bg)}">Animated${tier === 'free' ? planTag('plus') : ''}</button></div></div>
-      <div class="bgpick rail stills" ${isStill(bg) ? '' : 'hidden'}>${STILLS.map(([k, l, need]) => `<button type="button" class="bgt${k === 'solid' ? ' solid' : ''}${Billing.has(need) ? '' : ' locked'}" data-bg="${k}" data-need="${need}" aria-pressed="${k === bg}">${k === 'solid' ? '<i></i>' : `<i class="vid still" data-still="${k}"></i>`}<span class="nm">${l}</span>${Billing.has(need) ? '' : planTag(need)}</button>`).join('')}</div>          <div class="bgpick rail animrail" ${isStill(bg) ? 'hidden' : ''}>
+      <div class="bgrails"><div class="bgpick rail stills" ${isStill(bg) ? '' : 'hidden'}>${STILLS.map(([k, l, need]) => `<button type="button" class="bgt${k === 'solid' ? ' solid' : ''}${Billing.has(need) ? '' : ' locked'}" data-bg="${k}" data-need="${need}" aria-pressed="${k === bg}">${k === 'solid' ? '<i></i>' : `<i class="vid still" data-still="${k}"></i>`}<span class="nm">${l}</span>${Billing.has(need) ? '' : planTag(need)}</button>`).join('')}</div>          <div class="bgpick rail animrail" ${isStill(bg) ? 'hidden' : ''}>
       ${BGS.map(([k, l, need]) => `<button type="button" class="bgt${Billing.has(need) ? '' : ' locked'}" data-bg="${k}" data-need="${need}" aria-pressed="${k === bg}">${thumb(k)}<span class="nm">${l}</span>${Billing.has(need) ? '' : planTag(need)}</button>`).join('')}
-    </div>
+    </div>${RNAV()}</div>
     </div>
     </div>
   </div>`, p => {
@@ -3362,7 +3399,7 @@ function openPrefs(){
     if (window.IntersectionObserver) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { stillIn(e.target); io.unobserve(e.target); } }), { root:srail, rootMargin:'0px 50% 0px 50%' });
       p.querySelectorAll('i[data-still]').forEach(i => io.observe(i)); }
     else p.querySelectorAll('i[data-still]').forEach(stillIn);
-    p.querySelectorAll('.rail').forEach(wireRail);
+    p.querySelectorAll('.rail').forEach(wireRail); floatRailNav(p, p.querySelector('.bgrails'));
     // the chosen still further along the rail: start with it in view
     const onS = srail.querySelector('.bgt[aria-pressed="true"]'); if (onS && onS.offsetLeft > srail.clientWidth) srail.scrollLeft = onS.offsetLeft - 3;
     // Still / Animated: one Background section, the two kinds as tabs
@@ -3372,7 +3409,8 @@ function openPrefs(){
       p.querySelectorAll('[data-bgtab]').forEach(x => x.setAttribute('aria-pressed', x === b));
       box.querySelector('.stills').hidden = anim; const ar = box.querySelector('.animrail'); ar.hidden = !anim; (anim ? ar : box.querySelector('.stills')).dispatchEvent(new Event('scroll')); }));
     const dimI = p.querySelector('#p-bgdim'), dimO = p.querySelector('.bgdim output');
-    const dimShow = () => { dimO.textContent = dimI.value + '%'; dimI.style.setProperty('--dp', dimI.value / 90 * 100 + '%'); }; dimShow();
+    // the slider runs full color (left, not dimmed) -> plain dark color (right, fully dimmed); its value is the dim
+    const dimShow = () => { const d = +dimI.value; dimO.textContent = d + '%'; dimI.setAttribute('aria-valuetext', d + '% dim'); dimI.style.setProperty('--dp', d + '%'); }; dimShow();
     dimI.addEventListener('input', () => { const r = document.documentElement; r.classList.add('bgdrag');
       lsSet('bgdim', +dimI.value || null); applyBgDim(); dimShow(); topBackdrop.fast();
       clearTimeout(dimI.t); dimI.t = setTimeout(() => r.classList.remove('bgdrag'), 250); });
